@@ -112,12 +112,12 @@
     #print .meta .rt2{display:grid;grid-template-columns:auto auto;gap:1px 10px;align-content:start} #print .meta .rt2 span{text-align:right} #print .meta .rt2 b{min-width:90px}
     #print .proj{display:flex;gap:18px;align-items:baseline;border-bottom:3px solid #000;padding:0 0 7px;margin-bottom:0} #print .proj span{font-weight:700;font-size:12px} #print .proj b{flex:1;text-align:center;font-size:15px}
     #print table.bid{border-collapse:collapse;width:100%;margin-top:0} #print table.bid th,#print table.bid td{border:1px solid #000;padding:6px 8px;vertical-align:middle}
-    #print table.bid th{text-align:center;font-size:11.5px;letter-spacing:.02em;border-top:1px solid #000} #print table.bid td.c{text-align:center;white-space:nowrap} #print table.bid td.num{white-space:nowrap} #print table.bid td.d .n{white-space:pre-line;font-weight:400;font-size:10px;margin-top:2px;line-height:1.35}
+    #print table.bid tr{break-inside:avoid;page-break-inside:avoid} #print table.bid th{text-align:center;font-size:11.5px;letter-spacing:.02em;border-top:1px solid #000} #print table.bid td.c{text-align:center;white-space:nowrap} #print table.bid td.num{white-space:nowrap} #print table.bid td.d .n{white-space:pre-line;font-weight:400;font-size:10px;margin-top:2px;line-height:1.35}
     #print table.bid .u{font-size:10.5px;margin-left:2px} #print table.bid tr.grp td{font-weight:700;background:#f2f2f2;font-size:12px} #print table.bid .ow{font-weight:700;text-align:center;font-size:11.5px;letter-spacing:.03em;margin-bottom:2px} #print table.bid tr.sec td{background:#f2f2f2;font-weight:700;font-size:12px}
     #print table.bid tr.tot td{border:none;font-size:13px;padding-top:11px} #print table.bid tr.tot td.box{border:2px solid #000;font-size:15px}
     #print .terms{border:1px solid #999;padding:10px 12px;overflow-wrap:anywhere} #print table.bid.mx{table-layout:auto;width:100%;margin-top:6px} #print table.bid.mx td,#print table.bid.mx th{white-space:normal;overflow-wrap:anywhere;word-break:normal;padding:4px 5px;font-size:11px} #print table.bid.mx thead{display:table-row-group} #print table.bid.mx thead tr{break-after:avoid;page-break-after:avoid} #print table.bid.mx tr{break-inside:avoid;page-break-inside:avoid} #print table.bid.mx th{white-space:nowrap} #print table.bid.mx td.c{white-space:normal;min-width:48px} #print table.bid.mx td.num{white-space:nowrap;text-align:right}
     #print table.bid.mx.cr4 td.nm{width:21%;font-weight:400} #print table.bid.mx.cr4 td.nm.nw{white-space:nowrap} #print table.bid.mx.cr4 td.dt{width:auto;font-weight:400;font-size:9.5px;line-height:1.3} #print table.bid.mx.cr4 td.num{width:9%} #print table.bid.mx.cr4 td.c{width:11%;white-space:nowrap}
-    #print .attpg{font-size:11.5px;line-height:1.45;padding-top:4mm} #print .attpg h3{font-size:13px;margin:0 0 8px;letter-spacing:.03em} #print .attpg p{margin:0 0 7px} #print .attpg p.ah{margin-top:10px} #print table.atb{border-collapse:collapse;width:100%;margin:0 0 12px;font-size:11.5px} #print table.atb th,#print table.atb td{border:1px solid #999;padding:5px 7px;text-align:center;vertical-align:middle} #print table.atb td.d{text-align:left} #print .terms.nb{margin-top:10px} #print table.lay2 .terms.nb{margin-top:10px;margin-bottom:6px}
+    #print .attpg{font-size:11.5px;line-height:1.45;padding-top:4mm} #print .attpg h3{font-size:13px;margin:0 0 8px;letter-spacing:.03em} #print .attpg p{margin:0 0 7px} #print .attpg p.ah{margin-top:10px} #print table.atb{border-collapse:collapse;width:100%;margin:0 0 12px;font-size:11.5px} #print table.atb th,#print table.atb td{border:1px solid #999;padding:5px 7px;text-align:center;vertical-align:middle} #print table.atb td.d{text-align:left} #print table.atb thead{display:table-header-group} #print table.atb tr{break-inside:avoid;page-break-inside:avoid} #print table.atb tr.ft td{font-weight:700} #print table.atb tr.ft td.fl{text-align:right} #print .terms.nb{margin-top:10px} #print table.lay2 .terms.nb{margin-top:10px;margin-bottom:6px}
     @page{margin:0} /* zero page margin is what makes the browser drop its own header and footer (page title, date, web address) */
     @page{size:letter} #print table.pg{width:100%;border-collapse:collapse;height:277mm} /* each bid's frame is at least one page tall, so its footer row sits at the bottom of the page; when a bid runs long the browser repeats the footer row on every page */ #print table.pg>thead>tr>td{padding:9mm 14mm 0;border:none} /* the letterhead lives in the repeating top row, so a second page carries it too */ #print table.pg>tfoot>tr>td{height:var(--foot,14mm);padding:0 14mm 7mm;border:none;vertical-align:bottom} #print table.pg>tfoot img{width:100%;display:block}
     #print table.pg>tbody>tr>td.pgc{padding:0 14mm;border:none;vertical-align:top}
@@ -290,7 +290,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 82, November 21, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 88, November 30, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -4718,9 +4718,9 @@ function plainMatch(list,val){for(var i=0;i<list.length;i++)if(num(list[i])===va
 var RE_C=/^([\d,]+\.\d{2})\s*(SY|LF|EA|GALS?|SF|CY|TONS?|LBS?|FT)\s*(.+?)\s+\$?\s*([\d,]+\.\d{2,4})\s*\$?\s+([A-Za-z]{1,5})(?:\s+\$?\s*([\d,]+\.\d{2})\s*\$?)?\s*$/i;
 /* A pay item (state code, total quantity, a rate per unit) sits above the material lines that make it up.
    It is a SECTION: it carries its own code, quantity and rate and is never multiplied or added to the total. */
-var RE_HEAD=/^(\d{6,9}|[A-Z]{1,3}-\d+(?:-\d+)*)\s+([\d,]+\.\d{2})\s*([A-Za-z]{1,5})\s+(.+?)(?:\s+\$?\s*([\d,]+\.\d{2,4})\s*\$?\s*([A-Za-z]{1,5}))?\s*$/;
+var RE_HEAD=/^(\d{1,9}[A-Z]?|[A-Z]\d{5,8}|[A-Z]{1,3}-\d+(?:-\d+)*)\s+([\d,]+\.\d{2})\s*([A-Za-z]{1,5})\s+(.+?)(?:\s+\$?\s*([\d,]+\.\d{2,4})\s*\$?\s*([A-Za-z]{1,5}))?\s*$/;
 function parseQtyList(L){
-  var rows=[],subs=[],secs={},flags=[],project="",group="",last=null,afterSub=true,optNext=false,headOpen=false,docId=L.length?L[0].text:"";
+  var rows=[],subs=[],secs={},flags=[],project="",group="",last=null,afterSub=true,optNext=false,headOpen=false,gAt=-2,docId=L.length?L[0].text:"";
   for(var i=0;i<L.length;i++){
     var t=L[i].text,m;
     if(L[i].page>1&&!rows.length)break;
@@ -4749,7 +4749,7 @@ function parseQtyList(L){
     }
     if(/^\$?\s*[\d,]+\.\d{2}\s*\$?$/.test(t)&&rows.length){subs.push(num(t));last=null;afterSub=true;headOpen=false;continue}
     if(last){if(!last.alt&&last.note.length<140)addNote(last,t)}
-    else if(afterSub&&rows.length&&/^[A-Za-z]/.test(t)&&t.length<60&&!/FAX|TEL|Suite|Ave|Paving Solutions|Fabricators/i.test(t))group=t;
+    else if(afterSub&&rows.length&&/^[A-Za-z]/.test(t)&&t.length<60&&!/FAX|TEL|Suite|Ave|Paving Solutions|Fabricators/i.test(t)){group=gAt===i-1?group+" "+t:t;gAt=i} /* a heading the supplier prints over two lines is one heading */
   }
   var printed=subs.length?r2(subs.reduce(function(a,b){return a+b},0)):null,alts=rows.filter(function(r){return r.alt}).length;
   if(subs.length>1)flags.push("The supplier prints "+subs.length+" subtotals and no grand total. The printed total shown here is their sum.");
@@ -5067,7 +5067,7 @@ function attTable(lines,carry){
   if(carry&&lines.length&&lines[0].yy!=null&&lines[0].cells.length>=3&&/^\d[\d,.]*$/.test(String(lines[0].cells[0].s).trim())&&!lines.some(function(l){return attColHead(l)})){
     lines=[{text:carry.text,yy:lines[0].yy+30,cells:carry.cells,page:lines[0].page,carried:true}].concat(lines);var R=attTable(lines,null);
     if(R){R.from=Math.max(0,R.from-1);R.to=R.to-1;R.carried=true}return R}
-  var hd=-1,i;for(i=0;i<lines.length;i++){var t0=lines[i].text;if(lines[i].yy!=null&&/\bDESCRIPTION\b/i.test(t0)&&/\b(QUANTITY|QTY|UNIT PRICE|PRICE|ITEM)\b/i.test(t0)&&t0.length<90&&(!/[a-z]{3}/.test(t0)||lines[i].cells.length>=4&&lines[i].cells.every(function(c){return String(c.s).trim().length<=16&&!/\d/.test(c.s)}))){hd=i;break}} /* v86: Title Case headings too (AG Bridge Drain: "Qty. Req. Unit Part # Description Lead Time Unit Price Extended Price") */
+  var hd=-1,i;for(i=0;i<lines.length;i++){var t0=lines[i].text;if(lines[i].yy!=null&&/\bDESCRIPTION\b/i.test(t0)&&/\b(QUANTITY|QTY|UNIT PRICE|PRICE|ITEM)\b/i.test(t0)&&t0.length<90&&(!/[a-z]{3}/.test(t0)||lines[i].cells.length>=4&&lines[i].cells.every(function(c){return String(c.s).trim().length<=16&&!/\d/.test(c.s)}))){hd=i;break}} /* v86: Title Case headings too (one maker's sheet: "Qty. Req. Unit Part # Description Lead Time Unit Price Extended Price") */
   if(hd<0)return null;
   var headish=function(l){return!!l&&l.yy!=null&&l.text.length<60&&!/[a-z]{2}|\d/.test(l.text)},h0=hd,h1=hd;
   while(h0>0&&hd-h0<2&&headish(lines[h0-1])&&Math.abs(lines[h0-1].yy-lines[h0].yy)<18)h0--;
@@ -5090,7 +5090,7 @@ function attTable(lines,carry){
     if(ov<=0){var cx=(c.x+c.x1)/2,d=1e9;H.forEach(function(hh){var dd=Math.abs((hh.x+hh.x1)/2-cx);if(dd<d){d=dd;best=hh}})}best.cl.push(c)});
   var DH=H.filter(function(hh){return/DESCRIPTION/i.test(hh.h)})[0];if(!DH||!DH.cl.length)return null;
   var dcl=DH.cl.slice().sort(function(a,b){return(b.x1-b.x)-(a.x1-a.x)})[0],dc=dcl.cells.slice().sort(function(a,b){return b.y-a.y}),rows=[],others=body.filter(function(c){return dcl.cells.indexOf(c)<0});
-  /* v85 Rose 11/23 (Hennegan long form, D.S. Brown page): a supplier that centres the item code and quantity beside a description of several lines.
+  /* v85, the estimator's note 11/23 (a long form with a maker's page attached): a supplier that centres the item code and quantity beside a description of several lines.
      Each cell left of the description (code, quantity, or a dash in an empty one) anchors one row; the description is cut once between two anchors, at its
      natural break: a new label (L02), or a sentence that ends before a capital. Used only when every row has such an anchor; otherwise the rule below. */
   var anc=bodyAll.filter(function(c){return c.x1<=DH.x+2&&!(dcl.cells.indexOf(c)>=0)}).sort(function(a,b){return b.y-a.y}),ay=[];
@@ -5100,12 +5100,12 @@ function attTable(lines,carry){
     Object.keys(gc).forEach(function(r){var c=(gc[r]||0)+(gc[+r+1]||0)+(gc[+r-1]||0);if(c>mc||c===mc&&+r<mg){mc=c;mg=+r}}); /* the most common line spacing in the description (within a point): the spacing inside one item */
     var cuts=[0];for(var ai=0;ai+1<ay.length;ai++){var A=ay[ai],B=ay[ai+1],best=-1,bs=-1,big=[];
       for(var k=1;k<dc.length;k++){var c=dc[k],pv=dc[k-1];if(!(c.y<A-3&&c.y>B-3)||k<=cuts[cuts.length-1])continue;
-        var sc=(/^(?:[A-Z]?\d{1,3}[.)]|[A-Z]\d{2}\)|[\u2022\u00b7]|-\s)/.test(c.s)?4:0)+(/[.)]$/.test(pv.s)&&/^[A-Z(]/.test(c.s)?2:0)+(/^[A-Z]/.test(c.s)?1:0)+(pv.y-c.y>=1.4*mg?3:0)+Math.min(1,(pv.y-c.y)/(c.h*4)); /* v86: a gap well above the usual spacing (AG Bridge Drain) */
+        var sc=(/^(?:[A-Z]?\d{1,3}[.)]|[A-Z]\d{2}\)|[\u2022\u00b7]|-\s)/.test(c.s)?4:0)+(/[.)]$/.test(pv.s)&&/^[A-Z(]/.test(c.s)?2:0)+(/^[A-Z]/.test(c.s)?1:0)+(pv.y-c.y>=1.4*mg?3:0)+Math.min(1,(pv.y-c.y)/(c.h*4)); /* v86: a gap well above the usual spacing */
         if(pv.y-c.y>=1.4*mg)big.push(k);if(sc>bs){bs=sc;best=k}}
       if(best<0){cuts=null;break}
       /* v86: every line set off by a clearly bigger gap starts a row (a note between two items is a row of its own); with no such gap, the best single break */
       if(big.length)big.forEach(function(k){cuts.push(k)});else cuts.push(best)}
-    if(cuts){ /* v86: lines before the first item or after the last one, set apart by a big gap, are a note row of their own (AG Bridge Drain prints its BOM note there) */
+    if(cuts){ /* v86: lines before the first item or after the last one, set apart by a big gap, are a note row of their own (one maker prints its bill-of-material note there) */
       var hc=-1;for(var k2=1;k2<dc.length&&dc[k2].y>ay[0]-3;k2++)if(dc[k2-1].y>ay[0]+3&&dc[k2-1].y-dc[k2].y>=1.4*mg)hc=k2;
       if(hc>0)cuts=[0,hc].concat(cuts.slice(1));
       for(var k3=cuts[cuts.length-1]+1;k3<dc.length;k3++)if(dc[k3].y<ay[ay.length-1]-3&&dc[k3-1].y-dc[k3].y>=1.4*mg){cuts.push(k3);break}
@@ -5121,17 +5121,39 @@ function attTable(lines,carry){
   return{from:h0,to:end,head:lines[hd].carried?null:{text:lines[hd].text,cells:lines[hd].cells},table:{cols:cols,rows:rows.map(function(R){return slots.map(function(sl){return sl?txt(R.cells.filter(function(c){return sl.cells.indexOf(c)>=0})):""})})}};
 }
 /* The supplier's attached pages, in their own order: a table stays a table (see attTable), everything else is a paragraph. */
-/* v86: a sub-quote's blank order form (United Fiberglass / AG Bridge Drain prints it on every page): its labels, the "Terms Freight Terms Ship Via F.O.B. SalesPerson" row and the values under it, and a
+/* v86: a sub-quote's blank order form (one maker prints it on every page): its labels, the "Terms Freight Terms Ship Via F.O.B. SalesPerson" row and the values under it, and a
    column heading with no items under it. Her bids leave the form off; the project is already on the bid. */
 var FORM_LBL=/\b(?:Company|Street Address|Job Location|Quote#|City|State|Zip Code|Job Zip Code|Market Class|Class of Trade|Phone|Fax|Email|Rep Agency|Contractor Name|Project ID|Project Name|Job #|Attn|Estimating Department|Terms|Freight Terms|Ship Via|F\.O\.B\.|SalesPerson|Customer|Date)\b\s*:?/gi;
 function attFormLine(t){var rest=t.replace(FORM_LBL,"").replace(/[\s:]+/g,"");var k=(t.match(FORM_LBL)||[]).length;return rest.length===0&&(k>=2||k===1&&/^(?:Email|Phone|Fax)\s*:?$/i.test(t))}
 function attColHead(l){var t0=l.text;return l.yy!=null&&/\bDESCRIPTION\b/i.test(t0)&&/\b(QUANTITY|QTY|UNIT PRICE|PRICE|ITEM)\b/i.test(t0)&&t0.length<90&&(!/[a-z]{3}/.test(t0)||l.cells.length>=4&&l.cells.every(function(c){return String(c.s).trim().length<=16&&!/\d/.test(c.s)}))}
 function attText(pages,key){
-  var out=[],carry=null;pages.forEach(function(P){var T=null,skip=-1;try{T=attTable(P.lines,carry)}catch(e){T=null}if(T&&T.head)carry=T.head;else if(!T)carry=null;P.lines.forEach(function(l,li){if(T&&li>=T.from&&li<=T.to){if(li===T.from)out.push({table:T.table});return}var t=l.text.replace(/\s+/g," ").replace(/\bPage \d+(?: of \d+)?\b/gi,"").trim();if(!t)return;
-    if(li===skip)return;
+  var out=[],carry=null,lastT=null;
+  /* ONE table per table: when the supplier's table runs onto its next page under the same headings, its rows join the table already started
+     (the estimator, 11/30: "the table formatting changed since its from separate pages"). Two pages that cut a column differently are both set one cell per heading. */
+  var sameHead=function(a,b){return a.cols.length===b.cols.length&&a.cols.every(function(c,i){return String(c.h).replace(/\s+/g," ").toLowerCase()===String(b.cols[i].h).replace(/\s+/g," ").toLowerCase()})};
+  var flat=function(t){if(t.cols.every(function(c){return c.n===1}))return;t.rows=t.rows.map(function(r){var k=0;return t.cols.map(function(c){var a=[];for(var x=0;x<c.n;x++){if(r[k])a.push(r[k]);k++}return a.join(" ")})});t.cols.forEach(function(c){c.n=1})};
+  var putTable=function(t){var pv=out[out.length-1];if(pv&&pv.table&&!pv.table.foot&&sameHead(pv.table,t)){if(!pv.table.cols.every(function(c,i){return c.n===t.cols[i].n})){flat(pv.table);flat(t)}pv.table.rows=pv.table.rows.concat(t.rows);lastT=pv.table}else{out.push({table:t});lastT=t}};
+  var xl=function(q){return Math.min.apply(null,q.cells.map(function(c){return c.x}))},xr=function(q){return Math.max.apply(null,q.cells.map(function(c){return c.x+(c.w||String(c.s).length*5)}))};
+  pages.forEach(function(P){var T=null,skip=-1,tskip=-1,itemX=null,formAt=-2;try{T=attTable(P.lines,carry)}catch(e){T=null}if(T&&T.head)carry=T.head;else if(!T)carry=null;
+    var geo=P.lines.filter(function(q){return q.cells&&q.cells.length&&q.yy!=null}),LL=geo.length?Math.min.apply(null,geo.map(xl)):0,RR=geo.length?Math.max.apply(null,geo.map(xr)):0;
+    var ctr=function(q){return!!q&&q.yy!=null&&!!q.cells&&q.cells.length>0&&xl(q)>LL+50&&Math.abs((xl(q)+xr(q))/2-(LL+RR)/2)<=30&&q.text.trim().length<60};
+    P.lines.forEach(function(l,li){if(T&&li>=T.from&&li<=T.to){if(li===T.from)putTable(T.table);return}var t=l.text.replace(/\s+/g," ").replace(/\bPage \d+(?: of \d+)?\b/gi,"").trim();if(!t)return;
+    if(li===skip||li<=tskip)return;
+    /* a blank form to fill in: a line that is nothing but labels with empty blanks ("Accepted By: Date:", "Ship To Company: Contact Name:"), and a lone label right under one
+       ("Receiving Days and Hours:"). The supplier's order form is never part of her bid, whoever the supplier is. A lone heading ("INCLUSIONS:") is not a form. */
+    var tf=t.replace(/_{2,}/g," ").replace(/\s+/g," ").trim(),lb=tf.match(/[A-Z][A-Za-z .\/#&-]{2,28}:(?=\s|$)/g)||[];if(lb.length&&!tf.replace(/[A-Z][A-Za-z .\/#&-]{2,28}:(?=\s|$)/g,"").trim()&&(lb.length>=2||formAt===li-1)){formAt=li;return}
+    /* the totals box a supplier prints at the right under its table (Sub-Total, shipping, taxes, Total) belongs to that table: it is the table's last rows,
+       even when the box sits on the table's next page (the estimator, 11/30: "for this part also it got detached from the table") */
+    if(lastT&&l.yy!=null&&l.cells&&l.cells.length&&xl(l)>LL+(RR-LL)*0.55&&t.length<60){
+      var fm=t.match(/^(Sub\s*-?\s*Total|Grand Total|Total)\s*:?\s*(.*)$/i)||(/^(?:Estimated\b|Applicable\b|Sales\s|Tax(?:es)?\b|Freight\b|Shipping\b|S&H\b)/i.test(t)?(t.match(/^(.*?)\s+[-\u2013]\s+(.+)$/)||[t,t,""]):null);
+      if(fm&&!(/^(Total|Freight)$/i.test(fm[1].trim())&&!String(fm[2]||"").trim())){(lastT.foot=lastT.foot||[]).push([fm[1].replace(/[-\u2013\s]+$/,"").replace(/\s*-\s*/g,"-").replace(/\s+/g," ").trim(),String(fm[2]||"").trim()]);return}}
+    /* a centred title block that ends in "... Notes" (contract, route, county, structure, "<quote no.> Job Notes"): the project is already on the bid,
+       so the block prints as its heading alone (the estimator, 11/30: "Can we just have 'Job Notes' as heading?") */
+    if(ctr(l)&&!(li>0&&ctr(P.lines[li-1]))){var e2=li;while(e2+1<P.lines.length&&ctr(P.lines[e2+1])&&e2-li<6)e2++;var blk=P.lines.slice(li,e2+1).map(function(q){return q.text.replace(/\s+/g," ").trim()}),nl=blk.filter(function(x){return/\bNotes\s*:?$/i.test(x)})[0];
+      if(nl){out.push({head:nl.replace(/^[A-Z]{0,3}\d{5,}[\w-]*\s+/,"").replace(/\s*:$/,""),was:blk});tskip=e2;return}} /* the block's own lines stay in the data (was), off the print */
     if(/^Terms\s+Freight Terms\s+Ship Via\s+F\.O\.B\.?\s+SalesPerson$/i.test(t)){skip=li+1;return} /* the form's terms row and the values printed under it */
     if(attFormLine(t)||attColHead(l))return; /* a line of form labels only, or a column heading with no items under it */
-    if(/^(?:Approved By:|Date Required On-?Site:|Ship To Address:|Preferred Delivery Method\b|Preferred Contact and Phone Number:)/i.test(t))return; /* v87: the supplier's blank purchase-order form (United Fiberglass), like D.S. Brown's Accepted By form */
+    if(/^(?:Approved By:|Date Required On-?Site:|Ship To Address:|Preferred Delivery Method\b|Preferred Contact and Phone Number:)/i.test(t))return; /* v87: one maker's blank purchase-order form; v88 leaves off any blank form by its shape (see formAt above) */
     if(key&&t.indexOf(key)>=0&&t.length<120)return; /* the supplier's running header carries the quote number */
     t=t.replace(/\b\d{2}-\d{2}-\d{2}\s+IDOT\s+[\d ]+[A-Z0-9]*\s*[A-Za-z ]*?BR-?\d{5,}il\b/g,"").replace(/\bBR-?\d{5,}il\b/g,"").trim();if(!t)return;
     if((t.match(/\b(?:Company|Street Address|Job Location|Quote#|City|State|Zip Code|Market Class|Class of Trade|Phone|Fax|Email|Rep Agency|Contractor Name|Project ID|Project Name|Job #|Attn|Estimating Department|Terms|Freight Terms|Ship Via|F\.O\.B\.|SalesPerson|Customer)\s*:/gi)||[]).length>=2||/^(?:City|State)\s+(?:Market Class|Job Zip Code)\b/.test(t))return; /* the sub-quote's blank form header */
@@ -5142,11 +5164,12 @@ function attText(pages,key){
     var starts=/^(Note\s*:|\d+\.$|\d+\.\s|[•\u2022-]\s*\S|L\d\d\)|[A-Z][A-Z &\/]{4,}:?$)/.test(t)||/^\d+$/.test(t);
     /* v87: a line carries on the paragraph above only when it really continues it: the line above ran to the right margin and did not end a sentence, or this
        line picks up in lowercase, and it sits at the same left margin with no extra gap. A short line, a centred title, a right-hand totals box, a sentence that
-       ends at its own line end: each starts a line of its own (Rose 11/23: United Fiberglass terms, totals box and the Job Notes title ran into one paragraph). */
-    var cont=false,pl=P.lines[li-1];
+       ends at its own line end: each starts a line of its own (the estimator, 11/23: a maker's terms, totals box and the Job Notes title ran into one paragraph). */
+    var cont=false,pl=P.lines[li-1];if(/^(?:\d+\.\s|[\u2022-]\s)/.test(t)&&l.cells&&l.cells.length)itemX=xl(l);
     if(pl&&l.yy!=null&&pl.yy!=null){var rgt=function(q){return Math.max.apply(null,q.cells.map(function(c){return c.x+(c.w||String(c.s).length*5)}))},lft=function(q){return Math.min.apply(null,q.cells.map(function(c){return c.x}))};
       var R=P.lines.reduce(function(m,q){return q.cells&&q.cells.length?Math.max(m,rgt(q)):m},0),pt=pl.text.trim(),wrapped=rgt(pl)>=R-60&&!/[.:;!?]$/.test(pt);
-      cont=(wrapped||/^[a-z(]/.test(t))&&Math.abs(lft(l)-lft(pl))<=8&&pl.yy-l.yy<=2.2*(l.cells[0].h||10)||/^[a-z]/.test(t)&&pl.yy-l.yy<=2.2*(l.cells[0].h||10)&&!/[.:;!?]$/.test(pt)}
+      var hang=itemX!=null&&lft(l)>itemX+4&&lft(l)-itemX<=40&&(Math.abs(lft(pl)-itemX)<=2||Math.abs(lft(pl)-lft(l))<=8); /* a list item's later lines sit under its text, right of its number */
+      cont=(wrapped||/^[a-z(]/.test(t))&&(Math.abs(lft(l)-lft(pl))<=8||hang)&&pl.yy-l.yy<=2.2*(l.cells[0].h||10)||/^[a-z]/.test(t)&&pl.yy-l.yy<=2.2*(l.cells[0].h||10)&&!/[.:;!?]$/.test(pt)}
     else cont=/^[a-z]/.test(t); /* the first line of a page carries on the page before only when it picks up in lowercase */
     if(!out.length||starts||typeof out[out.length-1]!=="string"||!cont)out.push(t);else out[out.length-1]+=" "+t})});
   var j=[];out.forEach(function(t){if(typeof t!=="string"){if(j.length&&j[j.length-1]===null)j.pop();j.push(t);return}if(/^\d+\.?$/.test(t)){j.push(t.replace(/\.$/,"")+".");j.push(null);return}if(j.length&&j[j.length-1]===null){j.pop();j[j.length-1]+=" "+t;return}j.push(t)});
@@ -5375,8 +5398,11 @@ function render(){
   var h="<tr>"+TH.map(function(c){return'<th class="'+c[2]+'"><span class="eh" contenteditable="true" spellcheck="false" data-th="'+c[0]+'" title="Click to rename this heading">'+esc(heads[c[0]]||c[1])+"</span></th>"}).join("")+'<th class="adv"></th></tr>',g=null;
   q.rows.forEach(function(r,i){
     if((r.group||"")!==g){g=r.group||"";var SI=secInfo(q,noMk?null:B,g);
-      if(SI)h+='<tr class="grp"><td colspan="13">'+SI.heads.map(function(hd){return'<span style="display:inline-block;min-width:92px">'+esc(hd.code)+"</span> "+esc(hd.desc)+' <span style="font-weight:400">· '+plain(hd.qty,2)+" "+esc(hd.um)+"</span>"}).join("<br>")+'<div style="font-weight:400;font-size:13px;margin-top:2px">Pay item'+(SI.heads.length>1?"s":"")+": supplier's rate "+(SI.costRate==null?"":"$"+SI.costRate.toFixed(4)+" per "+esc(SI.um))+(SI.sellRate==null?"":" · your rate $"+SI.sellRate.toFixed(4)+" per "+esc(SI.um))+". Shown on the bid as its own row, not multiplied. "+'<button type="button" class="lk" style="font-weight:400;font-size:12px" data-toline="'+esc(g)+'">Not a heading? Make it a line</button></div></td></tr>';
-      else if(g)h+='<tr class="grp"><td colspan="13">'+esc(g)+' <button type="button" class="lk" style="font-weight:400;font-size:12px" data-toline="'+esc(g)+'">Not a heading? Make it a line</button></td></tr>'}
+      if(g){var HS=SI?SI.heads:[{code:"",desc:g,qty:null,um:""}],hin='font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--ink);border-radius:8px;min-width:0;';
+        h+='<tr class="grp"><td colspan="13">'+HS.map(function(hd,k){var a=' data-hg="'+esc(g)+'" data-hk="'+k+'"';
+          return'<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:2px 0"><input'+a+' data-hf="code" value="'+esc(hd.code||"")+'" placeholder="Item no." aria-label="Item number of this heading" style="'+hin+'width:108px;font-weight:400"><input'+a+' data-hf="desc" value="'+esc(hd.desc||"")+'" aria-label="Heading" style="'+hin+'flex:1 1 240px;font-weight:700"><input'+a+' data-hf="qty" inputmode="decimal" value="'+(hd.qty==null?"":esc(hd.qty))+'" placeholder="Quantity" aria-label="Quantity of this heading" style="'+hin+'width:104px;font-weight:400;text-align:right"><input'+a+' data-hf="um" value="'+esc(hd.um||"")+'" placeholder="Unit" aria-label="Unit of this heading" style="'+hin+'width:74px;font-weight:400"></div>'}).join("")+
+          '<div style="font-weight:400;font-size:13px;margin-top:2px">'+(SI&&SI.qty?"Supplier's rate "+(SI.costRate==null?"":"$"+SI.costRate.toFixed(4)+" per "+esc(SI.um))+(SI.sellRate==null?"":" · your rate $"+SI.sellRate.toFixed(4)+" per "+esc(SI.um))+". Printed on the bid as its own row with this rate. Never multiplied, never in the total. ":"A heading can carry its own item number, quantity and unit. Give it a quantity and its rate per unit is worked out from the lines under it and printed. Never multiplied, never in the total. ")+
+          '<button type="button" class="lk" style="font-weight:400;font-size:12px" data-toline="'+esc(g)+'">Not a heading? Make it a line</button></div></td></tr>'}}
     var calc=calcExt(r),ok=Math.abs(calc-(r.ext||0))<0.005,s={txt:unitTxt(r,pctNow()),ext:B.lines[i]?B.lines[i].extC/100:0};
     var inp=function(k,cls,v){return'<input class="'+cls+'" data-i="'+i+'" data-k="'+k+'" value="'+esc(v==null?"":v)+'"'+(cls==="n"?' inputmode="decimal"':"")+">"};
     var needQty=r.auto&&r.len==null&&r.basis==="qty";
@@ -5523,7 +5549,9 @@ function softTotals(){ /* update numbers without rebuilding inputs while typing 
   $("sell").textContent=money(T.sell);$("cost").textContent=money(T.cost);$("spread").textContent=money(r2(T.sell-T.cost));
 }
 $("tbl").addEventListener("change",function(e){
-  var t=e.target,i=t.getAttribute("data-i"),k=t.getAttribute("data-k");if(i==null)return;
+  var t=e.target,i=t.getAttribute("data-i"),k=t.getAttribute("data-k"),hf=t.getAttribute("data-hf");
+  if(hf){setHead(quotes[cur],t.getAttribute("data-hg"),+t.getAttribute("data-hk"),hf,t.value);render();return}
+  if(i==null)return;
   var r=quotes[cur].rows[+i];
   if(k==="opt")r.opt=t.checked;else if(k==="show")r.show=t.checked;else if(k==="brk")r.brk=t.checked;else if(k==="desc"||k==="basis"||k==="note")r[k]=t.value;
   else if(k==="own"){var ov=t.value.replace(/[$,\s]/g,"");r.own=ov===""||!isFinite(+ov)||+ov<0?null:+ov}
@@ -5541,6 +5569,11 @@ function addBelow(q,i){var r=q.rows[i];q.rows.splice(i+1,0,{opt:false,group:r?r.
 /* She typed her selling price into the supplier's total on a line she added: move it to her own price, where the markup leaves it alone. */
 function useOwn(q,i){var r=q.rows[i];if(!r)return;var f=r.basis==="ft"?(r.pcs||0)*(r.len||0):(r.basis==="ea"||r.basis==="ls")?(r.pcs||0):r.basis==="cwt"?(r.wt||0)/100:(r.len||0);
   if(!(f>0))return;r.own=Math.round((r.ext||0)/f*10000)/10000;r.ext=calcExt(r)}
+/* A heading's own item number, quantity and unit live in ONE place, q.pay[its group].heads, whether the reader found them or she typed them.
+   The group's name stays the key (notes, attached pages and split bids hang off it); what prints is the heading's own text. */
+function setHead(q,g,k,f,val){if(!q||!g)return;q.pay=q.pay||{};var sc=q.pay[g]=q.pay[g]||{heads:[{code:"",desc:g,qty:null,um:"",rate:null}]},hd=sc.heads[k];if(!hd)return;
+  if(f==="qty"){var nv=num(val);hd.qty=nv==null||!(nv>0)?null:nv}else if(f==="code"||f==="desc"||f==="um")hd[f]=String(val||"").replace(/\s+/g," ").trim();
+  if(f==="um")hd.um=hd.um.toUpperCase();if(!hd.desc)hd.desc=g}
 /* The reader's guess is never final: any line can become a heading and any heading a line, on any layout. */
 function toHead(q,i){var r=q.rows[i];if(!r||!String(r.desc||"").trim())return;var old=r.group||"",g=String(r.desc).trim();q.rows.splice(i,1);
   for(var k=i;k<q.rows.length&&(q.rows[k].group||"")===old;k++)q.rows[k].group=g}
@@ -5774,8 +5807,8 @@ $("mx_notes").addEventListener("input",function(){var q=boxQuote("mx_notes");if(
 $("jb_notes").addEventListener("input",function(){var q=boxQuote("jb_notes");if(!q||q.mix){vShow0();return}q.jobNotesEdit=this.value;saveQuotes();vShow0()});
 $("v_terms").addEventListener("input",function(){notePrev();var n=quotes[cur].vendor;if(!this.value.trim())quotes[cur].termsOff=true;if(quotes[cur].sec){quotes[cur].termsEdit=this.value;return} /* a project's own notes are kept with that project, never as the supplier's standing notes */if(!n)return;if(this.value.trim())vterms[n]=this.value;else delete vterms[n];vSave();vList()});
 vList();
-$("phd").innerHTML=PH.map(function(c){return'<div><input data-ph="'+c[0]+'" value="'+esc(ph(c[0]))+'" aria-label="Heading for '+c[1]+'" style="font:inherit;font-size:15px;font-weight:700;padding:9px;border:1px solid var(--ink);border-radius:10px;width:100%">'+(/^(code|qty|lgth|wgt|optc)$/.test(c[0])?'<label style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:13px;margin-top:4px"><input type="checkbox" data-col="'+c[0]+'"'+(hid[c[0]]?"":" checked")+' style="min-width:0;width:18px;height:18px"> Show on the bid</label>':"")+"</div>"}).join("");
-$("phd").addEventListener("change",function(e){var c=e.target.getAttribute("data-col");if(!c)return;if(e.target.checked)delete hid[c];else hid[c]=true;try{LS.setItem("cb_hidecols",JSON.stringify(hid))}catch(x){}});
+$("phd").innerHTML=PH.map(function(c){return'<div><input data-ph="'+c[0]+'" value="'+esc(ph(c[0]))+'" aria-label="Heading for '+c[1]+'" style="font:inherit;font-size:15px;font-weight:700;padding:9px;border:1px solid var(--ink);border-radius:10px;width:100%">'+(/^(code|qty|lgth|wgt|optc)$/.test(c[0])?'<label style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:13px;margin-top:4px"><input type="checkbox" data-col="'+c[0]+'"'+(hid[c[0]]?"":" checked")+' style="min-width:0;width:18px;height:18px"> Show on the bid</label>':c[0]==="price"?'<label style="display:flex;gap:6px;align-items:flex-start;font-weight:400;font-size:13px;margin-top:4px"><input type="checkbox" data-col="unitrep"'+(hid.unitrep===false?" checked":"")+' style="min-width:0;width:18px;height:18px"> Repeat the unit beside the price (/ea) when the bid already has a unit column</label>':"")+"</div>"}).join("");
+$("phd").addEventListener("change",function(e){var c=e.target.getAttribute("data-col");if(!c)return;if(c==="unitrep"){if(e.target.checked)hid.unitrep=false;else delete hid.unitrep}else if(e.target.checked)delete hid[c];else hid[c]=true;try{LS.setItem("cb_hidecols",JSON.stringify(hid))}catch(x){}});
 $("phd").addEventListener("input",function(e){var k=e.target.getAttribute("data-ph");if(!k)return;var v=e.target.value.trim();if(v)heads["p_"+k]=v;else delete heads["p_"+k];saveHeads()});
 /* HOUSE: what is built in for the company this version is set up for. One place. Empty it when the tool leaves that company;
    then each company uploads its own letterhead and footer. An uploaded picture always wins over the built-in one. */
@@ -5835,13 +5868,13 @@ $("c_logo_prev").addEventListener("click",function(e){if(e.target.id==="c_logo_x
    When no line has a piece count, the quantity goes under the first quantity column and its unit under the second. */
 function bidCols(q){
   var live=q.rows.filter(function(r){return!r.opt||r.show}),cells=live.map(qtyCells),pay=q.pay||{};
-  Object.keys(pay).forEach(function(g){pay[g].heads.forEach(function(hd){cells.push(["",plain(hd.qty,2)+" "+hd.um])})});
+  Object.keys(pay).forEach(function(g){pay[g].heads.forEach(function(hd){if(hd.qty!=null)cells.push(["",plain(hd.qty,2)+" "+(hd.um||"")])})});
   /* quantity-style bid: no line carries BOTH a piece count and a length. Then every quantity goes under the first column and its unit under the second,
      including a line counted in pieces (an added freight line: 1 EA). Steel lines with pieces AND lengths keep both columns as they are. */
   var split=!cells.some(function(c){return c[0]!==""&&c[1]!==""}),all={show:{qty:true,lgth:true},split:split};
   var pairs=cells.map(function(c){return qtyPair(c,all)}); /* emptiness is judged on what would actually print */
   var anyA=pairs.some(function(x){return x[0]!==""}),anyB=pairs.some(function(x){return x[1]!==""}),anyWt=live.some(function(r){return r.wt&&!byWt(r)});
-  var show={code:(Object.keys(pay).length>0||live.some(function(r){return r.code}))&&!hid.code,qty:anyA&&!hid.qty,lgth:anyB&&!hid.lgth,wgt:anyWt&&!hid.wgt,loads:live.some(function(r){return typeof r.loads==="number"})&&!hid.loads,optc:live.some(function(r){return r.opt})&&!hid.optc};
+  var show={code:(Object.keys(pay).some(function(g){return pay[g].heads.some(function(hd){return!!hd.code})})||live.some(function(r){return r.code}))&&!hid.code,qty:anyA&&!hid.qty,lgth:anyB&&!hid.lgth,wgt:anyWt&&!hid.wgt,loads:live.some(function(r){return typeof r.loads==="number"})&&!hid.loads,optc:live.some(function(r){return r.opt})&&!hid.optc};
   if(!show.qty&&!show.lgth&&(anyA||anyB))show[anyA?"qty":"lgth"]=true; /* a bid never prints without its quantities */
   var n=1+2+(show.code?1:0)+(show.qty?1:0)+(show.lgth?1:0)+(show.wgt?1:0)+(show.loads?1:0)+(show.optc?1:0);
   return{show:show,split:split,n:n,pre:n-2-(show.wgt?1:0)-(show.loads?1:0)-(show.optc?1:0)}}
@@ -5956,9 +5989,11 @@ function attView(q){
     sc.text.split("\n").forEach(function(t){t=t.trim();if(!t)return;np++;var isN=/^Note\s*:\s*/i.test(t),hd=/^[A-Z][A-Z &\/]{4,}:?$/.test(t);
       if(isN&&prev!=="n"&&prev!=="h")h+='<p class="ah"><b>NOTES:</b></p>';
       h+=hd?'<p class="ah"><b>'+esc(t)+"</b></p>":"<p>"+esc(isN?t.replace(/^Note\s*:\s*/i,""):t)+"</p>";prev=hd?"h":isN?"n":"p"})};
-  att.forEach(function(t){if(typeof t==="string"){run.push(t);return}flush();if(!t||!t.table)return;nt++;prev="t";
-    h+='<table class="atb"><tr>'+t.table.cols.map(function(c){return"<th"+(c.n>1?' colspan="'+c.n+'"':"")+">"+esc(c.h)+"</th>"}).join("")+"</tr>"+t.table.rows.map(function(r){var k=0;
-      return"<tr>"+t.table.cols.map(function(c){var s="";for(var x=0;x<c.n;x++)s+="<td"+(c.d?' class="d"':"")+">"+esc(r[k++]||"")+"</td>";return s}).join("")+"</tr>"}).join("")+"</table>"});
+  att.forEach(function(t){if(typeof t==="string"){run.push(t);return}flush();if(t&&t.head){h+='<p class="ah"><b>'+esc(t.head)+"</b></p>";prev="h";return}if(!t||!t.table)return;nt++;prev="t";
+    var NC=t.table.cols.reduce(function(a,c){return a+c.n},0); /* the heading row repeats when the table runs onto another printed page; a row never splits across two pages; the supplier's totals box is the table's last rows */
+    h+='<table class="atb"><thead><tr>'+t.table.cols.map(function(c){return"<th"+(c.n>1?' colspan="'+c.n+'"':"")+">"+esc(c.h)+"</th>"}).join("")+"</tr></thead><tbody>"+t.table.rows.map(function(r){var k=0;
+      return"<tr>"+t.table.cols.map(function(c){var s="";for(var x=0;x<c.n;x++)s+="<td"+(c.d?' class="d"':"")+">"+esc(r[k++]||"")+"</td>";return s}).join("")+"</tr>"}).join("")+
+      (t.table.foot||[]).map(function(f){return'<tr class="ft"><td class="fl" colspan="'+Math.max(1,NC-1)+'">'+esc(f[0])+"</td><td>"+esc(f[1])+"</td></tr>"}).join("")+"</tbody></table>"});
   flush();return{html:h,lines:info,tc:tc,names:ex,tables:nt,paras:np};
 }
 function buildPrint(){
@@ -5971,25 +6006,27 @@ function buildPrint(){
   var h=(imgs.lh?"":head)+'<div class="meta"><div class="co">'+co+'</div><div class="rt2">'+right+"</div></div>"+
     '<div class="proj"><span>PROJECT:</span><b>'+v("p_project")+(has("p_item")?"<br>"+v("p_item"):"")+"</b></div>"+
     (q.mix?"":'<table class="bid"><tr>'+TH("code")+"<th>"+esc(ph("desc"))+"</th>"+TH("qty")+TH("lgth")+TH("wgt")+TH("loads")+"<th>"+esc(ph("price"))+"</th><th>"+esc(ph("total"))+"</th>"+TH("optc")+"</tr>");
+  /* the unit beside a unit price ("/ea"): left off when the bid's own UNIT column already says it on that row; printed when there is no such column, when the two differ, or when she asks for it */
+  var nu=function(x){x=String(x||"").toLowerCase().replace(/[^a-z]/g,"");if(x==="lf")x="ft";return x.length>2?x.replace(/s$/,""):x},UL=function(lab,shown){if(!lab||hid.unitrep===false)return lab||"";return C.split&&C.show.lgth&&nu(shown)&&nu(shown)===nu(lab)?"":lab};
   var tw=0,msec=null,MN={mix:"",mand:"Mandatory charges",add:"Additional charges"},JB=q.mix?"":jobNoteText(q).split(/\r?\n/).map(function(t){return t.trim()}).filter(Boolean).join("\n");
   var row1=function(r,i){
     if(r.opt&&!r.show)return;
     if(q.mix)return;
     if((r.group||"")!==g){g=r.group||"";var SI=secInfo(q,B,g);
-      if(SI)SI.heads.forEach(function(hd,k){var lastH=k===SI.heads.length-1,sp=qtyPair(["",plain(hd.qty,2)+" "+hd.um],C);
-        h+='<tr class="sec">'+TD("code",esc(hd.code),"c")+'<td class="d"><b>'+esc(hd.desc)+"</b></td>"+TD("qty",esc(sp[0]),"c")+TD("lgth",esc(sp[1]),"c")+TD("wgt","","")+TD("loads","","")+'<td class="num">'+(lastH&&SI.sellRate!=null?"$ "+SI.sellRate.toFixed(4)+'<span class="u">/'+esc(String(SI.um).toLowerCase())+"</span>":"")+"</td><td></td>"+OC("")+"</tr>"});
-      else if(g&&!r.qn)h+=C.show.code?'<tr class="grp"><td></td><td colspan="'+(C.n-1)+'">'+esc(g)+"</td></tr>":'<tr class="grp"><td colspan="'+C.n+'">'+esc(g)+"</td></tr>"} /* v83 Rose 11/23: a heading with no item number sits in the description column */
+      if(SI)SI.heads.forEach(function(hd,k){var lastH=k===SI.heads.length-1,sp=hd.qty==null?["",""]:qtyPair(["",plain(hd.qty,2)+" "+(hd.um||"")],C);
+        h+='<tr class="sec">'+TD("code",esc(hd.code),"c")+'<td class="d"><b>'+esc(hd.desc)+"</b></td>"+TD("qty",esc(sp[0]),"c")+TD("lgth",esc(sp[1]),"c")+TD("wgt","","")+TD("loads","","")+'<td class="num">'+(lastH&&SI.sellRate!=null?"$ "+SI.sellRate.toFixed(4)+'<span class="u">'+esc(UL("/"+String(SI.um||"").toLowerCase(),sp[1]))+"</span>":"")+"</td><td></td>"+OC("")+"</tr>"});
+      else if(g&&!r.qn)h+=C.show.code?'<tr class="grp"><td></td><td colspan="'+(C.n-1)+'">'+esc(g)+"</td></tr>":'<tr class="grp"><td colspan="'+C.n+'">'+esc(g)+"</td></tr>"} /* v83, the estimator 11/23: a heading with no item number sits in the description column */
     var c=qtyPair(qtyCells(r),C);
     if(r.qtyOnly&&(!r.opt||r.show)){h+='<tr>'+TD("code",esc(r.code||""),"c")+'<td class="d"><b>'+esc(r.desc)+"</b>"+rowNote(r,m)+"</td>"+TD("qty",c[0],"c")+TD("lgth",c[1],"c")+TD("wgt","","num")+TD("loads","","num")+'<td class="num"></td><td class="num"></td>'+OC(r.opt?"\u2714":"")+'</tr>';return}
     if(r.opt){ /* a left-out line that is shown, the way her own proposals show it: the line, its unit price, its own amount, and a mark under the OPTIONAL column. The amount comes from priceBid().opt and is never in the total.
       When the OPTIONAL column is switched off in Step 4, or the line carries other words (OR OPTIONAL, ALTERNATE, ADD ALTERNATE), the words print above the description instead. */
-      h+='<tr class="optrow">'+TD("code",esc(r.code||""),"c")+'<td class="d">'+(/^(OPTIONAL|OPTIONAL QUOTE)$/.test(r.optWord||"OPTIONAL")&&C.show.optc?"":'<div class="ow">'+esc(r.optWord||"OPTIONAL")+"</div>")+"<b>"+esc(r.desc)+"</b>"+rowNote(r,m)+"</td>"+TD("qty",c[0],"c")+TD("lgth",c[1],"c")+TD("wgt",r.wt?plain(r.wt,2):"","num")+TD("loads",typeof r.loads==="number"?String(r.loads):"","num")+'<td class="num">$ '+(cents(r.ext)<0&&!hasOwn(r)?plain(r.price||0,2):unitTxt(r,m,U4))+'<span class="u">'+unitLabel(r)+'</span></td><td class="num">'+optExt(i)+"</td>"+OC("\u2714")+'</tr>';return}
+      h+='<tr class="optrow">'+TD("code",esc(r.code||""),"c")+'<td class="d">'+(/^(OPTIONAL|OPTIONAL QUOTE)$/.test(r.optWord||"OPTIONAL")&&C.show.optc?"":'<div class="ow">'+esc(r.optWord||"OPTIONAL")+"</div>")+"<b>"+esc(r.desc)+"</b>"+rowNote(r,m)+"</td>"+TD("qty",c[0],"c")+TD("lgth",c[1],"c")+TD("wgt",r.wt?plain(r.wt,2):"","num")+TD("loads",typeof r.loads==="number"?String(r.loads):"","num")+'<td class="num">$ '+(cents(r.ext)<0&&!hasOwn(r)?plain(r.price||0,2):unitTxt(r,m,U4))+'<span class="u">'+UL(unitLabel(r),c[1])+'</span></td><td class="num">'+optExt(i)+"</td>"+OC("\u2714")+'</tr>';return}
     if(r.priceOnly){ /* a unit price and no quantity: printed as a price, no quantity, no extended price, not in the total */
-      h+="<tr>"+TD("code",esc(r.code||""),"c")+'<td class="d"><b>'+esc(r.desc)+"</b>"+rowNote(r,m)+"</td>"+TD("qty","","c")+TD("lgth","","c")+TD("wgt","","num")+TD("loads","","num")+'<td class="num">$ '+unitTxt(r,m,U4)+'<span class="u">'+unitLabel(r)+'</span></td><td class="num"></td>'+OC("")+'</tr>';return}
+      h+="<tr>"+TD("code",esc(r.code||""),"c")+'<td class="d"><b>'+esc(r.desc)+"</b>"+rowNote(r,m)+"</td>"+TD("qty","","c")+TD("lgth","","c")+TD("wgt","","num")+TD("loads","","num")+'<td class="num">$ '+unitTxt(r,m,U4)+'<span class="u">'+UL(unitLabel(r),c[1])+'</span></td><td class="num"></td>'+OC("")+'</tr>';return}
     tw+=byWt(r)?0:(r.wt||0);
-    h+="<tr>"+TD("code",esc(r.code||""),"c")+'<td class="d"><b>'+esc(r.desc)+"</b>"+rowNote(r,m)+"</td>"+TD("qty",c[0],"c")+TD("lgth",c[1],"c")+TD("wgt",r.wt&&!byWt(r)?plain(r.wt,2):"","num")+TD("loads",typeof r.loads==="number"?String(r.loads):"","num")+'<td class="num">$ '+unitTxtB(r,m,U4,B,i)+'<span class="u">'+unitLabel(r)+'</span></td><td class="num">$ '+plain(B.lines[i].extC/100,2)+"</td>"+OC("")+"</tr>";
+    h+="<tr>"+TD("code",esc(r.code||""),"c")+'<td class="d"><b>'+esc(r.desc)+"</b>"+rowNote(r,m)+"</td>"+TD("qty",c[0],"c")+TD("lgth",c[1],"c")+TD("wgt",r.wt&&!byWt(r)?plain(r.wt,2):"","num")+TD("loads",typeof r.loads==="number"?String(r.loads):"","num")+'<td class="num">$ '+unitTxtB(r,m,U4,B,i)+'<span class="u">'+UL(unitLabel(r),c[1])+'</span></td><td class="num">$ '+plain(B.lines[i].extC/100,2)+"</td>"+OC("")+"</tr>";
   };
-  /* v83 Rose 11/23: a line ticked "Start a new page here" begins the next printed page (its heading moves with it) */
+  /* v83, the estimator 11/23: a line ticked "Start a new page here" begins the next printed page (its heading moves with it) */
   q.rows.forEach(function(r,i){var st=h.length;row1(r,i);if(r.brk&&h.length>st)h=h.slice(0,st)+h.slice(st).replace("<tr",'<tr data-brk="1"')});
   /* the job's own notes: in a NOTES box of their own under the prices, or first inside the conditions; one text, one place */
   var JBH=JB?(noteMk?noteMoney(esc(JB).replace(/\n/g,"<br>"),m,noteSkip[q.vendor||""]).html:esc(JB).replace(/\n/g,"<br>")):"",NB=!!(q.notesBox&&JBH),JBC=NB?"":JBH;
@@ -5998,15 +6035,28 @@ function buildPrint(){
     (NB?'<div class="terms nb"><b>NOTES:</b><br>'+JBH+"</div>":"")+
     '<div class="pg2">'+(JBC||$("v_terms").value||$("c_terms").value?'<div class="terms"><b>QUOTE CONDITIONS:</b><br>'+[[JBC,noteMk?noteMoney(rtHtml($("v_terms").value),m,noteSkip[q.vendor||""]).html:rtHtml($("v_terms").value)].filter(Boolean).join("<br>"),rtHtml($("c_terms").value)].filter(Boolean).join("<br><br>")+"</div>":"")+
     '<div class="keep"><p style="margin-top:'+(q.mix?"3px":"11px")+'">Please confirm acceptance of this quote:</p><div class="sig'+(q.mix?" mx":"")+'"><div>Signature over Printed Name</div><div>Date Signed</div></div></div></div>';
-  var frame=function(inner,cls){return'<table class="pg'+cls+'"><thead><tr><td>'+(imgs.lh?'<img class="lh" src="'+imgs.lh+'" alt="">':"")+'</td></tr></thead><tfoot><tr><td>'+(imgs.ft?'<img src="'+imgs.ft+'" alt="">':"")+'</td></tr></tfoot><tbody><tr><td class="pgc">'+inner+"</td></tr></tbody></table>"};
+  var PF=pageFoot();
+  var frame=function(inner,cls){return'<table class="pg'+cls+(PF?" pf":"")+'"><thead><tr><td>'+(imgs.lh?'<img class="lh" src="'+imgs.lh+'" alt="">':"")+'</td></tr></thead>'+(PF?"":'<tfoot><tr><td>'+(imgs.ft?'<img src="'+imgs.ft+'" alt="">':"")+'</td></tr></tfoot>')+'<tbody><tr><td class="pgc">'+inner+"</td></tr></tbody></table>"};
   /* the supplier's attached pages are a frame of their own behind the proposal, so each frame is sized to its own page count */
   var att=q.att&&q.att.length&&q.attOn!==false?'<div style="page-break-before:always;break-before:page">'+frame('<div class="attpg"><h3>ATTACHED TO THIS PROPOSAL</h3>'+attView(q).html+"</div>","")+"</div>":"";
   $("print").innerHTML=frame(h,(layout==="two"?" lay2":"")+(sigRoom==="big"?" sigbig":""))+att;fitPages();
 }
 /* The footer belongs at the bottom of the LAST page too. The frame is one page tall; when a bid runs to more pages the browser puts the footer right under the
    last of the content. So: lay the bid out once in a hidden copy at the printed width, count the pages, and make the frame exactly that many pages tall. */
+/* The footer strip (the badges) belongs to the PAGE, not to the text on it. The browser itself draws it in the bottom margin of every printed page,
+   at the same place, however long the bid is, wherever a page is cut short (conditions on page 2, a line ticked "start a new page", the attached pages)
+   and however many pages there are. Nothing is measured and nothing is guessed. (the estimator, 11/30: "can the logos stay at the footer?" Before: the footer was a
+   table row, and a script estimated the page count to stretch the table; a forced page break was not in the estimate, so the strip sat under the text.)
+   A browser without page-margin boxes keeps the table-row footer below. */
+function pageFoot(){
+  if(!document.head||!document.createElement)return false;
+  var el=document.getElementById("pgfoot"),r=imgs.ft?imgR[imgs.ft]:0,ok=typeof CSSMarginRule!=="undefined"&&r>0&&!window.__legacyFoot;
+  if(!el||!el.sheet){el=document.createElement("style");el.id="pgfoot";document.head.appendChild(el)}
+  var W=187.9,H=W*(r||0); /* the strip is as wide as the text (page less 14 mm each side) and ends 7 mm above the paper's edge, where it always sat */
+  el.textContent=ok?'@media print{@page{size:letter;margin:0 0 '+(H+10).toFixed(2)+'mm 0;@bottom-center{content:"";width:100%;height:100%;margin:0;padding:0;background:url("'+String(imgs.ft).replace(/"/g,"%22")+'") center 3mm/'+W+'mm auto no-repeat}}#print table.pg.pf{height:auto}}':"";
+  return ok}
 function fitPages(){
-  if(window.__nofit)return;
+  if(window.__nofit||document.querySelector("#print table.pg.pf"))return;
   var host=$("print"),ts=host.querySelectorAll("table.pg");if(!ts.length)return;
   var st=document.querySelector("style").textContent,a=st.indexOf("@media print{");if(a<0)return;
   var d=0,e=-1;for(var i=st.indexOf("{",a);i<st.length;i++){if(st[i]==="{")d++;else if(st[i]==="}"){d--;if(d===0){e=i;break}}}if(e<0)return;
@@ -6021,7 +6071,7 @@ function fitPages(){
          every column is one printed page, and rows, blocks and long text break exactly as they do on paper */
       var td=t.querySelector("td.pgc"),cs0=f.contentWindow.getComputedStyle(td),W=td.clientWidth-(parseFloat(cs0.paddingLeft)||0)-(parseFloat(cs0.paddingRight)||0),n=1,lastBot=0,st=0,atoms=[];
       try{var probe=dd.createElement("div");probe.id="probe";probe.style.cssText="position:absolute;left:0;top:0;visibility:hidden;width:"+W+"px;height:"+room+"px;column-width:"+W+"px;column-gap:0;column-fill:auto;overflow:visible";
-        probe.innerHTML=td.innerHTML;dd.getElementById("print").appendChild(probe);n=Math.max(1,Math.ceil(probe.scrollWidth/W-0.02));dd.getElementById("print").removeChild(probe)}catch(e){n=1}
+        probe.innerHTML=td.innerHTML;if(t.classList.contains("lay2"))probe.querySelectorAll(".pg2").forEach(function(x){x.style.breakBefore="column"});probe.querySelectorAll("[data-brk]").forEach(function(x){x.style.breakBefore="column"});dd.getElementById("print").appendChild(probe);n=Math.max(1,Math.ceil(probe.scrollWidth/W-0.02));dd.getElementById("print").removeChild(probe)}catch(e){n=1}
       var ex=0.6*(n-1); /* a small safety per page */(window.__fitlog=window.__fitlog||[]).push([k,n,atoms.length,Math.round(td.getBoundingClientRect().height),Math.round(room),Math.round(lastBot),Math.round(st)]);ts[k].style.height=(n*FULL-2.4-ex-(n-1)*(th+tf)*25.4/96)+"mm"})
   }catch(x){}finally{document.body.removeChild(f)}}
 var layout="one";try{layout=LS.getItem("cb_layout")||"one"}catch(e){}
