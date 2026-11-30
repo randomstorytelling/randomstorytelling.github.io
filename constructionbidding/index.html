@@ -290,7 +290,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 88, November 30, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 89, November 30, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -5831,7 +5831,7 @@ var HOUSE=FIRMS[firmId]||{lh:"",ft:"",short:""};
 var own={lh:"",ft:""};["lh","ft"].forEach(function(k){try{own[k]=LS.getItem("cb_img_"+k)||""}catch(e){}});
 var imgs={};function useImgs(){["lh","ft"].forEach(function(k){imgs[k]=own[k]||HOUSE[k]||""});
   document.documentElement.style.setProperty("--foot",imgs.ft?"25mm":"12mm");
-  ["lh","ft"].forEach(function(k){var u=imgs[k];if(u&&!imgR[u]){var im=new Image();im.onload=function(){if(im.naturalWidth)imgR[u]=im.naturalHeight/im.naturalWidth};im.src=u}})}var imgR={};useImgs();
+  ["lh","ft"].forEach(function(k){var u=imgs[k];if(u&&!imgR[u]){var im=new Image();im.onload=function(){if(im.naturalWidth){imgR[u]=im.naturalHeight/im.naturalWidth;imgN[u]=im.naturalWidth}};im.src=u}})}var imgR={},imgN={};useImgs();
 ["lh","ft"].forEach(function(k){if(HOUSE[k]){var pre=new Image();pre.src=HOUSE[k]}}); /* loaded before anyone prints */
 function showImg(k){$("c_"+k+"_prev").innerHTML=own[k]?'<img src="'+own[k]+'" alt="" style="max-height:70px;max-width:100%;border:1px solid var(--rule)"> <button class="btn ghost sm" data-imgx="'+k+'" type="button">Remove mine</button>':HOUSE[k]?'<img src="'+HOUSE[k]+'" alt="" style="max-height:70px;max-width:100%;border:1px solid var(--rule)"><div class="sub" style="font-size:13px">Already built in. Nothing to do. Choose a file only to replace it.</div>':""}
 /* a new company: say what to do once, and open the company details until they are filled in */
@@ -6050,10 +6050,14 @@ function buildPrint(){
    A browser without page-margin boxes keeps the table-row footer below. */
 function pageFoot(){
   if(!document.head||!document.createElement)return false;
-  var el=document.getElementById("pgfoot"),r=imgs.ft?imgR[imgs.ft]:0,ok=typeof CSSMarginRule!=="undefined"&&r>0&&!window.__legacyFoot;
+  var el=document.getElementById("pgfoot"),r=imgs.ft?imgR[imgs.ft]:0,nw=imgs.ft?imgN[imgs.ft]:0,ok=typeof CSSMarginRule!=="undefined"&&r>0&&nw>0&&!window.__legacyFoot;
   if(!el||!el.sheet){el=document.createElement("style");el.id="pgfoot";document.head.appendChild(el)}
   var W=187.9,H=W*(r||0); /* the strip is as wide as the text (page less 14 mm each side) and ends 7 mm above the paper's edge, where it always sat */
-  el.textContent=ok?'@media print{@page{size:letter;margin:0 0 '+(H+10).toFixed(2)+'mm 0;@bottom-center{content:"";width:100%;height:100%;margin:0;padding:0;background:url("'+String(imgs.ft).replace(/"/g,"%22")+'") center 3mm/'+W+'mm auto no-repeat}}#print table.pg.pf{height:auto}}':"";
+  /* v89 (the estimator 11/30 3:48pm: "logos at the footer are missing"): the strip is the margin box's CONTENT, an image, never its background.
+     Chrome prints no backgrounds unless "Background graphics" is ticked, and it is unticked by default, so a background strip vanished on her printer.
+     image-set's density sizes the picture to the text width exactly (its own pixels over the width in CSS pixels). */
+  var dens=nw/(W/25.4*96);
+  el.textContent=ok?'@media print{@page{size:letter;margin:0 0 '+(H+10).toFixed(2)+'mm 0;@bottom-center{content:image-set(url("'+String(imgs.ft).replace(/"/g,"%22")+'") '+dens.toFixed(4)+'x);vertical-align:top;text-align:center;padding-top:3mm}}#print table.pg.pf{height:auto}}':"";
   return ok}
 function fitPages(){
   if(window.__nofit||document.querySelector("#print table.pg.pf"))return;
