@@ -162,6 +162,7 @@
   </details>
   <div id="work" class="hide">
     <div id="day"></div>
+    <div id="clock"></div>
     <h2>Step 2. Check the numbers<small>We read every line and added it up for you.</small></h2>
     <div class="tabs" id="tabs"></div>
     <div class="bidnav"></div>
@@ -260,8 +261,9 @@
     <div id="revNote" class="flag" style="margin-top:12px"></div>
     <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn" id="doprint">Print my bid</button>
-      <button class="btn ghost" id="csv">Save the lines for Excel</button>
+      <button class="btn ghost" id="csv">Download as Excel (change anything)</button>
     </p>
+    <div class="sub" style="font-size:13px;margin-top:-6px">One Excel file for this quote. Change a quantity, the markup, a price or which lines are in, and every total redoes itself the same way this page prices it. Contractors ticked in the plan holders list each get their own tab at their own markup.</div>
 
     <h2>Bid day checklist<small>Every bid you print lands here. Tick it once it is sent, so nobody gets missed.</small></h2>
     <div class="big" id="sentSum" style="font-size:18px;margin-bottom:10px"></div>
@@ -290,7 +292,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 90, November 30, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 91, December 11, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -1233,7 +1235,7 @@ function ph(k){for(var i=0;i<PH.length;i++)if(PH[i][0]===k)return heads["p_"+k]|
 function saveHeads(){try{LS.setItem("cb_heads",JSON.stringify(heads))}catch(e){}}
 function render(){
   if(!quotes.length){$("work").classList.add("hide");return}
-  $("work").classList.remove("hide");
+  $("work").classList.remove("hide");renderClock();
   var q=quotes[cur];applyTier(q);
   /* every bid in the file is reachable from where she is working: Step 2 and Step 4 both carry the same switcher */
   var nav=quotes.length<2?"":'<b>Bid '+(cur+1)+" of "+quotes.length+'</b><button type="button" class="btn ghost sm" data-nav="'+(cur-1)+'"'+(cur<1?" disabled":"")+'>◀ Previous</button><select data-navsel aria-label="Choose which bid to work on">'+quotes.map(function(x,i){return'<option value="'+i+'"'+(i===cur?" selected":"")+">"+(i+1)+". "+esc(x.name)+(x.skip?" (not in the day's bids)":"")+"</option>"}).join("")+'</select><button type="button" class="btn ghost sm" data-nav="'+(cur+1)+'"'+(cur>=quotes.length-1?" disabled":"")+">Next ▶</button>";
@@ -1525,7 +1527,7 @@ async function take(files){
         q=fromLines(PL,f.name,t0)}
       else if(isImg){q=fromLines(await imageLines(f),f.name,t0);if(!q.rows.length){$("moreTools").open=true;$("ai").open=true}}
       else q=fromLines(await sheetLines(await f.arrayBuffer()),f.name,t0);
-      q.addedAt=Date.now(); /* the clock starts when the quote is added */
+      q.addedAt=Date.now();q.qid=newQid(); /* the clock starts when the quote is added */
       quotes.push(q);cur=quotes.length-1;
     }
     catch(err){msg.textContent="We could not open "+f.name+". Is it a PDF? ("+err.message+")";msg.classList.remove("hide")}
@@ -1539,7 +1541,7 @@ $("ai_copy").addEventListener("click",function(){var done=function(){$("ai_copie
 $("ai_go").addEventListener("click",function(){var msg=$("msg"),txt=$("ai_txt").value,c=parsePasted(txt);msg.classList.add("hide");
   if(!c.rows.length){msg.textContent="We could not find any priced lines in that reply. Paste the AI's whole reply, starting from its first row. If it answered in a table or in sentences, ask it: use the row format exactly.";msg.classList.remove("hide");return}
   var L=txt.split(/\r?\n/).filter(function(t){return t.trim()}).map(function(t){return{page:1,x:0,text:t.replace(/\s*\|\s*/g," ").trim()}});L.cand=c;
-  var q=fromLines(L,(c.project||"Quote read by your AI").slice(0,60),performance.now());q.addedAt=Date.now();quotes.push(q);cur=quotes.length-1;
+  var q=fromLines(L,(c.project||"Quote read by your AI").slice(0,60),performance.now());q.addedAt=Date.now();q.qid=newQid();quotes.push(q);cur=quotes.length-1;
   $("ai_txt").value="";$("ai").open=false;render();$("work").scrollIntoView({behavior:"smooth",block:"start"})});
 function busy(t){var d=$("drop");if(!d.getAttribute("data-idle"))d.setAttribute("data-idle",d.innerHTML);d.innerHTML=t?esc(t):d.getAttribute("data-idle")}
 var drop=$("drop"),file=$("file");
@@ -2030,7 +2032,8 @@ function saveSent(){sent=sent.slice(0,800);try{LS.setItem("cb_sent",JSON.stringi
    Counted once per quote, and only when it happened in one sitting (under an hour), so a page left open overnight is not a timing. */
 function bidSecs(q){
   if(!q.addedAt||q.timed)return null;q.timed=true;
-  var s=(Date.now()-q.addedAt)/1000;return s>0&&s<3600?Math.round(s):null;
+  if(q.tDone!=null)return q.tDone>0&&q.tDone<4*3600?q.tDone:null; /* she tapped Done checking: her own time, pauses left out */
+  var s=tMs(q)/1000;return s>0&&s<3600?Math.round(s):null; /* never tapped: running time to the first print, pauses left out, one sitting only */
 }
 function fmtSecs(s){return s<60?s+" sec":Math.floor(s/60)+" min "+(s%60?(s%60)+" sec":"")}
 var byHand="";try{byHand=LS.getItem("cb_byhand")||""}catch(e){}
@@ -2038,8 +2041,8 @@ function renderTime(){
   var el=$("timeBox");if(!el)return;
   var t=sent.filter(function(x){return x.secs!=null}).map(function(x){return x.secs}).sort(function(a,b){return a-b});
   var med=t.length?(t.length%2?t[(t.length-1)/2]:Math.round((t[t.length/2-1]+t[t.length/2])/2)):null,bh=parseFloat(byHand);
-  $("timeOut").innerHTML=!t.length?"No bids timed yet. The clock runs by itself: it starts when a quote is added and stops when its bid is first printed.":
-    "<b>"+t.length+" bid"+(t.length>1?"s":"")+" timed.</b> Typical time from adding the quote to printing the bid, checking included: <b>"+fmtSecs(med)+"</b> (fastest "+fmtSecs(t[0])+", slowest "+fmtSecs(t[t.length-1])+")."+
+  $("timeOut").innerHTML=!t.length?"No bids timed yet. Each bid has a clock at the top: it starts when the quote is added. Tap Done checking when you have looked it over (if you never tap it, it stops at the first print). Pause leaves an interruption out.":
+    "<b>"+t.length+" bid"+(t.length>1?"s":"")+" timed.</b> Typical time from adding the quote to done checking: <b>"+fmtSecs(med)+"</b> (fastest "+fmtSecs(t[0])+", slowest "+fmtSecs(t[t.length-1])+")."+
     (bh>0?" By hand you said about "+bh+" minutes, so that is <b>"+(bh*60/med>=10?Math.round(bh*60/med):(bh*60/med).toFixed(1))+" times faster</b>, or about "+Math.max(0,Math.round(bh-med/60))+" minutes saved per bid.":" Type your by-hand minutes to see the difference.")+
     (t.length<5?" With fewer than 5 timed, treat this as a first look.":"");
 }
@@ -2047,7 +2050,7 @@ function logSent(to){
   var q=quotes[cur],pct=pctNow(),T=totals(q,pct);
   if(q.vendor&&!q.sec&&$("v_terms").value.trim()&&!vterms[q.vendor]){vterms[q.vendor]=$("v_terms").value;vSave();vList()}
   var who=String(to||"").split(", attn.")[0].trim(),R=commitRev(q,who,pct);
-  sent.unshift({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),at:Date.now(),when:new Date().toLocaleString("en-US",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}),project:q.project,supplier:q.vendor||"",to:who||"(no name typed)",markup:$("mk").value+"%",pct:pct,total:T.sell,cost:T.cost,rev:R.rev,sentAt:null,result:"",winTotal:null,secs:bidSecs(q)});
+  sent.unshift({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),at:Date.now(),when:new Date().toLocaleString("en-US",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}),project:q.project,supplier:q.vendor||"",to:who||"(no name typed)",markup:$("mk").value+"%",pct:pct,total:T.sell,cost:T.cost,rev:R.rev,sentAt:null,result:"",winTotal:null,secs:bidSecs(q),qid:q.qid||"",by:q.tDone!=null?"done":"print"});
   saveSent();renderSent();revNote();
 }
 $("sentFind").addEventListener("input",function(){renderSent()});
@@ -2062,7 +2065,7 @@ function renderSent(){
     var g=by[p],done=g.rows.filter(function(e){return e.x.sentAt}).length,names=g.rows.map(function(e){return e.x.to.toLowerCase()}),miss=gcs.filter(function(n){return names.indexOf(n.toLowerCase())<0});
     allP+=g.rows.length;allS+=done;
     h+='<tr class="grp"><td colspan="7">'+esc(p)+' <span style="font-weight:400">· printed for '+g.rows.length+(gcs.length?" of "+gcs.length+" contractors":"")+" · sent "+done+" of "+g.rows.length+'</span> <button type="button" class="btn ghost sm" data-allsent="'+esc(p)+'" style="padding:3px 10px;font-size:13px;margin-left:8px">Mark all sent</button></td></tr>';
-    g.rows.forEach(function(e){var x=e.x;h+='<tr'+(x.sentAt?"":' style="background:#fffdf3"')+'><td style="text-align:center"><input type="checkbox" data-sid="'+esc(x.id||"")+'" data-old="'+esc(x.when+"|"+x.project+"|"+x.to)+'"'+(x.sentAt?" checked":"")+' style="min-width:0;width:22px;height:22px" aria-label="Sent to '+esc(x.to)+'"></td><td class="ro" style="white-space:normal">'+esc(x.to)+'</td><td class="num ro"><b>'+esc(x.markup)+'</b>'+(x.cost!=null?'<div style="font-weight:400;font-size:12px;white-space:nowrap">on '+money(x.cost)+(x.supplier?" from "+esc(x.supplier):"")+"</div>":"")+'</td><td class="num ro">'+money(x.total)+'</td><td class="ro">rev '+(x.rev||1)+(e.older?' <span style="color:var(--mute)">('+e.older+" earlier print"+(e.older>1?"s":"")+")</span>":"")+'</td><td class="ro">'+esc(x.when)+(x.secs!=null?' <span style="color:var(--mute)">· made in '+fmtSecs(x.secs)+"</span>":"")+(x.sentAt?' <span style="color:var(--ok)">· sent '+esc(new Date(x.sentAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))+"</span>":"")+"</td>"+
+    g.rows.forEach(function(e){var x=e.x;h+='<tr'+(x.sentAt?"":' style="background:#fffdf3"')+'><td style="text-align:center"><input type="checkbox" data-sid="'+esc(x.id||"")+'" data-old="'+esc(x.when+"|"+x.project+"|"+x.to)+'"'+(x.sentAt?" checked":"")+' style="min-width:0;width:22px;height:22px" aria-label="Sent to '+esc(x.to)+'"></td><td class="ro" style="white-space:normal">'+esc(x.to)+'</td><td class="num ro"><b>'+esc(x.markup)+'</b>'+(x.cost!=null?'<div style="font-weight:400;font-size:12px;white-space:nowrap">on '+money(x.cost)+(x.supplier?" from "+esc(x.supplier):"")+"</div>":"")+'</td><td class="num ro">'+money(x.total)+'</td><td class="ro">rev '+(x.rev||1)+(e.older?' <span style="color:var(--mute)">('+e.older+" earlier print"+(e.older>1?"s":"")+")</span>":"")+'</td><td class="ro">'+esc(x.when)+(x.secs!=null?' <span style="color:var(--mute)">· made in '+fmtSecs(x.secs)+(x.by==="done"?" (Done tapped)":"")+"</span>":"")+(x.sentAt?' <span style="color:var(--ok)">· sent '+esc(new Date(x.sentAt).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}))+"</span>":"")+"</td>"+
       '<td style="white-space:nowrap">'+(x.id?'<select data-res="'+esc(x.id)+'" aria-label="Result for '+esc(x.to)+'" style="min-width:86px"><option value="">open</option><option value="won"'+(x.result==="won"?" selected":"")+'>Won</option><option value="lost"'+(x.result==="lost"?" selected":"")+">Lost</option></select>"+(x.result==="lost"?' <input data-win="'+esc(x.id)+'" class="n" inputmode="decimal" placeholder="winning bid $" value="'+(x.winTotal!=null?esc(x.winTotal):"")+'" style="min-width:120px;border:1px solid var(--ink);border-radius:8px">':""):"")+"</td></tr>"});
     miss.forEach(function(n){h+='<tr><td style="text-align:center;color:var(--bad);font-weight:700">!</td><td class="ro" style="white-space:normal;color:var(--bad)">'+esc(n)+'</td><td colspan="5" class="ro" style="color:var(--bad)">on the plan holders list, no bid printed yet</td></tr>'});
   });
@@ -2099,8 +2102,8 @@ $("sentTbl").addEventListener("click",function(e){
   sent.forEach(function(x){var k=(x.project||"(no project)")+"|"+x.to;if((x.project||"(no project)")!==p||seen[k])return;seen[k]=1;if(!x.sentAt)x.sentAt=Date.now()});saveSent();renderSent();
 });
 $("sentCsv").addEventListener("click",function(){
-  var c=function(x){return'"'+String(x==null?"":x).replace(/"/g,'""')+'"'},out=["printed,project,supplier,went_to,markup,supplier_price,bid_total,revision,sent,result,winning_bid,seconds_to_make"];
-  sent.forEach(function(x){out.push([c(x.when),c(x.project),c(x.supplier),c(x.to),c(x.markup),x.cost==null?"":x.cost,x.total,x.rev||1,c(x.sentAt?new Date(x.sentAt).toLocaleString("en-US"):""),c(x.result||""),x.winTotal==null?"":x.winTotal,x.secs==null?"":x.secs].join(","))});
+  var c=function(x){return'"'+String(x==null?"":x).replace(/"/g,'""')+'"'},out=["printed,project,supplier,went_to,markup,supplier_price,bid_total,revision,sent,result,winning_bid,seconds_to_make,timed_by"];
+  sent.forEach(function(x){out.push([c(x.when),c(x.project),c(x.supplier),c(x.to),c(x.markup),x.cost==null?"":x.cost,x.total,x.rev||1,c(x.sentAt?new Date(x.sentAt).toLocaleString("en-US"):""),c(x.result||""),x.winTotal==null?"":x.winTotal,x.secs==null?"":x.secs,x.secs==null?"":x.by==="done"?"done tapped":"first print"].join(","))});
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out.join("\n")],{type:"text/csv"}));a.download="bid-day-checklist.csv";a.click();
 });
 $("byHand").value=byHand;
@@ -2142,14 +2145,241 @@ $("hold").addEventListener("click",function(e){
   $("p_to").value=keepTo;$("mk").value=keepMk;if(!picks.length)return;$("print").innerHTML=html;fitPages();window.print();
 });
 renderHolders();
-$("csv").addEventListener("click",function(){
-  if(needMarkup()||moneyStop(parseFloat($("mk").value)))return;
-  var q=quotes[cur],m=pctNow(),c=function(x){return'"'+String(x==null?"":x).replace(/"/g,'""')+'"'};
-  var out=[["group","description","optional","pieces","length_or_qty","weight_lb","unit_cost","per","supplier_total","your_price","your_total"].join(",")];
-  var B=priceBid(q,m);
-  q.rows.forEach(function(r,i){var s={unit:unitTxt(r,m),ext:B.lines[i]?B.lines[i].extC/100:""};out.push([c(r.group),c(r.desc),r.opt?"yes":"",r.pcs,r.len==null?"":r.len,r.wt==null?"":r.wt,r.price,r.basis,r.ext,c(s.unit),s.ext].join(","))});
-  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([out.join("\n")],{type:"text/csv"}));a.download=q.name.replace(/\.pdf$/i,"")+"_lines.csv";a.click();
+/* ============ EXCEL: the bid as a workbook she can change (v91) ============
+   The estimator, 12/11: "an excel file for every quote", because contractors want different quantities and the final quantity changes once a job is awarded.
+   Every money cell is a FORMULA that prices the bid exactly the way priceBid() does, so a changed quantity, markup, own price or "In bid?" redoes the totals
+   the way this page would: each line = the supplier's line x (1 + markup) in whole cents, leftover cents to the biggest dropped fractions (hidden helper columns),
+   her own price = quantity x her price, credits pass through, optional lines keep their own amount out of the total.
+   xlCalc() is the same arithmetic in JS: it gives every formula cell its opening value, and the release test opens the files in Excel and holds every
+   recalculated cell to xlCalc and every money cell to priceBid, before and after edits. Nothing here multiplies money any other way. */
+function xlRound(x,d){var p=Math.pow(10,d),y=Number((Math.abs(x)*p).toPrecision(15));return(x<0?-1:1)*Math.round(y)/p} /* Excel ROUND: half away from zero, on the 15-digit value */
+function xlCol(n){var s="";n++;while(n>0){var m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=Math.floor((n-1)/26)}return s}
+function htmlText(h){return String(h||"").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|li|tr)>/gi,"\n").replace(/<[^>]+>/g,"").replace(/&nbsp;/g," ").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim()}
+/* a long paragraph is cut into rows of about this many characters (a cell does not wrap in a plain workbook) */
+function xlWrap(t,w){var out=[];String(t||"").split("\n").forEach(function(p){if(!p.trim()){out.push("");return}var line="";p.split(/\s+/).forEach(function(word){if(line&&(line+" "+word).length>w){out.push(line);line=word}else line=line?line+" "+word:word});if(line)out.push(line)});return out}
+/* In bid? is the one switch the arithmetic reads, as priceBid reads r.opt: a price-only or quantity-only line is IN the bid (it adds nothing until it has both), and shows blank while it adds nothing */
+function xlStatus(r){return r.opt?(r.show?"Optional":"Left out"):"Yes"}
+function xlBasis(r){return r.basis==="ft"||r.basis==="ea"||r.basis==="ls"||r.basis==="cwt"?r.basis:"qty"}
+/* the inputs of one line, as the cells hold them: C pieces, D length or quantity, F weight, K in bid?, L supplier price, N supplier total (null = formula), O her own price */
+function xlInputs(r){
+  var b=xlBasis(r),n=function(x){return x==null||x===""||!isFinite(+x)?"":+x};
+  var o={basis:b,C:n(r.pcs),D:n(r.len),F:n(r.wt),K:xlStatus(r),L:n(r.price),O:hasOwn(r)?+r.own:"",Nc:n(r.ext),zb:!!(r.qtyOnly||r.noPrice||r.priceOnly),noPrice:!!(r.qtyOnly||r.noPrice)};
+  if(b==="ls"&&o.C==="")o.C=1;
+  /* the supplier's total follows quantity x price only where that gives back the supplier's own figure to the cent; otherwise their figure is kept as typed */
+  var y=xlFactor(o);o.Nf=!o.zb&&o.L!==""&&o.Nc!==""&&cents(xlRound(y*o.L,2))===cents(o.Nc);
+  return o;
+}
+function xlFactor(o){var v=function(x){return x===""?0:x};return o.basis==="ft"?v(o.C)*v(o.D):o.basis==="ea"||o.basis==="ls"?v(o.C):o.basis==="cwt"?v(o.F)/100:v(o.D)}
+/* the workbook arithmetic. M = markup as a fraction (0.05). Returns every helper and money value, the way Excel works them out. */
+function xlCalc(ins,M){
+  var bp=xlRound(M*1000000,0),lo=function(s){return String(s||"").toLowerCase()},blank=function(x){return x===""||x==null},num=function(x){return blank(x)?0:+x};
+  var L=ins.map(function(o){
+    var y=xlFactor(o),N=o.Nf?xlRound(y*num(o.L),2):o.Nc,Q=lo(o.K)==="yes"&&blank(o.O)&&num(N)>=0?1:0,R=Q?xlRound(num(N)*100,0):0;
+    return{y:y,N:N,Q:Q,R:R,S:R+Math.floor(R*bp/1000000),T:R*bp-Math.floor(R*bp/1000000)*1000000};
+  });
+  var poolC=0,sumS=0;L.forEach(function(x){poolC+=x.R;sumS+=x.S});
+  var poolSell=poolC+xlRound(poolC*bp/1000000,0),left=poolSell-sumS,total=0,cost=0;
+  L.forEach(function(x,i){var o=ins[i];
+    x.V=0;L.forEach(function(z,j){if(z.Q!==1)return;if(z.T>x.T||(z.T===x.T&&(z.R>x.R||(z.R===x.R&&j<i))))x.V++});
+    x.W=x.Q?x.S+(x.V<left?1:0):0;
+    var k=lo(o.K),n=num(x.N),own=!blank(o.O);
+    x.H=k==="yes"?(n<0?n:own?xlRound(x.y*o.O,2):x.W/100):"";if(o.zb&&x.H===0)x.H="";
+    x.I=o.zb?"":k==="optional"?(n<0?n:own?xlRound(x.y*o.O,2):n>0?(xlRound(n*100,0)+xlRound(xlRound(n*100,0)*bp/1000000,0))/100:""):"";
+    if(x.H!=="")total+=x.H;if(k==="yes")cost+=n;
+  });
+  return{lines:L,bp:bp,poolC:poolC,poolSell:poolSell,left:left,total:xlRound(total,2),cost:xlRound(cost,2)};
+}
+/* one worksheet: the bid on the left (columns A to I, the only part that prints), her own numbers on the right, helpers hidden beyond them */
+function xlSpec(q,pct,info,tab){
+  var M=(pct||0)/100,cells={},rowsHidden={},merges=[],z$='"$"#,##0.00',z4='"$"#,##0.0000';
+  var put=function(a,c){cells[a]=c},txt=function(a,v){if(v!==""&&v!=null)put(a,{t:"s",v:String(v)})},nm=function(a,v,z){put(a,{t:"n",v:v,z:z})};
+  var fx=function(a,f,v,z){put(a,{f:f,v:v,t:typeof v==="number"?"n":"s",z:z})};
+  /* header: contact block left, bid facts right, her controls top right */
+  txt("A1",info.company||"PROPOSAL");
+  var r=2;(info.contact||[]).forEach(function(t){txt("A"+r,t);r++});
+  var rr=2;(info.right||[]).forEach(function(x){txt("G"+rr,x[0]);txt("H"+rr,x[1]);rr++});
+  txt("K1","YOUR NUMBERS (not on the bid: only columns A to I print)");
+  txt("K2","Markup");
+  var top=Math.max(r,rr,9)+1;
+  if(q.mix)return xlSpecMix(q,pct,info,tab,top,cells,put,txt,nm,fx,merges,rowsHidden);
+  nm("L2",M,"0.00%");
+  txt("A"+top,"PROJECT:");txt("B"+top,info.project||"");if(info.item)txt("B"+(top+1),info.item);
+  var hr=top+(info.item?3:2);
+  [["A","ITEM NO."],["B",ph("desc")],["C","PCS"],["D","LENGTH / QTY"],["E","UNIT"],["F","WEIGHT (LB)"],["G",ph("price")],["H",ph("total")],["I","OPTIONAL"],
+   ["K","In bid?"],["L","Supplier's price"],["M","Price is per"],["N","Supplier's total"],["O","Your own price"]].forEach(function(h){txt(h[0]+hr,h[1])});
+  /* lines, with the same headings the printed bid shows */
+  var ins=[],at=[],n=hr+1,g=null,gid={},gn=0,heads=[];
+  q.rows.forEach(function(row,i){
+    if((row.group||"")!==g){g=row.group||"";var sc=(q.pay||{})[g];
+      if(sc){sc.heads.forEach(function(hd,k){heads.push({n:n,hd:hd,last:k===sc.heads.length-1,g:g});n++})}
+      else if(g&&!row.qn){txt("B"+n,g);n++}}
+    if(!(g in gid))gid[g]=++gn;
+    ins.push(xlInputs(row));at.push({n:n,i:i,g:gid[g]});if(row.opt&&!row.show)rowsHidden[n]=1;n++;
+  });
+  var a=hr+1,b=Math.max(a,n-1),C=xlCalc(ins,M),U4=needs4(q,pct),R=function(c){return"$"+c+"$"+a+":$"+c+"$"+b};
+  var anyWt=false,anyCode=false,anyOpt=false,anyPcs=false,nHid=0;
+  ins.forEach(function(o,k){var row=q.rows[at[k].i],x=C.lines[k],m=at[k].n,cel=function(c){return c+m};
+    if(row.code){txt(cel("A"),row.code);anyCode=true}
+    txt(cel("B"),row.desc+(row.note?" ("+row.note+")":""));
+    var unit=o.basis==="ft"?"ft":o.basis==="ea"?"ea":o.basis==="ls"?"lump sum":o.basis==="cwt"?"lb":row.basis==="sqft"?"sq ft":String(row.um||"").toLowerCase();
+    if(o.C!==""){nm(cel("C"),o.C);if(o.basis!=="ls"||o.C!==1)anyPcs=true}if(o.D!=="")nm(cel("D"),o.D);txt(cel("E"),unit);
+    if(o.F!==""){nm(cel("F"),o.F,"#,##0.00");if(!byWt(row))anyWt=true}
+    txt(cel("K"),o.K);if(o.K==="Optional")anyOpt=true;if(o.K==="Left out")nHid++;
+    if(o.L!=="")nm(cel("L"),o.L,o.basis==="cwt"?z$:"\"$\"#,##0.00##");
+    txt(cel("M"),(o.basis==="cwt"?"CWT (100 lb)":o.basis==="ls"?"lump sum":unit)+(row.priceOnly?", price only (no quantity)":o.noPrice?", no price given":o.Nf||o.Nc===""?"":", supplier's total kept"));
+    if(o.O!=="")nm(cel("O"),o.O,"\"$\"#,##0.00##");
+    var Y=o.basis==="ft"?"C"+m+"*D"+m:o.basis==="ea"||o.basis==="ls"?"C"+m:o.basis==="cwt"?"F"+m+"/100":"D"+m;
+    fx(cel("Y"),Y,x.y);put(cel("X"),{t:"n",v:at[k].g});
+    if(o.Nf)fx(cel("N"),"ROUND(Y"+m+"*L"+m+",2)",x.N,z$);else if(o.Nc!=="")nm(cel("N"),o.Nc,z$);
+    fx(cel("Q"),'IF(AND(K'+m+'="Yes",O'+m+'="",N'+m+'>=0),1,0)',x.Q);
+    fx(cel("R"),"IF(Q"+m+"=1,ROUND(N"+m+"*100,0),0)",x.R);
+    fx(cel("S"),"R"+m+"+INT(R"+m+"*$Z$1/1000000)",x.S);
+    fx(cel("T"),"R"+m+"*$Z$1-INT(R"+m+"*$Z$1/1000000)*1000000",x.T);
+    fx(cel("U"),"ROW()",m);
+    fx(cel("V"),"COUNTIFS("+R("Q")+",1,"+R("T")+',">"&T'+m+")+COUNTIFS("+R("Q")+",1,"+R("T")+",T"+m+","+R("R")+',">"&R'+m+")+COUNTIFS("+R("Q")+",1,"+R("T")+",T"+m+","+R("R")+",R"+m+","+R("U")+',"<"&U'+m+")",x.V);
+    fx(cel("W"),"IF(Q"+m+"=1,S"+m+"+IF(V"+m+"<$Z$4,1,0),0)",x.W);
+    var hx='IF(N'+m+'<0,N'+m+',IF(O'+m+'<>"",ROUND(Y'+m+'*O'+m+',2),W'+m+'/100))';
+    fx(cel("H"),'IF(K'+m+'="Yes",'+(o.zb?'IF('+hx+'=0,"",'+hx+')':hx)+',"")',x.H,z$);
+    if(!o.zb)fx(cel("I"),'IF(K'+m+'="Optional",IF(N'+m+'<0,N'+m+',IF(O'+m+'<>"",ROUND(Y'+m+'*O'+m+',2),IF(N'+m+'>0,(ROUND(N'+m+'*100,0)+ROUND(ROUND(N'+m+'*100,0)*$Z$1/1000000,0))/100,""))),"")',x.I,z$);
+    /* the unit price beside a line is for reading: the line total is never worked out from it (that is how a rounded unit price once cost a bid $30) */
+    var own=o.basis==="cwt"?"ROUND(O"+m+"/100,4)":"ROUND(O"+m+",2)",mk=o.basis==="ls"?'IF(H'+m+'<>"",H'+m+',ROUND(L'+m+'*(1+$L$2),2))':o.basis==="cwt"?"ROUND(L"+m+"/100*(1+$L$2),4)":row.opt&&cents(row.ext)<0?"L"+m:"ROUND(L"+m+"*(1+$L$2),"+(U4?4:2)+")";
+    var gv=o.O!==""?(o.basis==="cwt"?xlRound(o.O/100,4):xlRound(o.O,2)):o.basis==="ls"?(x.H!==""?x.H:xlRound(+o.L*(1+M),2)):o.basis==="cwt"?xlRound(+o.L/100*(1+M),4):row.opt&&cents(row.ext)<0?+o.L:xlRound(+o.L*(1+M),U4?4:2);
+    if(o.L!==""||o.O!=="")fx(cel("G"),'IF(O'+m+'<>"",'+own+","+mk+")",gv,o.basis==="cwt"||U4?z4:z$);
+    if(!byWt(row)&&!o.zb)fx(cel("AA"),'IF(K'+m+'="Yes",F'+m+',0)',o.K==="Yes"&&o.F!==""?o.F:0);
+  });
+  /* a pay-item heading's rate: its lines' bid total over its quantity, as the printed bid shows it */
+  heads.forEach(function(h){var m=h.n,hd=h.hd;if(hd.code){txt("A"+m,hd.code);anyCode=true}txt("B"+m,hd.desc);if(hd.qty!=null){nm("D"+m,hd.qty);txt("E"+m,hd.um||"")}
+    if(h.last&&hd.qty){var sum=0;ins.forEach(function(o,k){if(at[k].g===gid[h.g]&&C.lines[k].H!=="")sum+=C.lines[k].H});
+      fx("G"+m,"IFERROR(ROUND(SUMIF("+R("X")+","+gid[h.g]+","+R("H")+")/D"+m+",4),\"\")",xlRound(sum/hd.qty,4),z4)}});
+  var t=b+1;
+  txt("G"+t,"TOTAL:");fx("H"+t,"ROUND(SUM(H"+a+":H"+b+"),2)",C.total,z$);
+  var tw=0;ins.forEach(function(o,k){if(!byWt(q.rows[at[k].i])&&!o.zb&&o.K==="Yes"&&o.F!=="")tw+=o.F});
+  if(anyWt){txt("E"+t,"TOTAL WEIGHT:");fx("F"+t,"SUM(AA"+a+":AA"+b+")",tw,"#,##0.00")}
+  fx("Z1","ROUND($L$2*1000000,0)",C.bp);fx("Z2","SUM("+R("R")+")",C.poolC);fx("Z3","Z2+ROUND(Z2*Z1/1000000,0)",C.poolSell);fx("Z4","Z3-SUM("+R("S")+")",C.left);
+  txt("K3","Bid total");fx("L3","H"+t,C.total,z$);
+  txt("K4","Supplier's price");fx("L4","SUMIF("+R("K")+',"Yes",'+R("N")+")",C.cost,z$);
+  ["Change anything: a quantity, the markup above, a supplier price, Your own price (it replaces the markup on that line),",
+   "or In bid? (Yes, Optional, Left out). Every total redoes itself the way the bid page prices it.",
+   "Add a line: copy a line's whole row, then insert the copied row inside the table.",
+   nHid?nHid+" line"+(nHid>1?"s":"")+" left out of the bid "+(nHid>1?"are":"is")+" hidden: select the rows around them and Unhide.":""].forEach(function(s,k){txt("K"+(5+k),s)});
+  var after=xlTail(info,t+2,txt,merges);
+  return{name:tab,cells:cells,last:after,hiddenRows:rowsHidden,merges:merges,hideCols:{A:!anyCode,C:!anyPcs,F:!anyWt,I:!anyOpt},calc:C,first:a,lastLine:b,totalRow:t,rows:at};
+}
+/* notes, conditions and the signature block, the way the printed bid ends */
+function xlTail(info,r,txt,merges){
+  (info.blocks||[]).forEach(function(blk){xlWrap(blk,105).forEach(function(line){if(line!==""){txt("A"+r,line);merges.push("A"+r+":I"+r)}r++});r++});
+  txt("A"+r,"Please confirm acceptance of this quote:");r+=3;txt("A"+r,"______________________________");txt("F"+r,"______________");r++;txt("A"+r,"Signature over Printed Name");txt("F"+r,"Date Signed");
+  return r;
+}
+/* a ready-mix price list: each price marked up on its own, half up, the way her concrete bids print. No total. */
+function xlSpecMix(q,pct,info,tab,top,cells,put,txt,nm,fx,merges,rowsHidden){
+  var M=(pct||0)/100,z$='"$"#,##0.00',SN={mix:"Mix",mand:"Mandatory charges",add:"Additional charges",esc:"Escalation",pump:"Pumping"};
+  nm("L2",M,"0.00%");
+  txt("A"+top,"PROJECT:");txt("B"+top,info.project||"");
+  var hr=top+2;[["A","SECTION"],["B",ph("desc")],["C","NOTE"],["E","UNIT"],["G",ph("price")],["L","Supplier's price"],["O","Your own price"]].forEach(function(h){txt(h[0]+hr,h[1])});
+  var n=hr+1,prices=[];
+  q.rows.forEach(function(r){
+    var m=n++;if(r.opt&&!r.show)rowsHidden[m]=1;
+    txt("A"+m,SN[r.sect]||r.sect||"");txt("B"+m,r.desc);txt("C"+m,r.note||"");
+    txt("E"+m,r.unitText||(r.um2?"per "+r.um+" per "+r.um2:r.um?"per "+r.um:""));
+    if(r.price!=null&&r.price!=="")nm("L"+m,+r.price,z$);if(hasOwn(r))nm("O"+m,+r.own,z$);
+    if(r.noPrice||r.zero){txt("G"+m,"-");return}
+    var plainP=r.noMarkup&&r.sect!=="pump",v=hasOwn(r)?xlRound(+r.own,2):plainP?+r.price:Math.round(r.price*(1+M)*100+1e-6)/100;
+    fx("G"+m,'IF(O'+m+'<>"",ROUND(O'+m+',2),'+(plainP?"L"+m:"ROUND(L"+m+"*(1+$L$2)*100+0.000001,0)/100")+")",v,z$);prices.push({n:m,v:v});
+  });
+  txt("K4","Change a supplier price, the markup above, or Your own price: the bid price redoes itself.");
+  var after=xlTail(info,n+1,txt,merges);
+  return{name:tab,cells:cells,last:after,hiddenRows:rowsHidden,merges:merges,hideCols:{C:false,I:true},mix:true,prices:prices};
+}
+/* the sheet facts read from the page: company block, the right-hand facts, project, and the notes and conditions exactly as the printed bid has them */
+function xlInfo(q,pct){
+  var v=function(id){var e=$(id);return e?String(e.value||"").trim():""};
+  var RV=revFor(q,v("p_to"),pct);
+  var right=[["Date:",v("p_date")],["Project #:",v("p_pno")],["Contract #:",v("p_cno")],["Notes:",v("p_note")],["Valid until:",v("p_valid")],["Bid date:",v("p_bid")],["Addenda:",v("p_add")],["Revision:",RV.rev>1?"rev "+RV.rev:""],["Estimated yardage:",q.mix?q.yardage||"":""],["Prices firm through:",q.mix?q.firmUS||normDate(q.firm)||"":""],["Prepared for:",v("p_to")]].filter(function(x){return x[1]});
+  var blocks=[];var pr=$("print");if(pr&&pr.querySelectorAll)Array.prototype.forEach.call(pr.querySelectorAll(".terms"),function(el){var t=htmlText(el.innerHTML);if(t)blocks.push(t)});
+  return{company:v("c_name")||HOUSE.short||"",contact:[v("c_contact"),v("c_phone"),v("c_email"),v("c_web"),v("c_addr")].filter(Boolean),right:right,project:v("p_project"),item:v("p_item"),blocks:blocks};
+}
+/* SheetJS workbook from the sheet specs */
+function xlBook(specs){
+  var wb=XLSX.utils.book_new(),used={};wb.Workbook={Names:[]};
+  specs.forEach(function(sp,si){
+    var ws={},maxR=sp.last,maxC=26;
+    Object.keys(sp.cells).forEach(function(a){var c=sp.cells[a],o={t:c.t||"s",v:c.v==null?"":c.v};if(c.f)o.f=c.f;if(c.z)o.z=c.z;ws[a]=o;var m=a.match(/^([A-Z]+)(\d+)$/);if(+m[2]>maxR)maxR=+m[2]});
+    ws["!ref"]="A1:"+xlCol(maxC)+maxR;
+    var W={A:9,B:46,C:7,D:13,E:10,F:12,G:14,H:15,I:13,J:3,K:14,L:15,M:22,N:15,O:14};
+    ws["!cols"]=[];for(var c=0;c<=maxC;c++){var L=xlCol(c),o={wch:W[L]||10};if(c>=15)o.hidden=true;if(sp.hideCols[L])o.hidden=true;ws["!cols"].push(o)}
+    ws["!rows"]=[];Object.keys(sp.hiddenRows).forEach(function(r){ws["!rows"][+r-1]={hidden:true}});
+    ws["!merges"]=sp.merges.map(function(m){return XLSX.utils.decode_range(m)});
+    var name=String(sp.name||"Bid").replace(/[\[\]:*?\/\\]/g," ").trim().slice(0,31)||"Bid",k=2;while(used[name.toLowerCase()])name=name.slice(0,28)+" "+(k++);used[name.toLowerCase()]=1;
+    XLSX.utils.book_append_sheet(wb,ws,name);
+    wb.Workbook.Names.push({Name:"_xlnm.Print_Area",Sheet:si,Ref:"'"+name.replace(/'/g,"''")+"'!$A$1:$I$"+maxR});
+  });
+  return wb;
+}
+
+/* ============ THE BID CLOCK (v91) ============
+   Asked for 12/11: a clock that starts with every bid and ends when the checking is done.
+   Starts when the quote is added. Pause for an interruption, Keep going after it. "Done checking" stops it: that time, her checking included, is the bid's time.
+   If she never taps Done, the first print stops it, as before. State lives on the quote (saved with it): tAcc = ms counted before the clock last started,
+   tRun = when it last started (null while paused), tDone = seconds when Done was tapped. A quote saved before v91 has only addedAt: it is running since then. */
+function newQid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function tMs(q){if(q.tDone!=null)return q.tDone*1000;if(!q.addedAt)return null;var run=q.tRun===undefined?q.addedAt:q.tRun;return(q.tAcc||0)+(run?Math.max(0,Date.now()-run):0)}
+function clockTxt(ms){var s=Math.round((ms||0)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+(m<10?"0":""):"")+m+":"+(x<10?"0":"")+x}
+function clockDo(q,act){
+  var now=Date.now(),ms=tMs(q);if(ms==null){q.addedAt=now;ms=0}
+  if(act==="pause"){q.tAcc=ms;q.tRun=null}
+  else if(act==="go"){q.tAcc=ms;q.tRun=now}
+  else if(act==="done"){q.tDone=Math.round(ms/1000);q.tAcc=q.tDone*1000;q.tRun=null;
+    /* the checklist row that carries this quote's time takes the Done time; with no row yet, the first print will */
+    var rows=sent.filter(function(x){return x.qid&&x.qid===q.qid}),row=rows.filter(function(x){return x.secs!=null})[0]||(q.timed?rows[rows.length-1]:null);
+    if(row){row.secs=q.tDone;row.by="done";saveSent();renderSent()}}
+  else if(act==="again"){q.tAcc=q.tDone!=null?q.tDone*1000:ms;q.tDone=null;q.tRun=now}
+  saveQuotes();renderClock();
+}
+function renderClock(){
+  var el=$("clock");if(!el)return;var q=quotes[cur];if(!q){el.innerHTML="";return}
+  if(!q.qid||quotes.some(function(o){return o!==q&&o.qid===q.qid}))q.qid=newQid(); /* a split file's parts each get their own */
+  var ms=tMs(q),done=q.tDone!=null,paused=!done&&q.tRun===null,b=function(a,t,cls){return'<button type="button" class="btn '+(cls||"ghost")+' sm" data-clk="'+a+'">'+t+"</button>"};
+  el.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--ink);border-radius:14px;padding:10px 16px;margin:6px 0 14px">'+
+    '<span style="font-size:17px">⏱ This bid: <b id="clockT" style="font-variant-numeric:tabular-nums">'+clockTxt(ms)+"</b>"+(done?' <span style="color:var(--ok)">done</span>':paused?' <span style="color:var(--mute)">paused</span>':"")+"</span>"+
+    (done?b("again","Start the clock again"):(paused?b("go","Keep going"):b("pause","Pause"))+b("done","Done checking","")) +
+    '<span class="sub" style="font-size:13px;flex:1 1 220px">'+(done?"This time goes on the checklist, checking included.":"Started when you added this quote. Tap Done checking when you have looked it over.")+"</span></div>";
+}
+$("clock").addEventListener("click",function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-clk"),q=quotes[cur];if(a&&q)clockDo(q,a)});
+setInterval(function(){var t=$("clockT"),q=quotes[cur];if(t&&q&&q.tDone==null&&q.tRun!==null)t.textContent=clockTxt(tMs(q))},1000);
+
+$("csv").addEventListener("click",async function(){
+  if(!quotes.length||needMarkup())return;
+  var q=quotes[cur],mkv=parseFloat($("mk").value),msg=$("msg");if(moneyStop(mkv))return;
+  var Tc=totals(q,0);
+  if(Tc.match===false&&!q.checked&&!confirm("The lines on this quote do not add up to the supplier's printed total (off by "+money(Math.abs(Tc.diff))+").\n\nPress OK only if you have checked the lines against the PDF and the bid is right."))return;
+  if(Tc.match===false)q.checked=true;
+  /* one tab per contractor ticked in the plan holders list, each at its own markup; otherwise one tab for this bid */
+  var picks=holders?holders.list.filter(function(h){return h.gc&&h.on}):[],keepTo=$("p_to").value,keepMk=$("mk").value;
+  var jobs=picks.length?picks.map(function(h){var m=hMk(h);return{pct:m==null?mkv:m,to:h.company+(h.contact?", attn. "+h.contact:""),tab:h.company}}):[{pct:mkv,to:keepTo.trim(),tab:keepTo.trim().split(", attn.")[0]||"Bid"}];
+  for(var k=0;k<jobs.length;k++)if(moneyStop(jobs[k].pct))return;
+  try{if(!window.XLSX)await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js")}catch(e){msg.textContent="The Excel maker did not load. Check the internet connection and tap again.";msg.classList.remove("hide");return}
+  var specs=[];
+  try{jobs.forEach(function(j){$("mk").value=j.pct;$("p_to").value=j.to;buildPrint();specs.push(xlSpec(q,j.pct,xlInfo(q,j.pct),j.tab))})}
+  finally{$("p_to").value=keepTo;$("mk").value=keepMk;buildPrint()}
+  /* the workbook's own arithmetic must give the priced bid, cent for cent, before the file leaves */
+  var bad=[];specs.forEach(function(sp,k){bad=bad.concat(xlAgree(q,jobs[k].pct,sp))});
+  if(bad.length){msg.innerHTML="<b>Stopped. The Excel file was not made.</b> Its arithmetic did not match the bid: "+esc(bad.slice(0,5).join("; "))+". Please send this message to the person who set this tool up for you.";msg.classList.remove("hide");return}
+  XLSX.writeFile(xlBook(specs),fileTitle(q).replace(/\s*-\s*$/,"")+".xlsx");
 });
+/* the workbook against priceBid, line by line: every Yes line, every optional amount, the total and the supplier's price. Empty = they agree. */
+function xlAgree(q,pct,sp){
+  if(sp.mix)return[];var bad=[],B=priceBid(q,pct);
+  if(cents(sp.calc.total)!==B.sellC)bad.push(sp.name+": total "+sp.calc.total+" vs "+B.sellC/100);
+  if(cents(sp.calc.cost)!==B.costC)bad.push(sp.name+": supplier's price "+sp.calc.cost+" vs "+B.costC/100);
+  sp.rows.forEach(function(x,n){var L=B.lines[x.i],O=(B.opt||{})[x.i],c=sp.calc.lines[n];
+    if(L&&cents(c.H===""?0:c.H)!==L.extC)bad.push("line "+(x.i+1)+": "+c.H+" vs "+L.extC/100);
+    if(!L&&c.H!=="")bad.push("line "+(x.i+1)+" priced in Excel and not on the bid");
+    var shown=q.rows[x.i].opt&&q.rows[x.i].show; /* a left-out line that is not shown has no amount on the bid; In bid? = Optional gives it one */
+    if(O&&shown&&cents(c.I===""?0:c.I)!==O.extC)bad.push("optional line "+(x.i+1)+": "+c.I+" vs "+O.extC/100);
+    if((!O||!shown)&&c.I!=="")bad.push("optional line "+(x.i+1)+" has an amount in Excel and not on the bid")});
+  return bad;
+}
 function feedback(){
   var q=quotes[cur],T=totals(q,0);
   return["Construction Bidding test feedback","From: "+$("fb_name").value,"When: "+new Date().toLocaleString("en-US"),"File: "+q.name,"Layout read as: "+q.layout,
@@ -2204,7 +2434,7 @@ $("h_out").addEventListener("click",function(e){
     if(t.length){if(t[0].over!==0)t[0].over=0;tiers=t;renderTiers();if(quotes.length)render();$("h_say").textContent="Filled into the markup table in Step 3. Press Save there to keep it."}}
   if(e.target.id==="h_csv"&&hLast){var c=function(x){return'"'+String(x).replace(/"/g,'""')+'"'},csv=["Your bid,Supplier quote,Supplier,Supplier total,Your bid total,Markup %"].concat(hLast.map(function(p){return[c(p.bid),c(p.sup),c(p.vendor),p.cost,p.total,p.pct].join(",")})).join("\n");
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="my-bid-history.csv";document.body.appendChild(a);a.click();a.remove()}});
-window.CB={pdfLines:pdfLines,secParts:secParts,attView:attView,attNames:attNames,attTable:attTable,fromLines:fromLines,grabTerms:grabTerms,secTerms:secTerms,grabSections:grabSections,dropTcRefs:dropTcRefs,noteMoney:noteMoney,hPair:hPair,hRead:hRead,scrubTerms:scrubTerms,moveRow:moveRow,addBelow:addBelow,useOwn:useOwn,firmId:firmId,HOUSE:HOUSE,parsePasted:parsePasted,AI_PROMPT:AI_PROMPT,ownCents:ownCents,hasOwn:hasOwn,bidCols:bidCols,qtyPair:qtyPair,hid:hid,fixKey:fixKey,fixApply:fixApply,fixLearn:fixLearn,fixes:fixes,toHead:toHead,toLine:toLine,secInfo:secInfo,grabMeta:grabMeta,renderWins:renderWins,setHolders2:function(h){holders=h;renderHolders();renderSent()},revFor:revFor,renderSent:renderSent,saveQuotes:saveQuotes,fileTitle:fileTitle,renderDay:renderDay,splitQuote:splitQuote,moneyCheck:moneyCheck,priceBid:priceBid,unitTxt:unitTxt,cents:cents,setTiers:function(t){tiers=t;saveTiers();renderTiers();if(quotes.length)render()},scrubTerms:scrubTerms,setHolders:function(h){holders=h;renderHolders()},grabTerms:grabTerms,parsePlanHolders:parsePlanHolders,pdfLines:pdfLines,fromLines:fromLines,wordsToLines:wordsToLines,sheetToLines:sheetToLines,imageLines:imageLines,parseBuffer:parseBuffer,totals:totals,quotes:quotes,render:render,buildPrint:buildPrint,feedback:feedback};
+window.CB={xlAgree:xlAgree,xlCalc:xlCalc,xlSpec:xlSpec,xlInputs:xlInputs,xlRound:xlRound,xlBook:xlBook,tMs:tMs,clockDo:clockDo,bidSecs:bidSecs,pdfLines:pdfLines,secParts:secParts,attView:attView,attNames:attNames,attTable:attTable,fromLines:fromLines,grabTerms:grabTerms,secTerms:secTerms,grabSections:grabSections,dropTcRefs:dropTcRefs,noteMoney:noteMoney,hPair:hPair,hRead:hRead,scrubTerms:scrubTerms,moveRow:moveRow,addBelow:addBelow,useOwn:useOwn,firmId:firmId,HOUSE:HOUSE,parsePasted:parsePasted,AI_PROMPT:AI_PROMPT,ownCents:ownCents,hasOwn:hasOwn,bidCols:bidCols,qtyPair:qtyPair,hid:hid,fixKey:fixKey,fixApply:fixApply,fixLearn:fixLearn,fixes:fixes,toHead:toHead,toLine:toLine,secInfo:secInfo,grabMeta:grabMeta,renderWins:renderWins,setHolders2:function(h){holders=h;renderHolders();renderSent()},revFor:revFor,renderSent:renderSent,saveQuotes:saveQuotes,fileTitle:fileTitle,renderDay:renderDay,splitQuote:splitQuote,moneyCheck:moneyCheck,priceBid:priceBid,unitTxt:unitTxt,cents:cents,setTiers:function(t){tiers=t;saveTiers();renderTiers();if(quotes.length)render()},scrubTerms:scrubTerms,setHolders:function(h){holders=h;renderHolders()},grabTerms:grabTerms,parsePlanHolders:parsePlanHolders,pdfLines:pdfLines,fromLines:fromLines,wordsToLines:wordsToLines,sheetToLines:sheetToLines,imageLines:imageLines,parseBuffer:parseBuffer,totals:totals,quotes:quotes,render:render,buildPrint:buildPrint,feedback:feedback};
 })();
 </script>
 </body>
