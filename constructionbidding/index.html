@@ -95,6 +95,9 @@
   details{border:1px solid var(--rule);border-radius:12px;padding:12px 16px;margin-top:14px}
   summary{cursor:pointer;font-weight:700}
   #print{display:none}
+  /* the bid clock stays on screen: a bid day table can be many screens tall (v92) */
+  #clock{position:sticky;top:0;z-index:30;background:#fff}
+  #work h2,#verdict{scroll-margin-top:90px}
   @media print{
     body>.wrap{display:none} #print{display:block;padding:0;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.5;letter-spacing:0;color:#000;font-variant-numeric:tabular-nums}
     #print .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #000;padding-bottom:10px;margin-bottom:14px}
@@ -161,8 +164,8 @@
 
   </details>
   <div id="work" class="hide">
-    <div id="day"></div>
     <div id="clock"></div>
+    <div id="day"></div>
     <h2>Step 2. Check the numbers<small>We read every line and added it up for you.</small></h2>
     <div class="tabs" id="tabs"></div>
     <div class="bidnav"></div>
@@ -292,7 +295,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 91, December 11, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 92, December 11, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -5515,6 +5518,7 @@ function splitQuote(i){
     if(c.mkFrom!=="you"){c.mk="";c.mkFrom=""}
     return c;
   });
+  parts.forEach(function(c,k){if(!k)return;c.qid=newQid();c.tAcc=0;c.tDone=null;c.tOff=false;c.timed=false}); /* the time spent on the whole file stays with its first part; every other part is a bid with its own clock */
   Array.prototype.splice.apply(quotes,[i,1].concat(parts));cur=i;render();
 }
 $("day").addEventListener("change",function(e){
@@ -5563,7 +5567,7 @@ function restoreQuotes(){
     (q.rows||[]).forEach(function(r){var n=String(r.note||"");
       if(/^OR OPTIONAL on the supplier's quote/.test(n)){r.optWord="OR OPTIONAL";r.hint=n;r.note=""}
       else if(/^(The supplier gives a price and no total|This was read as a heading|Your AI could not read|Marked optional on the supplier's quote)/.test(n)){r.hint=n;r.note=""}});
-    quotes.push(q)});cur=Math.min(d.cur||0,quotes.length-1);render();
+    quotes.push(q)});cur=Math.min(d.cur||0,quotes.length-1);clockRestore();render();
   var m=$("msg");m.textContent="Your "+quotes.length+" quote"+(quotes.length>1?"s":"")+" from "+new Date(d.at).toLocaleString("en-US",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})+" "+(quotes.length>1?"are":"is")+" still here. Fix anything and print again."+(quotes.length>1?"":" To start over, tap Clear this quote under the lines.");m.classList.remove("hide");
 }
 function softTotals(){ /* update numbers without rebuilding inputs while typing */
@@ -6178,10 +6182,10 @@ var sent=[];try{sent=JSON.parse(LS.getItem("cb_sent")||"[]")}catch(e){}
 function saveSent(){sent=sent.slice(0,800);try{LS.setItem("cb_sent",JSON.stringify(sent))}catch(e){}}
 /* TIMER: from adding the quote to the first time its bid is printed, her checking included.
    Counted once per quote, and only when it happened in one sitting (under an hour), so a page left open overnight is not a timing. */
-function bidSecs(q){
-  if(!q.addedAt||q.timed)return null;q.timed=true;
-  if(q.tDone!=null)return q.tDone>0&&q.tDone<4*3600?q.tDone:null; /* she tapped Done checking: her own time, pauses left out */
-  var s=tMs(q)/1000;return s>0&&s<3600?Math.round(s):null; /* never tapped: running time to the first print, pauses left out, one sitting only */
+function bidSecs(q){ /* the bid's own counted time, once: at its first print, or the Done checking time if she tapped it */
+  if(q.timed)return null;var s=Math.round(tMs(q)/1000);
+  if(s<5&&q.tDone==null)return null; /* printed with the rest without ever being opened: no time of its own yet, and it can still get one */
+  q.timed=true;return s>0&&s<4*3600?s:null;
 }
 function fmtSecs(s){return s<60?s+" sec":Math.floor(s/60)+" min "+(s%60?(s%60)+" sec":"")}
 var byHand="";try{byHand=LS.getItem("cb_byhand")||""}catch(e){}
@@ -6189,8 +6193,8 @@ function renderTime(){
   var el=$("timeBox");if(!el)return;
   var t=sent.filter(function(x){return x.secs!=null}).map(function(x){return x.secs}).sort(function(a,b){return a-b});
   var med=t.length?(t.length%2?t[(t.length-1)/2]:Math.round((t[t.length/2-1]+t[t.length/2])/2)):null,bh=parseFloat(byHand);
-  $("timeOut").innerHTML=!t.length?"No bids timed yet. Each bid has a clock at the top: it starts when the quote is added. Tap Done checking when you have looked it over (if you never tap it, it stops at the first print). Pause leaves an interruption out.":
-    "<b>"+t.length+" bid"+(t.length>1?"s":"")+" timed.</b> Typical time from adding the quote to done checking: <b>"+fmtSecs(med)+"</b> (fastest "+fmtSecs(t[0])+", slowest "+fmtSecs(t[t.length-1])+")."+
+  $("timeOut").innerHTML=!t.length?"No bids timed yet. Each bid has a clock that stays at the top of the screen and counts while that bid is open. Tap Done checking when you have looked it over (if you never tap it, it stops at the first print). Pause leaves an interruption out.":
+    "<b>"+t.length+" bid"+(t.length>1?"s":"")+" timed.</b> Typical time with the bid open, checking included: <b>"+fmtSecs(med)+"</b> (fastest "+fmtSecs(t[0])+", slowest "+fmtSecs(t[t.length-1])+")."+
     (bh>0?" By hand you said about "+bh+" minutes, so that is <b>"+(bh*60/med>=10?Math.round(bh*60/med):(bh*60/med).toFixed(1))+" times faster</b>, or about "+Math.max(0,Math.round(bh-med/60))+" minutes saved per bid.":" Type your by-hand minutes to see the difference.")+
     (t.length<5?" With fewer than 5 timed, treat this as a first look.":"");
 }
@@ -6465,36 +6469,51 @@ function xlBook(specs){
   return wb;
 }
 
-/* ============ THE BID CLOCK (v91) ============
+/* ============ THE BID CLOCK (v92) ============
    Asked for 12/11: a clock that starts with every bid and ends when the checking is done.
-   Starts when the quote is added. Pause for an interruption, Keep going after it. "Done checking" stops it: that time, her checking included, is the bid's time.
-   If she never taps Done, the first print stops it, as before. State lives on the quote (saved with it): tAcc = ms counted before the clock last started,
-   tRun = when it last started (null while paused), tDone = seconds when Done was tapped. A quote saved before v91 has only addedAt: it is running since then. */
+   It counts ONE bid at a time: the one open on the page. Opening another bid carries on that bid's own clock. Many quotes added together would otherwise
+   each be charged for the time spent on all the others. Time is added tick by tick and one tick never adds more than CLK_GAP, so a closed page or a
+   sleeping computer adds nothing to speak of. On the quote: tAcc = ms counted, tOff = she paused it, tDone = seconds when Done checking was tapped.
+   The counted time is also kept in its own small key (cb_clock), so the clock never has to rewrite the saved quotes to survive a refresh. */
+var CLK_GAP=90000,clkLast=Date.now(),clkSaved=0;
 function newQid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function tMs(q){if(q.tDone!=null)return q.tDone*1000;if(!q.addedAt)return null;var run=q.tRun===undefined?q.addedAt:q.tRun;return(q.tAcc||0)+(run?Math.max(0,Date.now()-run):0)}
-function clockTxt(ms){var s=Math.round((ms||0)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+(m<10?"0":""):"")+m+":"+(x<10?"0":"")+x}
+function tMs(q){return q.tDone!=null?q.tDone*1000:(q.tAcc||0)}
+function clockTxt(ms){var s=Math.floor((ms||0)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+(m<10?"0":""):"")+m+":"+(x<10?"0":"")+x}
+/* a quote saved by v91 kept start times instead of counted time: keep what it had counted, keep a pause, drop the running stretch (it ran on every quote at once, page open or not) */
+function clockFix(q){if(q.tRun!==undefined){if(q.tRun===null&&q.tDone==null)q.tOff=true;delete q.tRun}if(q.tAcc==null)q.tAcc=0}
+function clockTick(now){
+  var d=Math.min(CLK_GAP,Math.max(0,now-clkLast)),q=quotes[cur];clkLast=now;if(!q)return;clockFix(q);
+  if(q.tDone==null&&!q.tOff)q.tAcc+=d;
+}
+function clockSave(){var o={};quotes.forEach(function(q){if(q.qid&&q.tAcc)o[q.qid]=Math.round(q.tAcc)});try{LS.setItem("cb_clock",JSON.stringify(o))}catch(e){}clkSaved=Date.now()}
+function clockRestore(){var o={};try{o=JSON.parse(LS.getItem("cb_clock")||"{}")||{}}catch(e){}quotes.forEach(function(q){clockFix(q);if(q.qid&&q.tDone==null&&o[q.qid]>q.tAcc)q.tAcc=o[q.qid]});clkLast=Date.now()}
 function clockDo(q,act){
-  var now=Date.now(),ms=tMs(q);if(ms==null){q.addedAt=now;ms=0}
-  if(act==="pause"){q.tAcc=ms;q.tRun=null}
-  else if(act==="go"){q.tAcc=ms;q.tRun=now}
-  else if(act==="done"){q.tDone=Math.round(ms/1000);q.tAcc=q.tDone*1000;q.tRun=null;
+  clockTick(Date.now());
+  if(act==="pause")q.tOff=true;
+  else if(act==="go")q.tOff=false;
+  else if(act==="done"){q.tDone=Math.round(q.tAcc/1000);
     /* the checklist row that carries this quote's time takes the Done time; with no row yet, the first print will */
     var rows=sent.filter(function(x){return x.qid&&x.qid===q.qid}),row=rows.filter(function(x){return x.secs!=null})[0]||(q.timed?rows[rows.length-1]:null);
     if(row){row.secs=q.tDone;row.by="done";saveSent();renderSent()}}
-  else if(act==="again"){q.tAcc=q.tDone!=null?q.tDone*1000:ms;q.tDone=null;q.tRun=now}
-  saveQuotes();renderClock();
+  else if(act==="again"){q.tAcc=q.tDone!=null?q.tDone*1000:q.tAcc;q.tDone=null;q.tOff=false}
+  clockSave();saveQuotes();renderClock();
 }
+var clkQ=null;
 function renderClock(){
-  var el=$("clock");if(!el)return;var q=quotes[cur];if(!q){el.innerHTML="";return}
-  if(!q.qid||quotes.some(function(o){return o!==q&&o.qid===q.qid}))q.qid=newQid(); /* a split file's parts each get their own */
-  var ms=tMs(q),done=q.tDone!=null,paused=!done&&q.tRun===null,b=function(a,t,cls){return'<button type="button" class="btn '+(cls||"ghost")+' sm" data-clk="'+a+'">'+t+"</button>"};
-  el.innerHTML='<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid var(--ink);border-radius:14px;padding:10px 16px;margin:6px 0 14px">'+
-    '<span style="font-size:17px">⏱ This bid: <b id="clockT" style="font-variant-numeric:tabular-nums">'+clockTxt(ms)+"</b>"+(done?' <span style="color:var(--ok)">done</span>':paused?' <span style="color:var(--mute)">paused</span>':"")+"</span>"+
-    (done?b("again","Start the clock again"):(paused?b("go","Keep going"):b("pause","Pause"))+b("done","Done checking","")) +
-    '<span class="sub" style="font-size:13px;flex:1 1 220px">'+(done?"This time goes on the checklist, checking included.":"Started when you added this quote. Tap Done checking when you have looked it over.")+"</span></div>";
+  var el=$("clock");if(!el)return;var q=quotes[cur];
+  if(q!==clkQ){if(clkQ&&quotes.indexOf(clkQ)>=0&&clkQ.tDone==null&&!clkQ.tOff)clkQ.tAcc=(clkQ.tAcc||0)+Math.min(CLK_GAP,Math.max(0,Date.now()-clkLast));clkLast=Date.now();clkQ=q} /* the last part of a second goes to the bid just left */
+  if(!q){el.innerHTML="";return}
+  clockFix(q);
+  if(!q.qid||quotes.some(function(o){return o!==q&&o.qid===q.qid})){q.qid=newQid();saveQuotes()} /* a split file's parts each get their own */
+  var done=q.tDone!=null,paused=!done&&!!q.tOff,b=function(a,t,cls){return'<button type="button" class="btn '+(cls==null?"ghost":cls)+' sm" data-clk="'+a+'">'+t+"</button>"};
+  el.innerHTML='<div style="display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;margin:6px 0 14px">'+
+    '<span style="font-size:20px">⏱ <b id="clockT" style="font-variant-numeric:tabular-nums">'+clockTxt(tMs(q))+"</b></span>"+
+    '<span style="flex:1 1 160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(done?'<b style="color:var(--ok)">Done:</b> ':paused?'<b style="color:var(--mute)">Paused:</b> ':"Timing: ")+esc(q.project||q.name)+"</span>"+
+    (done?b("again","Start the clock again"):(paused?b("go","Keep going"):b("pause","Pause"))+b("done","Done checking",""))+"</div>";
 }
 $("clock").addEventListener("click",function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-clk"),q=quotes[cur];if(a&&q)clockDo(q,a)});
-setInterval(function(){var t=$("clockT"),q=quotes[cur];if(t&&q&&q.tDone==null&&q.tRun!==null)t.textContent=clockTxt(tMs(q))},1000);
+setInterval(function(){clockTick(Date.now());var t=$("clockT"),q=quotes[cur];if(t&&q)t.textContent=clockTxt(tMs(q));if(Date.now()-clkSaved>10000&&quotes.length)clockSave()},1000);
+window.addEventListener("pagehide",function(){if(quotes.length){clockTick(Date.now());clockSave()}});
 
 $("csv").addEventListener("click",async function(){
   if(!quotes.length||needMarkup())return;
@@ -6582,7 +6601,7 @@ $("h_out").addEventListener("click",function(e){
     if(t.length){if(t[0].over!==0)t[0].over=0;tiers=t;renderTiers();if(quotes.length)render();$("h_say").textContent="Filled into the markup table in Step 3. Press Save there to keep it."}}
   if(e.target.id==="h_csv"&&hLast){var c=function(x){return'"'+String(x).replace(/"/g,'""')+'"'},csv=["Your bid,Supplier quote,Supplier,Supplier total,Your bid total,Markup %"].concat(hLast.map(function(p){return[c(p.bid),c(p.sup),c(p.vendor),p.cost,p.total,p.pct].join(",")})).join("\n");
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="my-bid-history.csv";document.body.appendChild(a);a.click();a.remove()}});
-window.CB={xlAgree:xlAgree,xlCalc:xlCalc,xlSpec:xlSpec,xlInputs:xlInputs,xlRound:xlRound,xlBook:xlBook,tMs:tMs,clockDo:clockDo,bidSecs:bidSecs,pdfLines:pdfLines,secParts:secParts,attView:attView,attNames:attNames,attTable:attTable,fromLines:fromLines,grabTerms:grabTerms,secTerms:secTerms,grabSections:grabSections,dropTcRefs:dropTcRefs,noteMoney:noteMoney,hPair:hPair,hRead:hRead,scrubTerms:scrubTerms,moveRow:moveRow,addBelow:addBelow,useOwn:useOwn,firmId:firmId,HOUSE:HOUSE,parsePasted:parsePasted,AI_PROMPT:AI_PROMPT,ownCents:ownCents,hasOwn:hasOwn,bidCols:bidCols,qtyPair:qtyPair,hid:hid,fixKey:fixKey,fixApply:fixApply,fixLearn:fixLearn,fixes:fixes,toHead:toHead,toLine:toLine,secInfo:secInfo,grabMeta:grabMeta,renderWins:renderWins,setHolders2:function(h){holders=h;renderHolders();renderSent()},revFor:revFor,renderSent:renderSent,saveQuotes:saveQuotes,fileTitle:fileTitle,renderDay:renderDay,splitQuote:splitQuote,moneyCheck:moneyCheck,priceBid:priceBid,unitTxt:unitTxt,cents:cents,setTiers:function(t){tiers=t;saveTiers();renderTiers();if(quotes.length)render()},scrubTerms:scrubTerms,setHolders:function(h){holders=h;renderHolders()},grabTerms:grabTerms,parsePlanHolders:parsePlanHolders,pdfLines:pdfLines,fromLines:fromLines,wordsToLines:wordsToLines,sheetToLines:sheetToLines,imageLines:imageLines,parseBuffer:parseBuffer,totals:totals,quotes:quotes,render:render,buildPrint:buildPrint,feedback:feedback};
+window.CB={xlAgree:xlAgree,xlCalc:xlCalc,xlSpec:xlSpec,xlInputs:xlInputs,xlRound:xlRound,xlBook:xlBook,tMs:tMs,clockDo:clockDo,clockTick:clockTick,clockFix:clockFix,clockRestore:clockRestore,renderClock:renderClock,setCur:function(i){cur=i},getSent:function(){return sent},splitQuote:splitQuote,bidSecs:bidSecs,pdfLines:pdfLines,secParts:secParts,attView:attView,attNames:attNames,attTable:attTable,fromLines:fromLines,grabTerms:grabTerms,secTerms:secTerms,grabSections:grabSections,dropTcRefs:dropTcRefs,noteMoney:noteMoney,hPair:hPair,hRead:hRead,scrubTerms:scrubTerms,moveRow:moveRow,addBelow:addBelow,useOwn:useOwn,firmId:firmId,HOUSE:HOUSE,parsePasted:parsePasted,AI_PROMPT:AI_PROMPT,ownCents:ownCents,hasOwn:hasOwn,bidCols:bidCols,qtyPair:qtyPair,hid:hid,fixKey:fixKey,fixApply:fixApply,fixLearn:fixLearn,fixes:fixes,toHead:toHead,toLine:toLine,secInfo:secInfo,grabMeta:grabMeta,renderWins:renderWins,setHolders2:function(h){holders=h;renderHolders();renderSent()},revFor:revFor,renderSent:renderSent,saveQuotes:saveQuotes,fileTitle:fileTitle,renderDay:renderDay,splitQuote:splitQuote,moneyCheck:moneyCheck,priceBid:priceBid,unitTxt:unitTxt,cents:cents,setTiers:function(t){tiers=t;saveTiers();renderTiers();if(quotes.length)render()},scrubTerms:scrubTerms,setHolders:function(h){holders=h;renderHolders()},grabTerms:grabTerms,parsePlanHolders:parsePlanHolders,pdfLines:pdfLines,fromLines:fromLines,wordsToLines:wordsToLines,sheetToLines:sheetToLines,imageLines:imageLines,parseBuffer:parseBuffer,totals:totals,quotes:quotes,render:render,buildPrint:buildPrint,feedback:feedback};
 })();
 </script>
 </body>
