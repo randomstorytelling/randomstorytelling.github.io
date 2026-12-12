@@ -77,6 +77,8 @@
   .lk{border:none;background:none;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;padding:0;text-align:left;color:var(--ink)} tr.here td{background:#fff7e0}
   .eh{display:inline-block;min-width:30px;padding:2px 4px;border-bottom:1px dashed #999;cursor:text;outline:none} .eh:focus{background:#fff7e0;border-bottom-color:var(--ink)}
   @media(max-width:720px){td input.d{min-width:150px} td input.n{min-width:70px} table{font-size:14px} .wrap{padding:20px 12px 70px}}
+  /* An iPhone zooms the page in, and leaves it sideways, when a box under 16px is tapped. On phones and tablets every box you can type in is at least 16px. */
+  @media(max-width:720px),(pointer:coarse){td input,td select,td textarea,.eh,input[data-ph],#ai_prompt,#ai_txt,#mx_notes,#jb_notes{font-size:16px!important}}
   .tab{font-size:15px;padding:10px 14px;border-radius:999px}
   .btn{font-size:18px;padding:16px 24px;border-radius:12px}
   .btn.sm{font-size:15px;padding:10px 16px}
@@ -128,6 +130,8 @@
     #print .attpg{font-size:11.5px;line-height:1.45;padding-top:4mm} #print .attpg h3{font-size:13px;margin:0 0 8px;letter-spacing:.03em} #print .attpg p{margin:0 0 7px} #print .attpg p.ah{margin-top:10px} #print table.atb{border-collapse:collapse;width:100%;margin:0 0 12px;font-size:11.5px} #print table.atb th,#print table.atb td{border:1px solid #999;padding:5px 7px;text-align:center;vertical-align:middle} #print table.atb td.d{text-align:left} #print table.atb thead{display:table-header-group} #print table.atb tr{break-inside:avoid;page-break-inside:avoid} #print table.atb tr.ft td{font-weight:700} #print table.atb tr.ft td.fl{text-align:right} #print .terms.nb{margin-top:10px} #print table.lay2 .terms.nb{margin-top:10px;margin-bottom:6px}
     @page{margin:0} /* zero page margin is what makes the browser drop its own header and footer (page title, date, web address) */
     @page{size:letter} #print table.pg{width:100%;border-collapse:collapse;height:277mm} /* each bid's frame is at least one page tall, so its footer row sits at the bottom of the page; when a bid runs long the browser repeats the footer row on every page */ #print table.pg>thead>tr>td{padding:9mm 14mm 0;border:none} /* the letterhead lives in the repeating top row, so a second page carries it too */ #print table.pg>tfoot>tr>td{height:var(--foot,14mm);padding:0 14mm 7mm;border:none;vertical-align:bottom} #print table.pg>tfoot img{width:100%;display:block}
+    #print div.wk{padding:9mm 14mm 0} #print div.wk .kp,#print div.wk .wkft{break-inside:avoid;page-break-inside:avoid} #print div.wk .wkft{margin-top:8mm} #print div.wk .wkft img{width:100%;display:block}
+    #print div.wk.lay2 .pg2{break-before:page;page-break-before:always} #print div.wk.lay2 .terms{font-size:12px;line-height:1.55;margin-top:0} #print div.wk.lay2 .sig,#print div.wk.sigbig .sig{margin-top:72px}
     #print table.pg>tbody>tr>td.pgc{padding:0 14mm;border:none;vertical-align:top}
   }
 </style>
@@ -300,7 +304,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 93, December 11, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 94, December 11, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -5408,8 +5412,8 @@ function render(){
   var lookAt="";
   if(q.rows.length){var live=q.rows.map(function(r,i){return{r:r,i:i}}).filter(function(x){return!x.r.opt&&!x.r.mine});
     var itemG=groupsOf(q).filter(function(g){return/^Item\s*#?\s*\d+/i.test(g)}).length;
-    if(itemG>1&&!Object.keys(q.pay||{}).length)lookAt+='<div class="flag"><b>This file holds '+itemG+' bid items.</b> You bid each item on its own, with its own markup. <button type="button" class="lk" id="splitHere">Make one bid per item</button></div>';
-    else if(q.nQuotes<=1&&groupsOf(q).filter(function(g){return!/^Other lines/i.test(g)}).length>1&&!q.sec)lookAt+='<div class="flag"><b>'+(q.groupNote?esc(q.groupNote.replace(/\.$/,"")):"This file holds "+groupsOf(q).length+" separate parts")+'</b> (calls or buildings), each with its own total. You bid each one on its own. <button type="button" class="lk" id="splitHere">Split into '+groupsOf(q).length+' bids</button> so each bid carries only its own lines and total.</div>';
+    if(itemG>1&&!isPayJob(q))lookAt+='<div class="flag"><b>This file holds '+itemG+' bid items.</b> You bid each item on its own, with its own markup. <button type="button" class="lk" id="splitHere">Make one bid per item</button></div>';
+    else if(q.nQuotes<=1&&groupsOf(q).filter(function(g){return!/^Other lines/i.test(g)}).length>1&&!q.sec&&!isPayJob(q))lookAt+='<div class="flag"><b>'+(q.groupNote?esc(q.groupNote.replace(/\.$/,"")):"This file holds "+groupsOf(q).length+" separate parts")+'</b> (calls or buildings), each with its own total. You bid each one on its own. <button type="button" class="lk" id="splitHere">Split into '+groupsOf(q).length+' bids</button> so each bid carries only its own lines and total.</div>';
     else if(q.nQuotes>1)lookAt+='<div class="flag"><b>This file holds '+q.nQuotes+' separate quotes.</b> A bid is usually one of them. Tick Leave out on the lines for the others'+(groupsOf(q).length>1?', or <button type="button" class="lk" id="splitHere">split it into '+groupsOf(q).length+' bids</button>':"")+'.</div>';
     if(T.match!==true&&live.length){var top=live.slice().sort(function(a,b){return(b.r.ext||0)-(a.r.ext||0)}).slice(0,3);
       lookAt+='<div class="flag"><b>'+(T.match===false?"Check these against the PDF first":"Nothing on this quote adds to a printed total, so check the biggest lines against the PDF")+':</b> '+top.map(function(x){return esc(String(x.r.desc).slice(0,48))+" ("+money(x.r.ext||0)+")"}).join(" · ")+"</div>"}}
@@ -5450,14 +5454,15 @@ function render(){
   $("more").textContent=showAll?"Show fewer columns":"Show every column";
   $("sell").textContent=noMk?"needs a markup":money(T.sell);$("cost").textContent=money(T.cost);$("spread").textContent=noMk?"—":money(r2(T.sell-T.cost));
   var mv=parseFloat($("mk").value);document.querySelectorAll("#quick button").forEach(function(b){b.classList.toggle("on",+b.getAttribute("data-m")===mv)});
-  if(document.activeElement!==$("p_project"))$("p_project").value=q.project;
-  if(document.activeElement!==$("p_bid"))$("p_bid").value=q.bidDate||"";if(document.activeElement!==$("p_add"))$("p_add").value=q.addenda||"";
+  s4Show(q);
   $("metaNote").textContent=(q.bidDate||q.addenda)?"Read from the supplier's quote. Check them, change them if needed; they print on the bid.":"The supplier's quote did not state a bid date or addenda. Type them if you want them on the bid.";
   vShow();renderDay();saveQuotes();revNote();
   if(holders&&!(document.activeElement&&document.activeElement.getAttribute&&document.activeElement.getAttribute("data-hm")!=null))renderHolders();
 }
 /* ---------- BID DAY: every quote on one table, one markup pass, one print ---------- */
 function qPct(q){var v=parseFloat(q.mk);return isNaN(v)?null:v}
+/* A quote whose headings carry pay items is ONE bid printed under its item headings. Nothing offers to split it. */
+function isPayJob(q){return Object.keys(q.pay||{}).length>0}
 function groupsOf(q){var g=[];q.rows.forEach(function(r){var k=r.group||"";if(k&&g.indexOf(k)<0)g.push(k)});return g}
 /* side by side: suppliers quoting the same job. Totals only; it never claims two quotes cover the same scope. */
 function cmpGroups(){
@@ -5489,7 +5494,7 @@ function renderDay(){
     if(!q.skip){inc++;costC+=cents(T.cost);if(B)bidC+=B.sellC;else need++}
     var chk=!q.rows.length?'<span style="color:var(--bad)">'+(/\.(jpe?g|png|heic|webp|gif)$/i.test(q.name)?"picture not readable, get the PDF":"nothing read")+"</span>":T.match===true&&!T.off?'<span style="color:var(--ok)">✓ adds up</span>':T.match===true?'<span style="color:var(--ok)">✓ adds up</span>, '+T.off+" to look at":T.match===false?'<span style="color:var(--bad);font-weight:700">⚠ off by '+money(Math.abs(T.diff))+"</span>":"no printed total";
     return'<tr class="'+(q.skip?"opt ":"")+(i===cur?"here":"")+'"><td style="text-align:center"><input type="checkbox" data-dk="'+i+'"'+(q.skip?"":" checked")+' style="min-width:0;width:22px;height:22px" aria-label="Include this bid"></td><td style="text-align:center"><input type="checkbox" data-cmp="'+i+'"'+(q.cmp?" checked":"")+' style="min-width:0;width:22px;height:22px" aria-label="Compare this quote"></td>'+
-      '<td class="ro" style="white-space:normal"><button type="button" class="lk" data-open="'+i+'">'+esc(q.project||q.name)+"</button>"+(gs.length>1&&T.match!==false&&!Object.keys(q.pay||{}).length?' <button type="button" class="btn ghost sm" data-split="'+i+'" style="padding:4px 10px;font-size:13px">Split into '+gs.length+" bids</button>":"")+'<div class="note" style="padding:0">'+esc(q.name)+"</div></td>"+
+      '<td class="ro" style="white-space:normal"><button type="button" class="lk" data-open="'+i+'">'+esc(q.project||q.name)+"</button>"+(gs.length>1&&T.match!==false&&!isPayJob(q)?' <button type="button" class="btn ghost sm" data-split="'+i+'" style="padding:4px 10px;font-size:13px">Split into '+gs.length+" bids</button>":"")+'<div class="note" style="padding:0">'+esc(q.name)+"</div></td>"+
       '<td class="ro">'+esc(vend)+'</td><td class="num ro">'+money(T.cost)+'</td><td class="ro" style="white-space:normal">'+chk+"</td>"+
       '<td><input class="n" data-dm="'+i+'" inputmode="decimal" value="'+esc(q.mk==null?"":q.mk)+'" placeholder="?" aria-label="Markup percent" style="min-width:70px;font-weight:700;border:2px solid '+(p==null?"var(--bad)":"var(--ink)")+';border-radius:8px"></td>'+
       '<td class="num ro"><b>'+(B?money(B.sellC/100):"needs a markup")+"</b></td></tr>";
@@ -5511,7 +5516,7 @@ function splitQuote(i){
   var parts=gs.map(function(g){
     var rows=q.rows.filter(function(r,ri){return eff[ri]===g}).map(function(r){var c={};for(var k in r)c[k]=r[k];c.group="";return c}),costC=0;
     rows.forEach(function(r){if(!r.opt)costC+=cents(r.ext)});
-    var c={};for(var k in q)c[k]=q[k];
+    var c={};for(var k in q)c[k]=q[k];if(q.s4)c.s4=JSON.parse(JSON.stringify(q.s4));
     c.name=q.name+" · "+g;var pj=q.projBy&&q.projBy[g]?q.projBy[g]:(q.projBy&&Object.keys(q.projBy).length?"":q.project); /* a project name read off one section's attached pages is that section's, not the whole file's */
     c.project=(pj&&pj!==q.name.replace(/\.[a-z0-9]+$/i,"")?pj+" · ":"")+g;c.rows=rows;c.printed=costC/100;c.skip=false;
     c.nQuotes=1;
@@ -5552,7 +5557,7 @@ $("day").addEventListener("click",function(e){
     if(stopped){cur=keep;render();return} /* nothing prints and nothing is logged unless every bid reconciles */
     if(t.id==="dayPrint"){
       var html="";pages.forEach(function(pg,k){cur=pg.i;render();logSent($("p_to").value.trim());html+='<div style="'+(k?"page-break-before:always":"")+'">'+pg.html+"</div>"});
-      cur=keep;render();$("print").innerHTML=html;fitPages();printTitle=(HOUSE.short||"Bids")+" - "+pages.length+" bids - "+new Date().toLocaleDateString("en-US").replace(/\//g,"-");window.print();printTitle=null;return;
+      cur=keep;render();$("print").innerHTML=html;fitPages();printTitle=(HOUSE.short||"Bids")+" - "+pages.length+" bids - "+new Date().toLocaleDateString("en-US").replace(/\//g,"-");askPrint($("dayPrint")||$("doprint"));printTitle=null;return;
     }
     /* one save box per bid, one after another */
     var k=0;(function next(){
@@ -5564,6 +5569,25 @@ $("day").addEventListener("click",function(e){
   }
 });
 /* ---------- quotes stay on this computer until cleared, so a typo is fixed without adding the quote again ---------- */
+/* v94: the boxes in Step 4 belong to the BID, not to the page. Before this they were page-wide: a reload emptied them, and one job's contract number printed on the next job's bid.
+   Contractor and valid-until carry to the other bids open in the same sitting until one is typed for that bid (one contractor often gets several bids).
+   Item address, project #, contract # and notes never carry to another job; a second quote for the same project shows the same ones. */
+var S4={p_to:"to",p_valid:"valid",p_item:"item",p_pno:"pno",p_cno:"cno",p_note:"note"},S4CARRY={to:1,valid:1},s4Last={};
+function s4Val(q,k){var s=q.s4||(q.s4={});
+  if(s[k]!=null)return s[k];
+  if(S4CARRY[k]){if(s4Last[k]!=null)s[k]=s4Last[k];return s[k]||""}
+  if(k==="note"||!q.project)return"";
+  var o=quotes.filter(function(x){return x!==q&&x.project===q.project&&x.s4&&x.s4[k]})[0];return o?o.s4[k]:""}
+/* a box she is typing in is left alone while the same bid is open; when another bid opens, every box is that bid's, even the one the cursor is still in */
+var s4Of=null;
+function leaveBox(){var a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}
+function s4Show(q){var other=s4Of!==q,put=function(id,v){if(other||document.activeElement!==$(id))$(id).value=v};s4Of=q;
+  put("p_project",q.project);put("p_bid",q.bidDate||"");put("p_add",q.addenda||"");
+  Object.keys(S4).forEach(function(id){put(id,s4Val(q,S4[id]))})}
+Object.keys(S4).forEach(function(id){$(id).addEventListener("input",function(){
+  if(!quotes.length)return;var k=S4[id],v=this.value,q=quotes[cur],s=q.s4||(q.s4={});s[k]=v;(s.own=s.own||{})[k]=1;
+  if(S4CARRY[k]){s4Last[k]=v;quotes.forEach(function(o){if(o===q)return;var t=o.s4||(o.s4={});if(!(t.own&&t.own[k]))t[k]=v})}
+  saveQuotes()})});
 function saveQuotes(){try{LS.setItem("cb_quotes",JSON.stringify({at:Date.now(),cur:cur,quotes:quotes.map(function(q){var c={};for(var k in q)c[k]=q[k];c.text=(q.text||"").slice(0,3000);return c})}))}catch(e){}}
 function restoreQuotes(){
   var d=null;try{d=JSON.parse(LS.getItem("cb_quotes")||"null")}catch(e){}
@@ -5671,7 +5695,7 @@ async function take(files){
       else if(isImg){q=fromLines(await imageLines(f),f.name,t0);if(!q.rows.length){$("moreTools").open=true;$("ai").open=true}}
       else q=fromLines(await sheetLines(await f.arrayBuffer()),f.name,t0);
       q.addedAt=Date.now();q.qid=newQid(); /* the clock starts when the quote is added */
-      quotes.push(q);cur=quotes.length-1;
+      leaveBox();quotes.push(q);cur=quotes.length-1;
     }
     catch(err){msg.textContent="We could not open "+f.name+". Is it a PDF? ("+err.message+")";msg.classList.remove("hide")}
   }
@@ -5684,7 +5708,7 @@ $("ai_copy").addEventListener("click",function(){var done=function(){$("ai_copie
 $("ai_go").addEventListener("click",function(){var msg=$("msg"),txt=$("ai_txt").value,c=parsePasted(txt);msg.classList.add("hide");
   if(!c.rows.length){msg.textContent="We could not find any priced lines in that reply. Paste the AI's whole reply, starting from its first row. If it answered in a table or in sentences, ask it: use the row format exactly.";msg.classList.remove("hide");return}
   var L=txt.split(/\r?\n/).filter(function(t){return t.trim()}).map(function(t){return{page:1,x:0,text:t.replace(/\s*\|\s*/g," ").trim()}});L.cand=c;
-  var q=fromLines(L,(c.project||"Quote read by your AI").slice(0,60),performance.now());q.addedAt=Date.now();q.qid=newQid();quotes.push(q);cur=quotes.length-1;
+  var q=fromLines(L,(c.project||"Quote read by your AI").slice(0,60),performance.now());q.addedAt=Date.now();q.qid=newQid();leaveBox();quotes.push(q);cur=quotes.length-1;
   $("ai_txt").value="";$("ai").open=false;render();$("work").scrollIntoView({behavior:"smooth",block:"start"})});
 function busy(t){var d=$("drop");if(!d.getAttribute("data-idle"))d.setAttribute("data-idle",d.innerHTML);d.innerHTML=t?esc(t):d.getAttribute("data-idle")}
 var drop=$("drop"),file=$("file");
@@ -6067,7 +6091,11 @@ function buildPrint(){
     '<div class="pg2">'+(JBC||$("v_terms").value||$("c_terms").value?'<div class="terms"><b>QUOTE CONDITIONS:</b><br>'+[[JBC,noteMk?noteMoney(rtHtml($("v_terms").value),m,noteSkip[q.vendor||""]).html:rtHtml($("v_terms").value)].filter(Boolean).join("<br>"),rtHtml($("c_terms").value)].filter(Boolean).join("<br><br>")+"</div>":"")+
     '<div class="keep"><p style="margin-top:'+(q.mix?"3px":"11px")+'">Please confirm acceptance of this quote:</p><div class="sig'+(q.mix?" mx":"")+'"><div>Signature over Printed Name</div><div>Date Signed</div></div></div></div>';
   var PF=pageFoot();
-  var frame=function(inner,cls){return'<table class="pg'+cls+(PF?" pf":"")+'"><thead><tr><td>'+(imgs.lh?'<img class="lh" src="'+imgs.lh+'" alt="">':"")+'</td></tr></thead>'+(PF?"":'<tfoot><tr><td>'+(imgs.ft?'<img src="'+imgs.ft+'" alt="">':"")+'</td></tr></tfoot>')+'<tbody><tr><td class="pgc">'+inner+"</td></tr></tbody></table>"};
+  /* v94: Safari (every browser on an iPhone or iPad, and Safari on a Mac) adds page margins of its own, so a frame sized to the full sheet spilled onto a blank last page, and it ignores
+     "keep together" on a table row, so a description could start on one page and end on the next. There the bid is laid out straight on the page: letterhead, the bid, then the badge strip,
+     and each description is a block of its own, which Safari does keep together. */
+  var WK=typeof GestureEvent!=="undefined"&&!PF;
+  var frame=function(inner,cls){return WK?'<div class="wk'+cls+'">'+(imgs.lh?'<img class="lh" src="'+imgs.lh+'" alt="">':"")+'<div class="pgc">'+inner.replace(/<td class="d">([\s\S]*?)<\/td>/g,'<td class="d"><div class="kp">$1</div></td>')+"</div>"+(imgs.ft?'<div class="wkft"><img src="'+imgs.ft+'" alt=""></div>':"")+"</div>":'<table class="pg'+cls+(PF?" pf":"")+'"><thead><tr><td>'+(imgs.lh?'<img class="lh" src="'+imgs.lh+'" alt="">':"")+'</td></tr></thead>'+(PF?"":'<tfoot><tr><td>'+(imgs.ft?'<img src="'+imgs.ft+'" alt="">':"")+'</td></tr></tfoot>')+'<tbody><tr><td class="pgc">'+inner+"</td></tr></tbody></table>"};
   /* the supplier's attached pages are a frame of their own behind the proposal, so each frame is sized to its own page count */
   var att=q.att&&q.att.length&&q.attOn!==false?'<div style="page-break-before:always;break-before:page">'+frame('<div class="attpg"><h3>ATTACHED TO THIS PROPOSAL</h3>'+attView(q).html+"</div>","")+"</div>":"";
   $("print").innerHTML=frame(h,(layout==="two"?" lay2":"")+(sigRoom==="big"?" sigbig":""))+att;fitPages();
@@ -6122,6 +6150,12 @@ showLay();
 function fileTitle(q){var who=$("p_to").value.trim(),co=(HOUSE.short||$("c_name").value.trim());return[co,q.project||"Bid",who].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]+/g," ").replace(/\s+/g," ").slice(0,120)}
 var pageTitle=document.title;
 var printTitle=null;
+/* v94: every Print button asks here. On an iPhone or iPad Safari can ignore the request without a word, so the way that always works is written beside the button. */
+var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function askPrint(btn){window.print();if(!IOS||!btn||!btn.parentNode)return;
+  var h=document.getElementById("iosPrint");if(!h){h=document.createElement("div");h.id="iosPrint";h.className="flag";h.style.marginTop="12px";h.setAttribute("role","status");
+    h.innerHTML="<b>Your bid is ready.</b> If the print page did not open: tap Safari's Share button (on newer iPhones it is in the menu beside the web address), then View More, then Print."}
+  btn.parentNode.insertAdjacentElement("afterend",h)}
 window.addEventListener("beforeprint",function(){var q=quotes[cur];document.title=printTitle||(q?fileTitle(q):pageTitle)});
 window.addEventListener("afterprint",function(){document.title=pageTitle});
 var tiersSaved=JSON.stringify(tiers);
@@ -6271,7 +6305,7 @@ $("verdict").addEventListener("click",function(e){if(e.target.id==="splitHere"&&
 $("doprint").addEventListener("click",function(){$("msg").classList.add("hide");if(needMarkup())return;if(isNaN(parseFloat($("mk").value))){var mk0=$("msg");mk0.textContent="Type a markup percent in Step 3 first (0 prints at the supplier's price).";mk0.classList.remove("hide");$("mk").focus();return}var mkv=parseFloat($("mk").value);if(mkv<0||mkv>200){var mk1=$("msg");mk1.textContent="A markup is a percent from 0 to 200. Check the number in Step 3.";mk1.classList.remove("hide");$("mk").focus();return}if(moneyStop(parseFloat($("mk").value)))return;
   var qc=quotes[cur],Tc=totals(qc,0);
   if(Tc.match===false&&!qc.checked&&!confirm("The lines on this quote do not add up to the supplier's printed total (off by "+money(Math.abs(Tc.diff))+").\n\nPress OK only if you have checked the lines against the PDF and the bid is right."))return;
-  if(Tc.match===false)qc.checked=true;buildPrint();logSent($("p_to").value.trim());window.print()});
+  if(Tc.match===false)qc.checked=true;buildPrint();logSent($("p_to").value.trim());askPrint($("doprint"))});
 var cmk={};try{cmk=JSON.parse(LS.getItem("cb_cmk")||"{}")}catch(e){}
 function hMk(h){var v=h.mk!=null?h.mk:cmk[h.company];return v===""||v==null||isNaN(parseFloat(v))?null:parseFloat(v)}
 function hTotal(h){if(!quotes.length)return"";var m=hMk(h),base=parseFloat($("mk").value)||0;return money(totals(quotes[cur],m==null?base:m).sell)}
@@ -6299,7 +6333,7 @@ $("hold").addEventListener("click",function(e){
   var stop=false;holders.list.forEach(function(h){if(stop||!(h.gc&&h.on))return;var hm=hMk(h);stop=moneyStop(hm==null?parseFloat($("mk").value):hm)});if(stop)return;
   var picks=holders.list.filter(function(h){return h.gc&&h.on}),keepTo=$("p_to").value,keepMk=$("mk").value,html="";
   picks.forEach(function(h,i){var m=hMk(h);$("mk").value=m==null?keepMk:m;$("p_to").value=h.company+(h.contact?", attn. "+h.contact:"");buildPrint();logSent(h.company);html+='<div style="'+(i?"page-break-before:always":"")+'">'+$("print").innerHTML+"</div>"});
-  $("p_to").value=keepTo;$("mk").value=keepMk;if(!picks.length)return;$("print").innerHTML=html;fitPages();window.print();
+  $("p_to").value=keepTo;$("mk").value=keepMk;if(!picks.length)return;$("print").innerHTML=html;fitPages();askPrint($("printall"));
 });
 renderHolders();
 /* ============ EXCEL: the bid as a workbook she can change (v91) ============
