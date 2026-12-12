@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>First blend</title>
-<meta name="claude:search" content="A hands-on DJ trainer with two spinning records. You learn beatmatching and a first transition by doing them in three steps: match the speed, line up the beats, then crossfade and swap the bass. Yellow ground, black vinyl, red and blue decks. A music learning game, beatmatch practice, DJ lesson app.">
+<meta name="claude:search" content="A hands-on DJ trainer with two spinning records. You learn beatmatching and a first transition by doing them: match the speed, line up the beats, crossfade and swap the bass, then hit the pads in time like a rhythm game. Earn fans, climb from bedroom to main stage, build a rated DJ card, or load your own audio files. Yellow ground, black vinyl, red and blue decks. A music learning game, beatmatch practice, DJ lesson app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
 <style>
@@ -16,7 +16,7 @@ header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-cont
 h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em}
 ol{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0}
 li{opacity:.6;padding:4px 0;border-bottom:4px solid transparent}
-li.on{opacity:1;font-weight:700;border-color:var(--ink)}li.ok{opacity:1}li.ok::after{content:" ✓"}
+#steps button{background:none;color:inherit;padding:0;min-height:44px;font-weight:inherit}li.on{opacity:1;font-weight:700;border-color:var(--ink)}li.ok{opacity:1}li.ok::after{content:" ✓"}
 button{font:inherit;font-weight:700;line-height:1.1;min-height:52px;padding:10px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--pale);touch-action:none;cursor:pointer}
 button.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 button:active{transform:translateY(2px)}
@@ -46,15 +46,33 @@ input[type=range]::-moz-range-thumb{width:40px;height:52px;border-radius:6px;bor
 #fade::-webkit-slider-thumb{background:linear-gradient(90deg,#0000 18px,var(--pale) 18px 22px,#0000 22px),var(--ink)}
 .bass{min-width:132px}.bass[aria-pressed=false]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 #la[aria-pressed=true]{background:var(--a)}#lb[aria-pressed=true]{background:var(--b)}
-.ears canvas{visibility:hidden}
-@media(max-width:600px){h1{font-size:32px}canvas{height:88px}li{font-size:15px}figure{min-width:0}.row label{flex-basis:100%;order:-1}}
+.ears:not(.set) canvas{visibility:hidden}
+.set #decks{display:none}.set canvas{flex:1;min-height:300px}
+#p3{flex-wrap:nowrap}#p3 button{flex:1;min-height:104px;padding:8px;font-size:20px;background:var(--p);color:var(--t)}
+h2{margin:0;font-size:28px;line-height:1.1}
+#career{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end;padding:28px 0 8px}
+#card{background:var(--ink);color:var(--pale);border-radius:14px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+#card div{display:grid;text-align:center}#ovr{font-size:68px;line-height:.95}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 10px}dd{margin:0;font-weight:700}
+#world p{margin:4px 0 12px}
+#venues{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;border-bottom:6px solid var(--ink)}
+#venues div{display:grid;align-content:end;gap:6px;font-size:14px;line-height:1.1;text-align:center;opacity:.55}
+#venues div.got{opacity:1;font-weight:700}
+#venues i{display:block;height:var(--h);border-radius:4px 4px 0 0;background:repeating-linear-gradient(#0000 0 10px,var(--bg) 10px 18px) 50% 0/calc(100% - 16px) calc(100% - 8px) no-repeat,#b9850a}
+#venues .got i{background-color:var(--a)}#venues .now i{background-color:var(--b)}
+#crate{background:var(--pale);border-radius:8px;padding:20px 22px;margin-bottom:20px}#crate p{max-width:68ch;margin:6px 0 14px}
+#slots{display:grid;grid-template-columns:1fr 1fr;gap:16px}#slots>div{display:grid;gap:10px;align-content:start}
+#slots label{display:grid;place-items:center;min-height:56px;padding:8px 14px;border-radius:8px;background:var(--c);color:#fff;font-weight:700;text-align:center;cursor:pointer}
+#slots label:focus-within{outline:4px solid var(--ink);outline-offset:3px}#slots input{position:absolute;opacity:0;width:1px;height:1px}
+#slots span{overflow-wrap:anywhere}
+@media(max-width:600px){#career,#slots{grid-template-columns:1fr}#venues div{font-size:13px}#p3{gap:8px}#p3 button{font-size:17px}h1{font-size:32px}canvas{height:88px}li{font-size:15px}figure{min-width:0}.row label{flex-basis:100%;order:-1}}
 </style>
 </head>
 <body>
 <main>
 <header>
 <h1>First blend</h1>
-<ol id="steps"><li>Match the speed</li><li>Line up the beats</li><li>Make the switch</li></ol>
+<ol id="steps"><li><button>Match the speed</button></li><li><button>Line up the beats</button></li><li><button>Make the switch</button></li><li><button>Play the set</button></li></ol>
 <button class="line" id="ears" aria-pressed="false">Ears only: off</button>
 </header>
 <section id="coach" aria-live="polite">
@@ -70,20 +88,32 @@ input[type=range]::-moz-range-thumb{width:40px;height:52px;border-radius:6px;bor
 <div class="row" id="p0"><button id="minus" aria-label="Slow record B a touch">Slower</button><label for="tempo"><span><b>Record B speed</b></span><input id="tempo" type="range" min="108" max="132" step="0.1"></label><button id="plus" aria-label="Speed record B up a touch">Faster</button></div>
 <div class="row" id="p1" hidden><button id="back">Hold B back</button><span>Press and hold, or spin record B with your finger</span><button id="push">Push B ahead</button></div>
 <div class="row" id="p2" hidden><button class="bass" id="la" aria-pressed="true">A bass on</button><label for="fade"><span><b>Record A</b><b>Record B</b></span><input id="fade" type="range" min="0" max="1" step="0.005" value="0" aria-label="Crossfader"></label><button class="bass" id="lb" aria-pressed="false">B bass off</button></div>
+<div class="row" id="p3" hidden></div>
+</section>
+<section id="career">
+<div id="card"><div><strong id="ovr">40</strong><span>DJ rating</span></div><dl id="stats"></dl></div>
+<div id="world"><h2 id="where">Bedroom</h2><p id="fans"></p><div id="venues"></div></div>
+</section>
+<section id="crate">
+<h2>Play your own tracks</h2>
+<p>Pick songs saved as audio files on this device (MP3, M4A or WAV). They stay on your device. Spotify and YouTube Music do not allow their songs to be mixed inside other apps, so songs from those apps cannot be loaded here.</p>
+<div id="slots"></div>
 </section>
 </main>
 <script>
 {
-const $=i=>document.getElementById(i),BPM=120;
+const $=i=>document.getElementById(i);let BPM=120;
+let secs=0,nextUp=0,notes=[],score=0,streak=0,bestRun=0,call='';
 let ac,noise,out,step=0,playing=false,won=false,hold=0,ears=false,bend=0,drag=null,last=0,mix=null;
 const A={bpm:BPM,p:0,t:0,n:0,low:true},B={bpm:113,p:0,t:0,n:0,low:true};
 const pos=(d,t=ac?ac.currentTime:0)=>d.p+(playing?(t-d.t)*d.bpm/60:0);
+const mod=(x,m)=>((x%m)+m)%m;
 const move=(d,p)=>{d.p=p;d.t=ac?ac.currentTime:0};
 const speed=(d,b)=>{move(d,pos(d));d.bpm=b};
 // distance to the nearest whole multiple of m, signed
 const near=(x,m)=>x-Math.round(x/m)*m;
 
-function bus(d){d.g=ac.createGain();d.l=ac.createGain();d.l.connect(d.g);d.g.connect(out)}
+function bus(d){d.g=ac.createGain();d.l=ac.createGain();d.l.connect(d.g);d.g.connect(out);d.q=ac.createBiquadFilter();d.q.type='lowshelf';d.q.frequency.value=220;d.q.connect(d.g)}
 function boot(){
   ac=new (window.AudioContext||window.webkitAudioContext)();
   try{navigator.audioSession.type='playback'}catch(e){}
@@ -112,10 +142,61 @@ function play(d,n,t){
     if(s===3||s===6||s===11)keys.forEach(k=>tone(d.g,t,hz(k+12),.05,.16,'sawtooth',2400));
   }
 }
+// loaded songs: steer the playback rate so the song stays where the deck says it is
+function follow(d,now){
+  if(now<d.t)return;
+  const want=d.off+mod(pos(d,now),d.len)*60/d.nat,base=d.bpm/d.nat;
+  if(d.src)d.at+=d.rate*(now-d.seen);
+  d.seen=now;
+  const err=want-d.at;
+  if(!d.src||Math.abs(err)>.3){
+    if(d.src)d.src.stop();
+    const x=d.src=ac.createBufferSource();x.buffer=d.buf;x.connect(d.q);x.playbackRate.value=d.rate=base;x.start(now,Math.max(0,want));d.at=want;return}
+  const rate=Math.abs(err)>.004?base*(1+Math.max(-.3,Math.min(.3,err*4))):base;
+  if(Math.abs(rate-d.rate)>.0002)d.src.playbackRate.value=d.rate=rate;
+}
+// find tempo and beat position from the low end of a song
+function detect(buf){
+  const sr=buf.sampleRate,hop=Math.round(sr/200),fr=sr/hop,L=buf.getChannelData(0),R=buf.getChannelData(buf.numberOfChannels-1);
+  const s0=buf.duration>120?Math.floor(buf.duration*.2*fr):0,N=Math.min(Math.floor(L.length/hop)-s0,Math.floor(fr*80)),e=new Float32Array(N),k=1-Math.exp(-2*Math.PI*300/sr);
+  let y=0,z=0,prev=0;
+  for(let i=0;i<N;i++){let a=0;const o=(s0+i)*hop;for(let j=0;j<hop;j++){y+=k*((L[o+j]+R[o+j])/2-y);z+=k*(y-z);a+=z*z}const v=Math.sqrt(a/hop);e[i]=i?Math.max(0,v-prev):0;prev=v}
+  let m=0;for(const v of e)m+=v/N;for(let i=0;i<N;i++)e[i]-=m;
+  const ac1=[];for(let l=0;l<fr*6;l++){let a=0;for(let i=0;i+l<N;i++)a+=e[i]*e[i+l];ac1[l]=a/(N-l)}
+  const at=l=>{const i=Math.floor(l),f=l-i;return ac1[i]*(1-f)+ac1[i+1]*f};
+  let best=-1e9,bpm=120;
+  for(let b=78;b<=165;b+=.25){const P=fr*60/b;let v=0;for(let j=1;j<=8;j++)v+=at(j*P);v*=Math.exp(-(Math.log2(b/118)**2)/.7);if(v>best){best=v;bpm=b}}
+  let top=-1e9,res={bpm,ph:0};const bins=48;
+  for(let b=bpm-.6;b<=bpm+.6;b+=.02){const P=fr*60/b,h=new Float32Array(bins);for(let i=0;i<N;i++)h[Math.floor(((s0+i)/P%1)*bins)]+=e[i];
+    for(let i=0;i<bins;i++){const v=h[i]*2+h[(i+1)%bins]+h[(i+bins-1)%bins];if(v>top){top=v;res={bpm:b,ph:(i+.5)/bins}}}}
+  if(Math.abs(res.bpm-Math.round(res.bpm))<.05)res.bpm=Math.round(res.bpm);
+  const beat=60/res.bpm,four=[0,0,0,0];
+  for(let i=0;;i++){const f=Math.round((i+res.ph)*beat*fr)-s0;if(f>=N-3)break;if(f>3)four[i%4]+=Math.max(e[f-2],e[f-1],e[f],e[f+1],e[f+2])}
+  return{bpm:res.bpm,off:(four.indexOf(Math.max(...four))+res.ph)*beat};
+}
+async function load(d,name,file){
+  const note=$('note'+name);note.textContent='Listening for the beat…';
+  try{
+    if(!ac)boot();
+    const buf=await ac.decodeAudioData(await file.arrayBuffer());
+    if(buf.duration<20){note.textContent='That one is under 20 seconds. Pick a full song.';return}
+    await new Promise(q=>setTimeout(q,30));
+    const f=detect(buf);unload(d);Object.assign(d,{buf,nat:f.bpm,off:f.off,name:file.name.replace(/\.[^.]+$/,'')});
+    relen(d);reset();crate();
+  }catch(x){note.textContent='Could not read that file. If it came from a streaming app it is locked. Try an MP3, M4A or WAV.'}
+}
+const relen=d=>d.len=Math.max(4,Math.floor((d.buf.duration-d.off)*d.nat/60/4)*4);
+function unload(d){if(d.src)try{d.src.stop()}catch(x){}d.src=d.buf=d.name=null}
+function reset(){BPM=A.buf?A.nat:120;speed(A,BPM);const t=$('tempo');t.min=BPM-12;t.max=BPM+12;nextUp=0;begin(0)}
+function crate(){
+  for(const [n,d] of [['A',A],['B',B]]){
+    $('note'+n).textContent=d.buf?d.name+', '+d.nat.toFixed(1)+' beats a minute'+(d===B&&Math.abs(d.nat/BPM-1)>.12?'. Far from record A, so it will sound stretched. Try a song closer in speed.':''):'Practice beat';
+    $('one'+n).hidden=$('nudge'+n).hidden=$('eject'+n).hidden=!d.buf}
+}
 function feed(){
   if(!playing)return;
   const now=ac.currentTime;
-  for(const d of [A,B]){if(d.n/4-pos(d,now)>.8)d.n=Math.ceil(pos(d,now)*4);for(;;){
+  for(const d of [A,B]){if(d.buf){follow(d,now);continue}if(d.n/4-pos(d,now)>.8)d.n=Math.ceil(pos(d,now)*4);for(;;){
     const t=d.t+(d.n/4-d.p)*60/d.bpm;
     if(t>now+.1)break;
     if(t>=now-.01)play(d,d.n,Math.max(t,now));
@@ -124,36 +205,40 @@ function feed(){
 }
 setInterval(feed,25);
 function levels(){
-  if(!ac)return;const t=ac.currentTime,f=step===2?+$('fade').value:.5;
+  if(!ac)return;const t=ac.currentTime,f=step===3?1:step===2?+$('fade').value:.5;
   A.g.gain.setTargetAtTime(Math.cos(f*Math.PI/2),t,.02);B.g.gain.setTargetAtTime(Math.sin(f*Math.PI/2),t,.02);
   A.l.gain.setTargetAtTime(A.low?1:0,t,.02);B.l.gain.setTargetAtTime(B.low?1:0,t,.02);
+  for(const d of [A,B])d.q.gain.setTargetAtTime(d.low?0:-32,t,.02);
 }
 const say=(a,b)=>{if($('say').textContent!==a)$('say').textContent=a;if($('hint').textContent!==b)$('hint').textContent=b};
-const label=()=>{$('tb').textContent=ears&&step===0&&!won?'Use your ears':B.bpm.toFixed(1)+' beats a minute'};
+const label=()=>{$('tb').textContent=(B.name?B.name+', ':'')+(ears&&step===0&&!won?'Use your ears':B.bpm.toFixed(1)+' beats a minute')};
 function bassUI(){for(const [i,d,n] of [['la',A,'A'],['lb',B,'B']]){$(i).setAttribute('aria-pressed',d.low);$(i).textContent=n+' bass '+(d.low?'on':'off')}levels()}
 
 function begin(s){
-  step=s;won=false;hold=0;mix=null;bend=0;
+  step=s;won=false;hold=0;mix=null;bend=0;secs=0;nextUp=s;document.body.classList.toggle('set',s===3);
   [...$('steps').children].forEach((l,i)=>{l.className=i===s?'on':i<s?'ok':''});
-  [0,1,2].forEach(i=>$('p'+i).hidden=i!==s);
-  A.low=true;B.low=s<2;$('fade').value=0;
-  if(s===0){const off=4+Math.random()*5;speed(B,+(BPM+(Math.random()<.5?-off:off)).toFixed(1));$('tempo').value=B.bpm}
+  [0,1,2,3].forEach(i=>$('p'+i).hidden=i!==s);
+  A.low=true;B.low=s!==2;$('fade').value=0;
+  if(s===0){const off=4+Math.random()*5,gap=B.buf?B.nat-BPM:0;speed(B,Math.abs(gap)>2&&Math.abs(gap)<11?B.nat:+(BPM+(Math.random()<.5?-off:off)).toFixed(1));$('tempo').value=B.bpm}
   else{
     speed(B,BPM);const a=pos(A);
     // step 2 starts audibly off the beat; step 3 starts locked to the bar
     const p=s===1?a+(Math.random()<.5?-1:1)*(.25+Math.random()*.15):a;
     move(B,p);B.n=Math.ceil(p*4);
+    if(s===3)chart();
   }
-  $('go').hidden=playing;bassUI();label();
+  $('go').hidden=playing;if(!playing)$('go').textContent='Play both records';
+  $('ta').textContent=(A.name?A.name+', ':'')+BPM.toFixed(1)+' beats a minute';bassUI();label();
 }
-function win(a,b,next){won=true;say(a,b);$('go').textContent=next;$('go').hidden=false;$('steps').children[step].className='ok'}
+function win(a,b,next,to=step+1){won=true;nextUp=to;say(a,b);$('go').textContent=next;$('go').hidden=false;$('steps').children[step].className='ok'}
 
 $('go').onclick=()=>{
   if(!ac)boot();
   ac.resume();
-  if(!playing){const t=ac.currentTime+.08;playing=true;for(const d of [A,B]){d.t=t;d.n=Math.ceil(d.p*4)}begin(step);$('go').hidden=true;return}
-  begin(won?(step+1)%3:step);$('go').hidden=true;
+  if(!playing){const t=ac.currentTime+.08;playing=true;for(const d of [A,B]){d.t=t;d.n=Math.ceil(d.p*4)}}
+  begin(nextUp);$('go').hidden=true;
 };
+[...$('steps').children].forEach((l,i)=>l.firstChild.onclick=()=>begin(i));
 $('tempo').oninput=e=>{if(!won){speed(B,+e.target.value);label()}};
 for(const [i,v] of [['minus',-.1],['plus',.1]])$(i).onclick=()=>{if(!won){const t=$('tempo');t.value=+t.value+v;speed(B,+t.value);label()}};
 for(const [i,v] of [['back',-1],['push',1]]){const b=$(i);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);bend=v};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>bend=0;
@@ -169,13 +254,15 @@ document.addEventListener('visibilitychange',()=>{if(ac&&playing)document.hidden
 document.addEventListener('pointerdown',()=>{if(ac&&playing&&ac.state!=='running')ac.resume()});
 
 function judge(dt){
+  secs+=dt;
+  if(step===3)return rock();
   if(step===0){
     const d=B.bpm-BPM,ok=Math.abs(d)<=.3;hold=ok?hold+dt:0;
-    if(hold>1.2){speed(B,BPM);$('tempo').value=BPM;win('Same speed. They will stay together now.','But the kicks may not land together yet. That is the next move.','Line up the beats');label();return}
+    if(hold>1.2){speed(B,BPM);$('tempo').value=BPM;win('Same speed. They will stay together now.','But the kicks may not land together yet. That is the next move.','Line up the beats');earn(ears?60:30);rate('Technician',99-secs*.8+(ears?10:0));label();return}
     say('Match record B to record A.',ok?'That is it. Hold it there.':ears?'Is B running away from A, or falling behind?':d<0?'B is falling behind. Speed it up'+(d>-1.5?' just a hair.':'.'):'B is running away. Slow it down'+(d<1.5?' just a hair.':'.'));
   }else if(step===1){
     const d=near(pos(B)-pos(A),1),ok=Math.abs(d)<.07&&!bend&&drag===null;hold=ok?hold+dt:0;
-    if(hold>1.5){const a=pos(A);move(B,a);B.n=Math.max(B.n,Math.ceil(a*4));win('One kick, not two. That is beatmatching.','Hear how it got tighter and louder? Remember that feeling.','Make the switch');return}
+    if(hold>1.5){const a=pos(A);move(B,a);B.n=Math.max(B.n,Math.ceil(a*4));win('One kick, not two. That is beatmatching.','Hear how it got tighter and louder? Remember that feeling.','Make the switch');earn(ears?60:30);rate('Ear',99-secs*.8+(ears?10:0));return}
     say('Make two kicks sound like one.',Math.abs(d)<.07?'Right there. Let go and listen.':ears?'Double kicks mean you are off. Nudge B until they become one.':d<0?'B lands late. Push it ahead.':'B lands early. Hold it back.');
   }else{
     const f=+$('fade').value,a=pos(A),beat=Math.floor(a)%4+1;
@@ -188,20 +275,90 @@ function judge(dt){
         if(Math.abs(mix.off)<.75)good++;else notes.push('start moving right on the 1');
         if(bars>=3.5)good++;else notes.push('take longer, about 4 bars');
         if(mix.clash<=2&&mix.empty<=4)good++;else notes.push(mix.clash>2?'never leave both basses on':'do not leave the floor without bass');
-        win(good===3?'Clean. You just made your first blend.':'You made the switch. '+good+' of 3 clean.',good===3?'On the 1, unhurried, one bass at a time. Go again and it starts from scratch.':'Next time: '+notes.join(', and ')+'.',good===3?'Run it back':'Try the switch again');
-        if(good<3)retry=true;return}}
+        win(good===3?'Clean. You just made your first blend.':'You made the switch. '+good+' of 3 clean.',good===3?'On the 1, unhurried, one bass at a time. Now the crowd is yours.':'Next time: '+notes.join(', and ')+'.',good===3?'Play the set':'Try the switch again',good===3?3:2);
+        earn(good*40);rate('Transitions',good===3?99:good===2?80:good===1?65:50);return}}
     }
     say(mix?(f>.97?'Now bring in the B bass.':'Slide over slowly. Swap the bass halfway.'):'On the 1, start sliding from A to B.','Count: '+beat+'. '+(mix?Math.floor((a-mix.at)/4)+' of 4 bars in. One bass at a time.':'Take about 4 bars to get across.'));
   }
 }
-let retry=false;
-const goClick=$('go').onclick;$('go').onclick=()=>{if(retry){retry=false;begin(2);$('go').hidden=true}else goClick()};
+
+// ---- the set: hit the pads in time
+const PADS=[['Drum','#d8321f','#fff'],['Clap','#f6bd1b','#17130c'],['Stab','#1d46c8','#fff'],['Horn','#17130c','#fff3cf']];
+$('p3').innerHTML=PADS.map(([n,c,t],i)=>`<button style="--p:${c};--t:${t}">${n}</button>`).join('');
+const flash=[0,0,0,0];
+function sound(r){const t=ac.currentTime;
+  if(r===0){tone(out,t,180,.5,.22,'sine');hiss(out,t,2500,.2,.06)}
+  if(r===1)hiss(out,t,1200,.5,.17);
+  if(r===2)[69,72,76].forEach(k=>tone(out,t,hz(k),.12,.2,'sawtooth',3000));
+  if(r===3)[440,554,659].forEach(k=>tone(out,t,k,.1,.42,'square',2600));
+}
+function chart(){
+  notes=[];score=streak=bestRun=0;call='Tap each pad as its block hits the line.';
+  const lv=level(),start=Math.ceil((pos(B)+4)/4)*4,bars=12;
+  const easy=[[0,2],[0,1,2],[0,1,2,3]],hard=[[0,1,2,3],[0,1,1.5,2,3],[0,.5,1,2,2.5,3],[0,.75,1.5,2,3,3.5]];
+  let row=0;
+  for(let b=0;b<bars;b++){const set=b<4?easy.slice(0,1+(lv>0)+(b>1)):b<8?easy.slice(1).concat(lv>1?hard.slice(0,1+lv):[]):easy.slice(2).concat(hard.slice(0,1+lv));
+    for(const x of set[Math.floor(Math.random()*set.length)]){if(Math.random()<.6)row=Math.floor(Math.random()*4);notes.push({b:start+b*4+x,r:row,s:0})}}
+}
+const times=()=>1+Math.min(3,Math.floor(streak/8));
+function hit(r){
+  flash[r]=1;sound(r);if(won||step!==3)return;
+  const p=pos(B),sec=60/B.bpm;let n=null;
+  for(const x of notes)if(!x.s&&x.r===r&&Math.abs(x.b-p)*sec<.16&&(!n||Math.abs(x.b-p)<Math.abs(n.b-p)))n=x;
+  if(!n){streak=0;call='Nothing there. Wait for the line.';return}
+  const off=Math.abs(n.b-p)*sec;n.s=off<.07?2:1;streak++;bestRun=Math.max(bestRun,streak);score+=(off<.07?100:50)*times();
+  call=off<.07?'Perfect':n.b>p?'Good, a hair early':'Good, a hair late';
+}
+[...$('p3').children].forEach((b,i)=>{b.onpointerdown=()=>{if(ac)hit(i)};b.onclick=e=>{if(e.detail===0&&ac)hit(i)}});
+addEventListener('keydown',e=>{const i='1234'.indexOf(e.key);if(i>=0&&e.key&&step===3&&playing&&!e.repeat)hit(i)});
+function rock(){
+  const p=pos(B),sec=60/B.bpm;
+  for(const n of notes)if(!n.s&&(p-n.b)*sec>.16){n.s=-1;streak=0;call='Missed one. Keep going.'}
+  if(p>notes[notes.length-1].b+1){
+    const got=notes.filter(n=>n.s>0).length,acc=got/notes.length,fans=Math.round(score/20),was=level();
+    earn(fans);rate('Rhythm',40+acc*59);
+    win(level()>was?'You got booked: '+VENUES[level()][0]+'.':acc>.9?'The room went off.':acc>.6?'They are dancing. Run another.':'Tough crowd. Run it again.',got+' of '+notes.length+' hit, best run '+bestRun+', '+fans+' new fans.','Play another set',3);return}
+  say(score.toLocaleString()+' points'+(times()>1?', times '+times():''),call);
+}
+function highway(w,h){
+  const p=pos(B),mid=Math.max(44,w*.14),u=(w-mid)/6,H=h/4;c.clearRect(0,0,w,h);
+  PADS.forEach(([n,col],r)=>{const y=r*H;c.fillStyle=r%2?'#221d14':'#17130c';c.fillRect(0,y,w,H);
+    if(flash[r]>.02){c.globalAlpha=flash[r]*.5;c.fillStyle='#fff3cf';c.fillRect(0,y,mid,H);c.globalAlpha=1;flash[r]*=.86}});
+  for(let i=Math.floor(p);i<p+7;i++){const x=mid+(i-p)*u;if(x>0){c.fillStyle=i%4?'#ffffff14':'#ffffff3a';c.fillRect(x,0,2,h)}}
+  for(const n of notes){const x=mid+(n.b-p)*u;if(x<-40||x>w+40||n.s>0)continue;
+    c.globalAlpha=n.s<0?.25:1;c.fillStyle=n.r===3?'#fff3cf':n.r===2?'#6f93ff':n.r===0?'#f4533d':PADS[n.r][1];
+    c.beginPath();c.roundRect(x-13,n.r*H+H*.16,26,H*.68,7);c.fill()}
+  c.globalAlpha=1;c.fillStyle='#fff3cf';c.fillRect(mid-2,0,4,h);
+}
+// ---- career, kept on this device
+const VENUES=[['Bedroom',0],['House party',150],['Wedding',500],['Bar',1200],['Club',2500],['Main stage',5000]],STATS=['Technician','Ear','Transitions','Rhythm'];
+let me={fans:0,r:{}};try{const x=JSON.parse(localStorage.getItem('firstblend'));if(x&&x.r)me=x}catch(x){}
+const level=()=>VENUES.filter(v=>me.fans>=v[1]).length-1;
+function career(){
+  const l=level(),nx=VENUES[l+1];
+  $('ovr').textContent=Math.round(STATS.reduce((a,k)=>a+(me.r[k]||40),0)/4);
+  $('stats').innerHTML=STATS.map(k=>`<dt>${k}</dt><dd>${Math.round(me.r[k]||40)}</dd>`).join('');
+  $('where').textContent='Playing: '+VENUES[l][0];
+  $('fans').textContent=me.fans.toLocaleString()+' fans. '+(nx?(nx[1]-me.fans).toLocaleString()+' more gets you booked at the next spot: '+nx[0].toLowerCase()+'.':'You made it to the top.');
+  $('venues').innerHTML=VENUES.map(([n],i)=>`<div class="${i<=l?'got':''} ${i===l?'now':''}">${n}<i style="--h:${26+i*20}px"></i></div>`).join('');
+}
+const keep=()=>{try{localStorage.setItem('firstblend',JSON.stringify(me))}catch(x){}career()};
+const earn=n=>{me.fans+=Math.round(n);keep()},rate=(k,v)=>{me.r[k]=Math.max(me.r[k]||40,Math.max(40,Math.min(99,v)));keep()};
+career();
+$('slots').innerHTML=['A','B'].map(n=>`<div style="--c:var(--${n.toLowerCase()})"><label>Load record ${n}<input type="file" id="file${n}" accept="audio/*,.mp3,.m4a,.wav,.aac"></label><span id="note${n}"></span><button class="line" id="one${n}">Move the 1 over a beat</button><button class="line" id="nudge${n}">Beat lands wrong? Shift it</button><button class="line" id="eject${n}">Use the practice beat</button></div>`).join('');
+for(const [n,d] of [['A',A],['B',B]]){
+  $('file'+n).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(d,n,f)};
+  $('one'+n).onclick=()=>{d.off=mod(d.off+60/d.nat,240/d.nat);relen(d)};
+  $('nudge'+n).onclick=()=>{d.off=mod(d.off+15/d.nat,240/d.nat);relen(d)};
+  $('eject'+n).onclick=()=>{unload(d);d.n=Math.ceil(pos(d)*4);reset();crate()};
+}
+crate();
 
 const cv=$('lanes'),c=cv.getContext('2d');
 function size(){const r=devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;c.setTransform(r,0,0,r,0,0)}
 const ro=new ResizeObserver(size);ro.observe(cv);size();
 function lanes(){
-  const w=cv.clientWidth,h=cv.clientHeight,u=Math.max(70,w/9),mid=w*.35,half=h/2;c.clearRect(0,0,w,h);
+  const w=cv.clientWidth,h=cv.clientHeight,u=Math.max(70,w/9),mid=w*.35,half=h/2;if(step===3)return highway(w,h);c.clearRect(0,0,w,h);
   [[A,'#f4533d',half-4],[B,'#6f93ff',h-8]].forEach(([d,col,y])=>{
     const p=pos(d),k=d.bpm/BPM;c.fillStyle=col;
     for(let i=Math.floor(p-mid/u)-1;i<p+(w-mid)/u+1;i++){
