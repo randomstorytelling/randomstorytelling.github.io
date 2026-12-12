@@ -6,12 +6,14 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Construction Bidding</title>
 <link rel="icon" href="../brand/icon-globe.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../brand/icon-globe-180.png">
 <style>
   @font-face{font-family:"Elza";src:url("../fonts/Elza-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
   @font-face{font-family:"Elza";src:url("../fonts/Elza-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
   @font-face{font-family:"Elza";src:url("../fonts/Elza-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
   :root{--paper:#fff;--ink:#000;--mute:#6e6e6e;--rule:#dcdcdc;--hair:#eaeaea;--ok:#0a7a3b;--bad:#b3261e;--warn:#8a5a00}
   *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%} button{color:inherit} /* phones otherwise enlarge text inside wide tables and turn plain buttons blue */
   body{background:var(--paper);color:var(--ink);font-family:"Elza",Helvetica,Arial,sans-serif;line-height:1.45;-webkit-font-smoothing:antialiased}
   .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 80px}
   h1{font-size:clamp(30px,6vw,56px);font-weight:700;letter-spacing:-.04em;line-height:1}
@@ -91,12 +93,15 @@
   .money3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}
   .money3 div{border:2px solid var(--ink);border-radius:14px;padding:14px 16px}
   .money3 .hero{background:var(--ink);color:var(--paper)}
-  .money3 .big{font-size:28px}
+  .money3 .big{font-size:clamp(19px,5.4vw,28px);border:none;border-radius:0;padding:0;white-space:nowrap}
+  @media(max-width:480px){.money3{grid-template-columns:1fr 1fr} .money3 .hero{grid-column:1/-1} .money3 .hero .big{font-size:30px}}
   details{border:1px solid var(--rule);border-radius:12px;padding:12px 16px;margin-top:14px}
   summary{cursor:pointer;font-weight:700}
   #print{display:none}
   /* the bid clock stays on screen: a bid day table can be many screens tall (v92) */
   #clock{position:sticky;top:0;z-index:30;background:#fff}
+  .clk{display:flex;gap:8px 12px;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;margin:6px 0 14px} .clk .nm{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .clk .btn,.clk .t{white-space:nowrap;flex:none}
+  @media(max-width:480px){.clk{gap:8px;padding:6px 8px} .clk .nm{font-size:13px;line-height:1.25} .clk .btn.sm{font-size:14px;padding:9px 11px}}
   #work h2,#verdict{scroll-margin-top:90px}
   @media print{
     body>.wrap{display:none} #print{display:block;padding:0;font-family:Helvetica,Arial,sans-serif;font-size:12.5px;line-height:1.5;letter-spacing:0;color:#000;font-variant-numeric:tabular-nums}
@@ -266,7 +271,7 @@
       <button class="btn" id="doprint">Print my bid</button>
       <button class="btn ghost" id="csv">Download as Excel (change anything)</button>
     </p>
-    <div class="sub" style="font-size:13px;margin-top:-6px">One Excel file for this quote. Change a quantity, the markup, a price or which lines are in, and every total redoes itself the same way this page prices it. Contractors ticked in the plan holders list each get their own tab at their own markup.</div>
+    <div class="sub" style="font-size:13px;margin-top:10px">One Excel file for this quote. Change a quantity, the markup, a price or which lines are in, and every total redoes itself the same way this page prices it. Contractors ticked in the plan holders list each get their own tab at their own markup.</div>
 
     <h2>Bid day checklist<small>Every bid you print lands here. Tick it once it is sent, so nobody gets missed.</small></h2>
     <div class="big" id="sentSum" style="font-size:18px;margin-bottom:10px"></div>
@@ -295,7 +300,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 92, December 11, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 93, December 11, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -1270,8 +1275,8 @@ function render(){
   if(q.rows.length){var live=q.rows.map(function(r,i){return{r:r,i:i}}).filter(function(x){return!x.r.opt&&!x.r.mine});
     var itemG=groupsOf(q).filter(function(g){return/^Item\s*#?\s*\d+/i.test(g)}).length;
     if(itemG>1&&!Object.keys(q.pay||{}).length)lookAt+='<div class="flag"><b>This file holds '+itemG+' bid items.</b> You bid each item on its own, with its own markup. <button type="button" class="lk" id="splitHere">Make one bid per item</button></div>';
-    else if(q.nQuotes<=1&&groupsOf(q).filter(function(g){return!/^Other lines/i.test(g)}).length>1&&!q.sec)lookAt+='<div class="flag"><b>'+(q.groupNote?esc(q.groupNote.replace(/\.$/,"")):"This file holds "+groupsOf(q).length+" separate parts")+'</b> (calls or buildings), each with its own total. You bid each one on its own: use <b>Split into '+groupsOf(q).length+' bids</b> in the bid day table so each bid carries only its own lines and total.</div>';
-    else if(q.nQuotes>1)lookAt+='<div class="flag"><b>This file holds '+q.nQuotes+' separate quotes.</b> A bid is usually one of them. Tick Leave out on the lines for the others, or use Split into '+q.nQuotes+' bids in the bid day table.</div>';
+    else if(q.nQuotes<=1&&groupsOf(q).filter(function(g){return!/^Other lines/i.test(g)}).length>1&&!q.sec)lookAt+='<div class="flag"><b>'+(q.groupNote?esc(q.groupNote.replace(/\.$/,"")):"This file holds "+groupsOf(q).length+" separate parts")+'</b> (calls or buildings), each with its own total. You bid each one on its own. <button type="button" class="lk" id="splitHere">Split into '+groupsOf(q).length+' bids</button> so each bid carries only its own lines and total.</div>';
+    else if(q.nQuotes>1)lookAt+='<div class="flag"><b>This file holds '+q.nQuotes+' separate quotes.</b> A bid is usually one of them. Tick Leave out on the lines for the others'+(groupsOf(q).length>1?', or <button type="button" class="lk" id="splitHere">split it into '+groupsOf(q).length+' bids</button>':"")+'.</div>';
     if(T.match!==true&&live.length){var top=live.slice().sort(function(a,b){return(b.r.ext||0)-(a.r.ext||0)}).slice(0,3);
       lookAt+='<div class="flag"><b>'+(T.match===false?"Check these against the PDF first":"Nothing on this quote adds to a printed total, so check the biggest lines against the PDF")+':</b> '+top.map(function(x){return esc(String(x.r.desc).slice(0,48))+" ("+money(x.r.ext||0)+")"}).join(" · ")+"</div>"}}
   $("verdict").innerHTML=v+lookAt;
@@ -2358,9 +2363,9 @@ function renderClock(){
   clockFix(q);
   if(!q.qid||quotes.some(function(o){return o!==q&&o.qid===q.qid})){q.qid=newQid();saveQuotes()} /* a split file's parts each get their own */
   var done=q.tDone!=null,paused=!done&&!!q.tOff,b=function(a,t,cls){return'<button type="button" class="btn '+(cls==null?"ghost":cls)+' sm" data-clk="'+a+'">'+t+"</button>"};
-  el.innerHTML='<div style="display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;border:2px solid var(--ink);border-radius:14px;padding:8px 14px;margin:6px 0 14px">'+
-    '<span style="font-size:20px">⏱ <b id="clockT" style="font-variant-numeric:tabular-nums">'+clockTxt(tMs(q))+"</b></span>"+
-    '<span style="flex:1 1 160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(done?'<b style="color:var(--ok)">Done:</b> ':paused?'<b style="color:var(--mute)">Paused:</b> ':"Timing: ")+esc(q.project||q.name)+"</span>"+
+  el.innerHTML='<div class="clk">'+
+    '<span class="t" style="font-size:20px">⏱ <b id="clockT" style="font-variant-numeric:tabular-nums">'+clockTxt(tMs(q))+"</b></span>"+
+    '<span class="nm">'+(done?'<b style="color:var(--ok)">Done:</b> ':paused?'<b style="color:var(--mute)">Paused:</b> ':"Timing: ")+esc(q.project||q.name)+"</span>"+
     (done?b("again","Start the clock again"):(paused?b("go","Keep going"):b("pause","Pause"))+b("done","Done checking",""))+"</div>";
 }
 $("clock").addEventListener("click",function(e){var a=e.target.getAttribute&&e.target.getAttribute("data-clk"),q=quotes[cur];if(a&&q)clockDo(q,a)});
