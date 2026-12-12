@@ -16,7 +16,7 @@ header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-cont
 h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em}
 ol{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0}
 li{opacity:.6;padding:4px 0;border-bottom:4px solid transparent}
-@media(max-width:1180px){ol{gap:4px 14px;font-size:16px}}#steps button{background:none;color:inherit;padding:0;min-height:44px;font-weight:inherit}li.on{opacity:1;font-weight:700;border-color:var(--ink)}li.ok{opacity:1}li.ok::after{content:" ✓"}
+@media(max-width:1180px){ol{gap:4px 14px;font-size:16px}}#steps button{background:none;color:inherit;padding:0;min-height:44px;font-weight:inherit}li.on{opacity:1;font-weight:700;border-color:var(--ink)}li.ok{opacity:1}li.ok::after{content:" ✓"}li.lock button::after,#cast .lock::after{content:"";display:inline-block;width:.75em;height:.95em;margin-left:.4em;vertical-align:-.1em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M1 8h14v11H1zM4 8V5a4 4 0 0 1 8 0v3' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M1 8h14v11H1z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 20'%3E%3Cpath d='M1 8h14v11H1zM4 8V5a4 4 0 0 1 8 0v3' fill='none' stroke='%23000' stroke-width='2'/%3E%3Cpath d='M1 8h14v11H1z'/%3E%3C/svg%3E") center/contain no-repeat}#cast .lock svg{opacity:.4;filter:grayscale(1)}#start:disabled{opacity:.6}
 button{font:inherit;font-weight:700;line-height:1.1;min-height:52px;padding:10px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--pale);touch-action:none;cursor:pointer}
 button.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 button:active{transform:translateY(2px)}
@@ -230,14 +230,14 @@ function levels(){
   A.l.gain.setTargetAtTime(A.low?1:0,t,.02);B.l.gain.setTargetAtTime(B.low?1:0,t,.02);
   for(const d of [A,B])d.q.gain.setTargetAtTime(d.low?0:-32,t,.02);
 }
-const say=(a,b)=>{if($('say').textContent!==a)$('say').textContent=a;if($('hint').textContent!==b)$('hint').textContent=b};
+const say=(a,b)=>{if(tip>performance.now())return;if($('say').textContent!==a)$('say').textContent=a;if($('hint').textContent!==b)$('hint').textContent=b};
 const label=()=>{$('tb').textContent=(B.name?B.name+', ':'')+(ears&&step===0&&!won?'Use your ears':B.bpm.toFixed(1)+' beats a minute')};
 function bassUI(){for(const [i,d,n] of [['la',A,'A'],['lb',B,'B']]){$(i).setAttribute('aria-pressed',d.low);$(i).textContent=n+' bass '+(d.low?'on':'off')}levels()}
 
 function begin(s){
   step=s;won=false;hold=0;mix=null;bend=0;secs=0;nextUp=s;document.body.classList.toggle('set',s>2);
   if(s===4)for(const d of [A,B]){if(d.src)try{d.src.stop()}catch(x){}d.src=null;d.trk=null}else if(room){room=null;for(const d of [A,B]){d.trk=null;speed(d,BPM);d.n=Math.ceil(pos(d)*4)}}
-  [...$('steps').children].forEach((l,i)=>{l.className=i===s?'on':me.r[STATS[i]]?'ok':''});
+  marks();
   [0,1,2,3,4].forEach(i=>$('p'+i).hidden=i!==s);
   A.low=true;B.low=s!==2;$('fade').value=0;
   if(s===4)open();
@@ -252,7 +252,13 @@ function begin(s){
   $('go').hidden=playing;if(!playing)$('go').textContent=s===4?'Open the doors':'Play both records';
   $('ta').textContent=(A.name?A.name+', ':'')+BPM.toFixed(1)+' beats a minute';bassUI();label();
 }
-function win(a,b,next,to=step+1){won=true;nextUp=to;say(a,b);$('go').textContent=next;$('go').hidden=false;$('steps').children[step].className='ok'}
+const NAMES=[...$('steps').children].map(l=>l.textContent),PASS=['','Pass Match the speed first.','Pass Line up the beats first.','Get 2 of 3 clean on Make the switch first.','Score 60% in Play the set first.'];
+const marks=()=>[...$('steps').children].forEach((l,i)=>{const k=i>me.u;l.className=(i===step?'on ':'')+(k?'lock':i<me.u||me.r[STATS[i]]&&i===4?i===step&&!won?'':'ok':'');l.firstChild.setAttribute('aria-disabled',k);l.firstChild.setAttribute('aria-label',NAMES[i]+(k?', locked. '+PASS[i]:''))});
+let news='',tip=0,wild=0;
+// short notice that the per-frame coaching cannot overwrite
+function tell(a,b){const old=[$('say').textContent,$('hint').textContent];tip=0;say(a,b);const id=tip=performance.now()+2600;setTimeout(()=>{if(tip===id){tip=0;say(...old)}},2600)}
+// open: the mission this pass unlocks
+function win(a,b,next,to=step+1,open=to){won=true;nextUp=to;tip=0;if(open>me.u){me.u=open;b+=' Unlocked: '+NAMES[open]+'.';keep()}say(a,b+news);news='';$('go').textContent=next;$('go').hidden=false;marks()}
 
 $('go').onclick=()=>{
   if(!ac)boot();
@@ -260,7 +266,7 @@ $('go').onclick=()=>{
   if(!playing){const t=ac.currentTime+.08;playing=true;for(const d of [A,B]){d.t=t;d.n=Math.ceil(d.p*4)}}
   begin(nextUp);$('go').hidden=true;
 };
-[...$('steps').children].forEach((l,i)=>l.firstChild.onclick=()=>begin(i));
+[...$('steps').children].forEach((l,i)=>l.firstChild.onclick=()=>i>me.u?tell(NAMES[i]+' is locked.',PASS[i]):(tip=0,begin(i)));
 $('tempo').oninput=e=>{if(!won){speed(B,+e.target.value);label()}};
 for(const [i,v] of [['minus',-.1],['plus',.1]])$(i).onclick=()=>{if(!won){const t=$('tempo');t.value=+t.value+v;speed(B,+t.value);label()}};
 for(const [i,v] of [['back',-1],['push',1]]){const b=$(i);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);bend=v};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>bend=0;
@@ -273,6 +279,7 @@ db.onpointerdown=e=>{if(step===1&&!won){db.setPointerCapture(e.pointerId);drag=a
 db.onpointermove=e=>{if(drag===null)return;const a=ang(e),d=near(a-drag,1);drag=a;move(B,pos(B)+d*4)};
 db.onpointerup=db.onpointercancel=()=>drag=null;
 document.addEventListener('visibilitychange',()=>{if(ac&&playing)document.hidden?ac.suspend():ac.resume()});
+setInterval(()=>{if(ac&&playing&&!document.hidden&&ac.state!=='running')ac.resume()},1000);
 document.addEventListener('pointerdown',()=>{if(ac&&playing&&ac.state!=='running')ac.resume()});
 
 function judge(dt){
@@ -298,7 +305,7 @@ function judge(dt){
         const ez=is('Transitions');if(Math.abs(mix.off)<(ez?1.25:.75))good++;else notes.push('start moving right on the 1');
         if(bars>=(ez?2.75:3.5))good++;else notes.push('take longer, about 4 bars');
         if(mix.clash<=2&&mix.empty<=4)good++;else notes.push(mix.clash>2?'never leave both basses on':'do not leave the floor without bass');
-        win(good===3?'Clean. You just made your first blend.':'You made the switch. '+good+' of 3 clean.',good===3?'On the 1, unhurried, one bass at a time. Now the crowd is yours.':'Next time: '+notes.join(', and ')+'.',good===3?'Play the set':'Try the switch again',good===3?3:2);
+        win(good===3?'Clean. You just made your first blend.':(good>1?'Good enough to play out. ':'Not yet. ')+good+' of 3 clean.',good===3?'On the 1, unhurried, one bass at a time. Now the crowd is yours.':'Next time: '+notes.join(', and ')+'.',good>1?'Play the set':'Try the switch again',good>1?3:2);
         earn(good*40);rate('Transitions',good===3?99:good===2?80:good===1?65:50);return}}
     }
     say(mix?(f>.97?'Now bring in the B bass.':'Slide over slowly. Swap the bass halfway.'):'On the 1, start sliding from A to B.','Count: '+beat+'. '+(mix?Math.floor((a-mix.at)/4)+' of 4 bars in. One bass at a time.':'Take about 4 bars to get across.'));
@@ -316,7 +323,7 @@ function sound(r){const t=ac.currentTime;
   if(r===3)[440,554,659].forEach(k=>tone(out,t,k,.1,.42,'square',2600));
 }
 function chart(){
-  notes=[];score=streak=bestRun=0;call='Tap each pad as its block hits the line.';
+  notes=[];wild=score=streak=bestRun=0;call='Tap each pad as its block hits the line.';
   const lv=level(),start=Math.ceil((pos(B)+4)/4)*4,bars=12;
   const easy=[[0,2],[0,1,2],[0,1,2,3]],hard=[[0,1,2,3],[0,1,1.5,2,3],[0,.5,1,2,2.5,3],[0,.75,1.5,2,3,3.5]];
   let row=0;
@@ -328,7 +335,7 @@ function hit(r){
   flash[r]=1;sound(r);if(won||step!==3)return;
   const p=pos(B),sec=60/B.bpm;let n=null;
   for(const x of notes)if(!x.s&&x.r===r&&Math.abs(x.b-p)*sec<.16&&(!n||Math.abs(x.b-p)<Math.abs(n.b-p)))n=x;
-  if(!n){streak=0;call='Nothing there. Wait for the line.';return}
+  if(!n){streak=0;wild++;call='Nothing there. Wait for the line.';return}
   const off=Math.abs(n.b-p)*sec;n.s=off<.07?2:1;streak++;bestRun=Math.max(bestRun,streak);score+=(off<.07?100:50)*times();
   call=off<.07?'Perfect':n.b>p?'Good, a hair early':'Good, a hair late';
 }
@@ -338,9 +345,9 @@ function rock(){
   const p=pos(B),sec=60/B.bpm;
   for(const n of notes)if(!n.s&&(p-n.b)*sec>.16){n.s=-1;streak=0;call='Missed one. Keep going.'}
   if(p>notes[notes.length-1].b+1){
-    const got=notes.filter(n=>n.s>0).length,acc=got/notes.length,fans=Math.round(score/20),was=level();
+    const got=notes.filter(n=>n.s>0).length,acc=got/(notes.length+wild/2),fans=Math.round(score/20*Math.min(1,acc/.6)),was=level();
     earn(fans);rate('Rhythm',40+acc*59);
-    win(level()>was?'You got booked: '+VENUES[level()][0]+'.':acc>.9?'The room went off.':acc>.6?'They are dancing. Run another.':'Tough crowd. Run it again.',got+' of '+notes.length+' hit, best run '+bestRun+', '+fans+' new fans.',me.r.Crowd?'Play another set':'Read the room',me.r.Crowd?3:4);return}
+    win(level()>was?'You got booked: '+VENUES[level()][0]+'.':acc>.9?'The room went off.':acc>.6?'They are dancing. Run another.':'Tough crowd. Run it again.',got+' of '+notes.length+' hit'+(wild?', '+wild+' stray tap'+(wild>1?'s':''):'')+', best run '+bestRun+', '+fans+' new fans.'+(me.u<4&&acc<.6?' Score 60% to unlock Read the room. Stray taps count against you.':''),acc<.6||me.r.Crowd?'Play another set':'Read the room',acc<.6||me.r.Crowd?3:4);return}
   say(score.toLocaleString()+' points'+(times()>1?', times '+times():''),call);
 }
 function highway(w,h){
@@ -356,6 +363,7 @@ function highway(w,h){
 // ---- career, kept on this device
 const VENUES=[['Bedroom',0],['House party',150],['Wedding',500],['Bar',1200],['Club',2500],['Main stage',5000]],STATS=['Technician','Ear','Transitions','Rhythm','Crowd'];
 let me={fans:0,r:{}};try{const x=JSON.parse(localStorage.getItem('firstblend'));if(x&&x.r)me=x}catch(x){}
+if(me.u==null){me.u=0;while(me.u<4&&me.r[STATS[me.u]])me.u++}
 const is=n=>me.c!=null&&CAST[me.c]&&CAST[me.c][0]===n,stat=k=>Math.max(me.r[k]||40,me.c!=null&&CAST[me.c]&&CAST[me.c][2]===k?65:40);
 const level=()=>VENUES.filter(v=>me.fans>=v[1]).length-1;
 function career(){
@@ -364,11 +372,12 @@ function career(){
   $('ovr').textContent=Math.round(STATS.reduce((a,k)=>a+stat(k),0)/STATS.length);
   $('stats').innerHTML=STATS.map(k=>`<dt>${k}</dt><dd>${Math.round(stat(k))}</dd>`).join('');
   $('where').textContent='Playing: '+VENUES[l][0];
-  $('fans').textContent=me.fans.toLocaleString()+' fans. '+(nx?(nx[1]-me.fans).toLocaleString()+' more gets you booked at the next spot: '+nx[0].toLowerCase()+'.':'You made it to the top.');
+  $('fans').textContent=me.fans.toLocaleString()+' fans. '+(nx?(nx[1]-me.fans).toLocaleString()+' more gets you booked at the next spot: '+nx[0].toLowerCase()+(CAST[NEED.indexOf(l+1)]?', and opens the '+CAST[NEED.indexOf(l+1)][0]+' character.':'.'):'You made it to the top.');
   $('venues').innerHTML=VENUES.map(([n],i)=>`<div class="${i<=l?'got':''} ${i===l?'now':''}">${n}<i style="--h:${26+i*20}px"></i></div>`).join('');
 }
 const keep=()=>{try{localStorage.setItem('firstblend',JSON.stringify(me))}catch(x){}career()};
-const earn=n=>{me.fans+=Math.round(n);keep()},rate=(k,v)=>{me.r[k]=Math.max(me.r[k]||40,Math.max(40,Math.min(99,v)));keep()};
+const NEED=[0,0,0,1,2],shut=i=>level()<NEED[i]&&me.c!==i;
+const earn=n=>{const was=level();me.fans+=Math.round(n);keep();for(let i=0;i<5;i++)if(NEED[i]>was&&NEED[i]<=level()){const t=' New character: '+CAST[i][0]+'.';won?$('hint').textContent+=t:news+=t}},rate=(k,v)=>{me.r[k]=Math.max(me.r[k]||40,Math.max(40,Math.min(99,v)));keep()};
 
 // ---- read the room: one night, eight records, all music generated here
 const MOOD={Warm:['#f6bd1b',[0,3,7,10,14]],Bouncy:['#f4533d',[0,3,7,10]],Singalong:['#b58cff',[0,4,7,12]],Heavy:['#6f93ff',[0,7,12]]};
@@ -476,9 +485,9 @@ const CAST=[
 ['Transitions',face('#a8683f','','#fff3cf',['','<path d="M62 74q0-34 38-34t38 34q-38-14-76 0z" fill="#17130c"/>'+phones('#f6bd1b')],rec(64,194,32,'#d8321f')+rec(136,194,32,'#1d46c8')+'<path d="M84 194h32m-10-9 10 9-10 9" stroke="#f6bd1b" stroke-width="6" fill="none"/>'),'Transitions','Easier scoring on the switch, and big tempo jumps cost you nothing.','Nobody hears you change records. Now learn what to play.']];
 let pickd=0;
 function choose(i){pickd=i;const x=CAST[i];[...$('cast').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
-  $('about').innerHTML=`<b>Starts strong: ${x[2]} 65</b><p>${x[3]}</p><p>${x[4]}</p>`;$('start').textContent='Play as '+x[0]}
+  $('about').innerHTML=`<b>Starts strong: ${x[2]} 65</b><p>${x[3]}</p><p>${x[4]}</p>`;const k=shut(i);$('start').disabled=k;$('start').textContent=k?'Opens at '+VENUES[NEED[i]][0]+', '+VENUES[NEED[i]][1]+' fans':'Play as '+x[0]}
 $('cast').innerHTML=CAST.map(x=>`<button>${x[1]}${x[0]}</button>`).join('');[...$('cast').children].forEach((b,i)=>b.onclick=()=>choose(i));
-const meet=()=>{choose(me.c||0);$('dlg').showModal()};
+const meet=()=>{[...$('cast').children].forEach((b,i)=>b.classList.toggle('lock',shut(i)));choose(me.c||0);$('dlg').showModal()};
 $('start').onclick=()=>{me.c=pickd;keep();$('dlg').close();if(room&&room.i<1&&!won&&step===4)begin(4)};$('who').onclick=meet;
 career();if(me.c==null)meet();
 $('slots').innerHTML=['A','B'].map(n=>`<div style="--c:var(--${n.toLowerCase()})"><label>Load record ${n}<input type="file" id="file${n}" accept="audio/*,.mp3,.m4a,.wav,.aac"></label><span id="note${n}"></span><button class="line" id="one${n}">Move the 1 over a beat</button><button class="line" id="nudge${n}">Beat lands wrong? Shift it</button><button class="line" id="eject${n}">Use the practice beat</button></div>`).join('');
