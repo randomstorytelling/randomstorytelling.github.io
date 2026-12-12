@@ -82,7 +82,7 @@ dialog .end{margin-top:auto;display:grid;gap:12px}
 <div id="side"><button class="go" id="play">Play</button>
 <ol id="list"></ol>
 <p id="note" aria-live="polite"></p>
-<div class="two"><button id="learn">Learn the gear</button><button class="low" id="free">Free play</button><button class="low" id="who">DJ</button><button class="low" id="mine">My music</button></div></div>
+<div class="two"><button id="learn">Learn the gear</button><button class="low" id="free">Free play</button><button class="low" id="who">DJ</button><button class="low" id="mine">My music</button><button class="low" id="tell" data-pulse-feedback style="grid-column:1/-1">Tell me what you think</button></div></div>
 </main>
 <main id="game" hidden>
 <div id="hud"><button id="menu">Menu</button><span class="px" id="num"></span></div>
@@ -571,5 +571,6 @@ crate();home();requestAnimationFrame(frame);
 
 }
 </script>
+<script src="/brand/pulse.js" data-exp="dj" defer></script>
 </body>
 </html>
