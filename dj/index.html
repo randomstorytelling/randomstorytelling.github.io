@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>First blend</title>
-<meta name="claude:search" content="A hands-on DJ trainer with two spinning records. You learn beatmatching and a first transition by doing them: match the speed, line up the beats, crossfade and swap the bass, then hit the pads in time like a rhythm game. Earn fans, climb from bedroom to main stage, build a rated DJ card, or load your own audio files. Yellow ground, black vinyl, red and blue decks. A music learning game, beatmatch practice, DJ lesson app.">
+<meta name="claude:search" content="A hands-on DJ trainer with two spinning records. You learn beatmatching and a first transition by doing them: match the speed, line up the beats, crossfade and swap the bass, hit the pads in time like a rhythm game, then read a crowd and choose the next record. Pick one of five DJ characters. Earn fans, climb from bedroom to main stage, build a rated DJ card, or load your own audio files. Yellow ground, black vinyl, red and blue decks. A music learning game, beatmatch practice, DJ lesson app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
 <style>
@@ -16,7 +16,7 @@ header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-cont
 h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em}
 ol{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0}
 li{opacity:.6;padding:4px 0;border-bottom:4px solid transparent}
-#steps button{background:none;color:inherit;padding:0;min-height:44px;font-weight:inherit}li.on{opacity:1;font-weight:700;border-color:var(--ink)}li.ok{opacity:1}li.ok::after{content:" ✓"}
+@media(max-width:1180px){ol{gap:4px 14px;font-size:16px}}#steps button{background:none;color:inherit;padding:0;min-height:44px;font-weight:inherit}li.on{opacity:1;font-weight:700;border-color:var(--ink)}li.ok{opacity:1}li.ok::after{content:" ✓"}
 button{font:inherit;font-weight:700;line-height:1.1;min-height:52px;padding:10px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--pale);touch-action:none;cursor:pointer}
 button.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 button:active{transform:translateY(2px)}
@@ -65,14 +65,31 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 10px}dd{margin:0
 #slots label{display:grid;place-items:center;min-height:56px;padding:8px 14px;border-radius:8px;background:var(--c);color:#fff;font-weight:700;text-align:center;cursor:pointer}
 #slots label:focus-within{outline:4px solid var(--ink);outline-offset:3px}#slots input{position:absolute;opacity:0;width:1px;height:1px}
 #slots span{overflow-wrap:anywhere}
+#who{grid-column:span 2;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center;text-align:left;background:none;padding:0;touch-action:manipulation}
+#who svg{width:64px;border-radius:8px;display:block}#who b{display:block;font-size:22px}#who span span{font-weight:500;text-decoration:underline;text-underline-offset:3px}
+#p4{flex-direction:column;align-items:stretch}.meter{height:14px;background:#b9850a;border-radius:7px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--a)}
+#recs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+#recs button{touch-action:manipulation;text-align:left;min-height:104px;padding:12px 14px;display:grid;gap:4px;align-content:center;border-left:14px solid var(--m)}
+#recs button:disabled{opacity:.45}#recs button.on{opacity:1;background:var(--b);color:#fff}#recs b{font-size:19px}#recs small{font-size:15px;font-weight:500}
+#recs em{display:flex;gap:4px;margin-top:3px}#recs em i{width:16px;height:8px;border-radius:2px;background:#fff3cf38}#recs em .f{background:var(--pale)}
+#mic{align-self:center}
+dialog{border:0;padding:0;background:none;color:var(--ink);width:min(920px,100vw - 24px);max-height:calc(100vh - 24px);margin:auto}dialog::backdrop{background:#17130cd9}
+#pick{background:var(--bg);border-radius:16px;padding:clamp(16px,3vw,32px);display:grid;gap:16px}#pick h2{font-size:clamp(26px,4vw,38px)}
+#cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#cast button{touch-action:manipulation;padding:0 0 12px;overflow:hidden;background:#b9850a;color:var(--ink);align-self:start}#cast svg{display:block;width:100%;margin-bottom:10px}
+#cast [aria-pressed=true]{background:var(--b);color:#fff}
+#about{background:var(--pale);border-radius:8px;padding:14px 18px;min-height:112px}#about p{margin:4px 0 0}
+@media(max-width:600px){#recs b{font-size:16px}#recs button{padding:10px 8px;border-left-width:8px;min-height:116px}#recs.four{grid-auto-flow:row;grid-template-columns:1fr 1fr}#recs em i{width:11px}
+#cast{grid-template-columns:repeat(3,minmax(0,1fr))}#cast button{font-size:15px}}
 @media(max-width:600px){#career,#slots{grid-template-columns:1fr}#venues div{font-size:13px}#p3{gap:8px}#p3 button{font-size:17px}h1{font-size:32px}canvas{height:88px}li{font-size:15px}figure{min-width:0}.row label{flex-basis:100%;order:-1}}
+@media(max-width:600px){body.set canvas{min-height:0;height:230px;flex:none}ol{gap:0 14px}#recs button{min-height:92px}}
 </style>
 </head>
 <body>
 <main>
 <header>
 <h1>First blend</h1>
-<ol id="steps"><li><button>Match the speed</button></li><li><button>Line up the beats</button></li><li><button>Make the switch</button></li><li><button>Play the set</button></li></ol>
+<ol id="steps"><li><button>Match the speed</button></li><li><button>Line up the beats</button></li><li><button>Make the switch</button></li><li><button>Play the set</button></li><li><button>Read the room</button></li></ol>
 <button class="line" id="ears" aria-pressed="false">Ears only: off</button>
 </header>
 <section id="coach" aria-live="polite">
@@ -89,9 +106,10 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 10px}dd{margin:0
 <div class="row" id="p1" hidden><button id="back">Hold B back</button><span>Press and hold, or spin record B with your finger</span><button id="push">Push B ahead</button></div>
 <div class="row" id="p2" hidden><button class="bass" id="la" aria-pressed="true">A bass on</button><label for="fade"><span><b>Record A</b><b>Record B</b></span><input id="fade" type="range" min="0" max="1" step="0.005" value="0" aria-label="Crossfader"></label><button class="bass" id="lb" aria-pressed="false">B bass off</button></div>
 <div class="row" id="p3" hidden></div>
+<div class="row" id="p4" hidden><div class="meter" role="img" id="meter" aria-label="Crowd energy"><i id="mi"></i></div><div id="recs"></div><button id="mic" hidden>Grab the mic</button></div>
 </section>
 <section id="career">
-<div id="card"><div><strong id="ovr">40</strong><span>DJ rating</span></div><dl id="stats"></dl></div>
+<div id="card"><button id="who"></button><div><strong id="ovr">40</strong><span>DJ rating</span></div><dl id="stats"></dl></div>
 <div id="world"><h2 id="where">Bedroom</h2><p id="fans"></p><div id="venues"></div></div>
 </section>
 <section id="crate">
@@ -100,10 +118,11 @@ dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:2px 10px}dd{margin:0
 <div id="slots"></div>
 </section>
 </main>
+<dialog id="dlg" aria-labelledby="dt"><div id="pick"><h2 id="dt">Who are you behind the decks?</h2><div id="cast"></div><div id="about" aria-live="polite"></div><button id="start"></button></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);let BPM=120;
-let secs=0,nextUp=0,notes=[],score=0,streak=0,bestRun=0,call='';
+let room=null,secs=0,nextUp=0,notes=[],score=0,streak=0,bestRun=0,call='';
 let ac,noise,out,step=0,playing=false,won=false,hold=0,ears=false,bend=0,drag=null,last=0,mix=null;
 const A={bpm:BPM,p:0,t:0,n:0,low:true},B={bpm:113,p:0,t:0,n:0,low:true};
 const pos=(d,t=ac?ac.currentTime:0)=>d.p+(playing?(t-d.t)*d.bpm/60:0);
@@ -196,6 +215,7 @@ function crate(){
 function feed(){
   if(!playing)return;
   const now=ac.currentTime;
+  if(step===4)return feedRoom(now);
   for(const d of [A,B]){if(d.buf){follow(d,now);continue}if(d.n/4-pos(d,now)>.8)d.n=Math.ceil(pos(d,now)*4);for(;;){
     const t=d.t+(d.n/4-d.p)*60/d.bpm;
     if(t>now+.1)break;
@@ -205,7 +225,7 @@ function feed(){
 }
 setInterval(feed,25);
 function levels(){
-  if(!ac)return;const t=ac.currentTime,f=step===3?1:step===2?+$('fade').value:.5;
+  if(!ac)return;const t=ac.currentTime;if(step===4){for(const d of [A,B]){d.g.gain.setTargetAtTime(1,t,.02);d.l.gain.setTargetAtTime(1,t,.02)}return}const f=step===3?1:step===2?+$('fade').value:.5;
   A.g.gain.setTargetAtTime(Math.cos(f*Math.PI/2),t,.02);B.g.gain.setTargetAtTime(Math.sin(f*Math.PI/2),t,.02);
   A.l.gain.setTargetAtTime(A.low?1:0,t,.02);B.l.gain.setTargetAtTime(B.low?1:0,t,.02);
   for(const d of [A,B])d.q.gain.setTargetAtTime(d.low?0:-32,t,.02);
@@ -215,11 +235,13 @@ const label=()=>{$('tb').textContent=(B.name?B.name+', ':'')+(ears&&step===0&&!w
 function bassUI(){for(const [i,d,n] of [['la',A,'A'],['lb',B,'B']]){$(i).setAttribute('aria-pressed',d.low);$(i).textContent=n+' bass '+(d.low?'on':'off')}levels()}
 
 function begin(s){
-  step=s;won=false;hold=0;mix=null;bend=0;secs=0;nextUp=s;document.body.classList.toggle('set',s===3);
-  [...$('steps').children].forEach((l,i)=>{l.className=i===s?'on':i<s?'ok':''});
-  [0,1,2,3].forEach(i=>$('p'+i).hidden=i!==s);
+  step=s;won=false;hold=0;mix=null;bend=0;secs=0;nextUp=s;document.body.classList.toggle('set',s>2);
+  if(s===4)for(const d of [A,B]){if(d.src)try{d.src.stop()}catch(x){}d.src=null;d.trk=null}else if(room){room=null;for(const d of [A,B]){d.trk=null;speed(d,BPM);d.n=Math.ceil(pos(d)*4)}}
+  [...$('steps').children].forEach((l,i)=>{l.className=i===s?'on':me.r[STATS[i]]?'ok':''});
+  [0,1,2,3,4].forEach(i=>$('p'+i).hidden=i!==s);
   A.low=true;B.low=s!==2;$('fade').value=0;
-  if(s===0){const off=4+Math.random()*5,gap=B.buf?B.nat-BPM:0;speed(B,Math.abs(gap)>2&&Math.abs(gap)<11?B.nat:+(BPM+(Math.random()<.5?-off:off)).toFixed(1));$('tempo').value=B.bpm}
+  if(s===4)open();
+  else if(s===0){const off=4+Math.random()*5,gap=B.buf?B.nat-BPM:0;speed(B,Math.abs(gap)>2&&Math.abs(gap)<11?B.nat:+(BPM+(Math.random()<.5?-off:off)).toFixed(1));$('tempo').value=B.bpm}
   else{
     speed(B,BPM);const a=pos(A);
     // step 2 starts audibly off the beat; step 3 starts locked to the bar
@@ -227,7 +249,7 @@ function begin(s){
     move(B,p);B.n=Math.ceil(p*4);
     if(s===3)chart();
   }
-  $('go').hidden=playing;if(!playing)$('go').textContent='Play both records';
+  $('go').hidden=playing;if(!playing)$('go').textContent=s===4?'Open the doors':'Play both records';
   $('ta').textContent=(A.name?A.name+', ':'')+BPM.toFixed(1)+' beats a minute';bassUI();label();
 }
 function win(a,b,next,to=step+1){won=true;nextUp=to;say(a,b);$('go').textContent=next;$('go').hidden=false;$('steps').children[step].className='ok'}
@@ -256,8 +278,9 @@ document.addEventListener('pointerdown',()=>{if(ac&&playing&&ac.state!=='running
 function judge(dt){
   secs+=dt;
   if(step===3)return rock();
+  if(step===4)return night(dt);
   if(step===0){
-    const d=B.bpm-BPM,ok=Math.abs(d)<=.3;hold=ok?hold+dt:0;
+    const d=B.bpm-BPM,ok=Math.abs(d)<=(is('Technician')?.6:.3);hold=ok?hold+dt:0;
     if(hold>1.2){speed(B,BPM);$('tempo').value=BPM;win('Same speed. They will stay together now.','But the kicks may not land together yet. That is the next move.','Line up the beats');earn(ears?60:30);rate('Technician',99-secs*.8+(ears?10:0));label();return}
     say('Match record B to record A.',ok?'That is it. Hold it there.':ears?'Is B running away from A, or falling behind?':d<0?'B is falling behind. Speed it up'+(d>-1.5?' just a hair.':'.'):'B is running away. Slow it down'+(d<1.5?' just a hair.':'.'));
   }else if(step===1){
@@ -272,8 +295,8 @@ function judge(dt){
       else{if(f>.15&&f<.85){if(A.low&&B.low)mix.clash+=dt*BPM/60;if(!A.low&&!B.low)mix.empty+=dt*BPM/60}
       if(f>.97&&B.low){
         const bars=(a-mix.at)/4,notes=[];let good=0;
-        if(Math.abs(mix.off)<.75)good++;else notes.push('start moving right on the 1');
-        if(bars>=3.5)good++;else notes.push('take longer, about 4 bars');
+        const ez=is('Transitions');if(Math.abs(mix.off)<(ez?1.25:.75))good++;else notes.push('start moving right on the 1');
+        if(bars>=(ez?2.75:3.5))good++;else notes.push('take longer, about 4 bars');
         if(mix.clash<=2&&mix.empty<=4)good++;else notes.push(mix.clash>2?'never leave both basses on':'do not leave the floor without bass');
         win(good===3?'Clean. You just made your first blend.':'You made the switch. '+good+' of 3 clean.',good===3?'On the 1, unhurried, one bass at a time. Now the crowd is yours.':'Next time: '+notes.join(', and ')+'.',good===3?'Play the set':'Try the switch again',good===3?3:2);
         earn(good*40);rate('Transitions',good===3?99:good===2?80:good===1?65:50);return}}
@@ -317,7 +340,7 @@ function rock(){
   if(p>notes[notes.length-1].b+1){
     const got=notes.filter(n=>n.s>0).length,acc=got/notes.length,fans=Math.round(score/20),was=level();
     earn(fans);rate('Rhythm',40+acc*59);
-    win(level()>was?'You got booked: '+VENUES[level()][0]+'.':acc>.9?'The room went off.':acc>.6?'They are dancing. Run another.':'Tough crowd. Run it again.',got+' of '+notes.length+' hit, best run '+bestRun+', '+fans+' new fans.','Play another set',3);return}
+    win(level()>was?'You got booked: '+VENUES[level()][0]+'.':acc>.9?'The room went off.':acc>.6?'They are dancing. Run another.':'Tough crowd. Run it again.',got+' of '+notes.length+' hit, best run '+bestRun+', '+fans+' new fans.',me.r.Crowd?'Play another set':'Read the room',me.r.Crowd?3:4);return}
   say(score.toLocaleString()+' points'+(times()>1?', times '+times():''),call);
 }
 function highway(w,h){
@@ -331,20 +354,133 @@ function highway(w,h){
   c.globalAlpha=1;c.fillStyle='#fff3cf';c.fillRect(mid-2,0,4,h);
 }
 // ---- career, kept on this device
-const VENUES=[['Bedroom',0],['House party',150],['Wedding',500],['Bar',1200],['Club',2500],['Main stage',5000]],STATS=['Technician','Ear','Transitions','Rhythm'];
+const VENUES=[['Bedroom',0],['House party',150],['Wedding',500],['Bar',1200],['Club',2500],['Main stage',5000]],STATS=['Technician','Ear','Transitions','Rhythm','Crowd'];
 let me={fans:0,r:{}};try{const x=JSON.parse(localStorage.getItem('firstblend'));if(x&&x.r)me=x}catch(x){}
+const is=n=>me.c!=null&&CAST[me.c]&&CAST[me.c][0]===n,stat=k=>Math.max(me.r[k]||40,me.c!=null&&CAST[me.c]&&CAST[me.c][2]===k?65:40);
 const level=()=>VENUES.filter(v=>me.fans>=v[1]).length-1;
 function career(){
+  const w=CAST[me.c];$('who').innerHTML=w?w[1]+`<span><b>${w[0]}</b><span>Change character</span></span>`:`<i></i><span><b>No character yet</b><span>Pick one</span></span>`;
   const l=level(),nx=VENUES[l+1];
-  $('ovr').textContent=Math.round(STATS.reduce((a,k)=>a+(me.r[k]||40),0)/4);
-  $('stats').innerHTML=STATS.map(k=>`<dt>${k}</dt><dd>${Math.round(me.r[k]||40)}</dd>`).join('');
+  $('ovr').textContent=Math.round(STATS.reduce((a,k)=>a+stat(k),0)/STATS.length);
+  $('stats').innerHTML=STATS.map(k=>`<dt>${k}</dt><dd>${Math.round(stat(k))}</dd>`).join('');
   $('where').textContent='Playing: '+VENUES[l][0];
   $('fans').textContent=me.fans.toLocaleString()+' fans. '+(nx?(nx[1]-me.fans).toLocaleString()+' more gets you booked at the next spot: '+nx[0].toLowerCase()+'.':'You made it to the top.');
   $('venues').innerHTML=VENUES.map(([n],i)=>`<div class="${i<=l?'got':''} ${i===l?'now':''}">${n}<i style="--h:${26+i*20}px"></i></div>`).join('');
 }
 const keep=()=>{try{localStorage.setItem('firstblend',JSON.stringify(me))}catch(x){}career()};
 const earn=n=>{me.fans+=Math.round(n);keep()},rate=(k,v)=>{me.r[k]=Math.max(me.r[k]||40,Math.max(40,Math.min(99,v)));keep()};
-career();
+
+// ---- read the room: one night, eight records, all music generated here
+const MOOD={Warm:['#f6bd1b',[0,3,7,10,14]],Bouncy:['#f4533d',[0,3,7,10]],Singalong:['#b58cff',[0,4,7,12]],Heavy:['#6f93ff',[0,7,12]]};
+// name, beats a minute, energy 1 to 5, mood, root note, chord moves
+const TRACKS=[['Porch Light',106,1,'Warm',45,[0,5,-2,3]],['Slow Honey',110,2,'Warm',43,[0,-2,3,5]],['Cool Water',116,3,'Warm',41,[0,3,5,-2]],['Ceiling Fan',118,2,'Warm',46,[0,5,0,-2]],
+['Sidewalk',112,2,'Bouncy',45,[0,0,3,5]],['Two Step',116,3,'Bouncy',40,[0,3,0,-2]],['Corner Store',120,4,'Bouncy',43,[0,0,5,3]],['Loose Change',122,3,'Bouncy',38,[0,5,3,0]],
+['Kitchen Choir',114,3,'Singalong',41,[0,7,9,5]],['Say It Back',120,4,'Singalong',43,[0,5,9,7]],['Everybody Home',118,3,'Singalong',40,[0,9,5,7]],['Big Yellow',124,5,'Singalong',38,[0,5,7,5]],
+['Night Bus',122,4,'Heavy',40,[0,0,3,-2]],['Full Tilt',126,5,'Heavy',41,[0,0,0,3]],['Red Line',124,5,'Heavy',38,[0,0,-2,0]]].map((x,i)=>{
+  let z=i*97+13;const rnd=()=>(z=(z*1103515245+12345)&2147483647)/2147483647,sc=x[3]==='Singalong'?[0,2,4,7,9,12]:[0,3,5,7,10,12],tune=[];
+  for(let k=0;k<32;k++)tune.push(rnd()<(k%4?.3:.75)?sc[Math.floor(rnd()*6)]:null);
+  return{name:x[0],bpm:x[1],e:x[2],mood:x[3],root:x[4],moves:x[5],tune}});
+// each stop in the night: time, then versions of [what you see, energy wanted, mood wanted]
+const NIGHT=[['9:40pm',['Doors just opened. Small groups, drinks in hand, talking.',1,'Warm'],['Ten people in the room. Everybody is at the bar.',2,'Warm']],
+['10:10pm',['Heads are nodding. A few people drift to the edge of the floor.',2,'Bouncy'],['Shoulders are loose. Somebody is dancing in their chair.',2,'Bouncy']],
+['10:40pm',['The front row is moving. The back is still watching.',3,'Bouncy'],['A few friends are pulling each other onto the floor.',3,'Bouncy']],
+['11:15pm',['The floor is filling. A group up front keeps singing between songs.',4,'Singalong'],['Phones are away and the bounce is steady. Keep it climbing.',4,'Bouncy']],
+['11:50pm',['Hands up everywhere. They want the big one, low and loud.',5,'Heavy'],['The room is packed and yelling your name. Give them words to yell.',5,'Singalong']],
+['12:20am',['Red faces. People fan themselves and head for water.',3,'Warm'],['They are still smiling, but the jumping has stopped. Let them breathe.',3,'Warm']],
+['12:50am',['They are back from the bar, feet stomping, facing the booth.',4,'Heavy'],['Second wind. The whole floor leans in on every kick.',5,'Heavy']],
+['1:30am',['Last record. Arms around shoulders, everybody swaying.',3,'Singalong'],['The lights come up soon. Friends are hugging. One more to sing.',3,'Singalong']]];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function fit(t,w,cur){const gap=t.e-w[1],jump=cur&&!is('Transitions')?Math.max(0,Math.abs(t.bpm-cur.bpm)-8):0,m=t.mood===w[2];
+  const v=clamp((gap?Math.abs(gap)===1?3:-13:11)+(m?8:-8)-jump*2,-24,21);
+  const why=jump*2>6&&v<15?['jump','The tempo jumped '+Math.abs(t.bpm-cur.bpm)+'. They lost the step.']:gap>1?['much','Too much for this moment. They backed off.']:gap<-1?['low','Too soft. They had more in them.']:!m?['mood',gap?'Close, but they wanted '+w[2].toLowerCase()+'.':'Right energy, but they wanted '+w[2].toLowerCase()+'.']:gap>0?['much','Right mood, a touch too hot.']:gap<0?['low','Right mood, a touch too soft.']:['',''];
+  return{v,why}}
+const mix3=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function deal(R){
+  const left=TRACKS.filter(t=>!R.used.includes(t)).map(t=>[fit(t,R.want,R.cur&&R.cur.trk).v,t]).sort((a,b)=>b[0]-a[0]),n=left.length;
+  const o=[left[0],left[1+Math.floor(Math.random()*Math.min(6,n-2))]];
+  const rest=mix3(left.filter(x=>!o.includes(x)));rest.sort((a,b)=>(a[0]>0)-(b[0]>0));
+  o.push(rest[0]);if(is('Selector')){const x=left.find(x=>!o.includes(x));if(x)o.push(x)}
+  return mix3(o.map(x=>x[1]));
+}
+function open(){room={i:-1,e:30,to:30,used:[],cur:null,next:null,log:[],phase:'',at:0,mic:is('MC'),sum:0};A.trk=B.trk=null;
+  if(playing)ask();else{$('recs').innerHTML='';$('mic').hidden=true;say('One night. Eight records. Read the crowd.','You see what they are doing. You choose what they hear next.')}}
+function ask(){const R=room;R.i++;const s=NIGHT[R.i];R.want=s[1+Math.floor(Math.random()*2)];R.phase='ask';R.at=ac.currentTime;R.offer=deal(R);cards()}
+function cards(){const R=room,q=$('recs');q.className=R.offer.length>3?'four':'';
+  q.innerHTML=R.offer.map(t=>`<button style="--m:${MOOD[t.mood][0]}" aria-label="${t.name}, ${t.mood}, ${t.bpm} beats a minute, energy ${t.e} of 5"><b>${t.name}</b><small>${t.mood}, ${t.bpm} bpm</small><em>${[1,2,3,4,5].map(i=>`<i class="${i<=t.e?'f':''}"></i>`).join('')}</em></button>`).join('');
+  [...q.children].forEach((b,i)=>b.onclick=()=>drop(i));$('mic').hidden=!R.mic}
+function drop(i){const R=room;if(R.phase!=='ask')return;
+  const t=R.offer[i],c0=R.cur,d=c0===A?B:A;let at=ac.currentTime+.12;
+  if(c0){const b=Math.ceil((pos(c0)+.35)/4)*4;c0.end=b;at=c0.t+(b-c0.p)*60/c0.bpm}
+  Object.assign(d,{trk:t,bpm:t.bpm,p:0,t:at,n:0,end:1e9});R.next=d;R.phase='wait';R.used.push(t);
+  [...$('recs').children].forEach((b,j)=>{b.disabled=true;b.classList.toggle('on',j===i)});levels()}
+$('mic').onclick=()=>{const R=room;if(!R||!R.mic||won)return;R.mic=false;$('mic').hidden=true;R.to=clamp(R.to+14,0,100);cheer(.2);R.shout=ac.currentTime+2.2};
+function cheer(v){const t=ac.currentTime,s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise;s.loop=true;q.type='bandpass';q.frequency.value=1300;q.Q.value=.7;
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.25);g.gain.exponentialRampToValueAtTime(.001,t+1.8);s.connect(q);q.connect(g);g.connect(out);s.start(t);s.stop(t+1.9)}
+function feedRoom(now){for(const d of [A,B]){if(!d.trk)continue;for(;;){if(d.n/4>=d.end)break;const t=d.t+d.n*15/d.bpm;if(t>now+.1)break;if(t>=now-.03)tune(d,d.n,Math.max(t,now));d.n++}}}
+function tune(d,n,t){
+  const k=d.trk,s=n%16,bar=Math.floor(n/16)%4,up=k.moves[bar],ro=k.root+up,e=k.e,m=k.mood,hi=d.g,lo=d.l,in_=(...a)=>a.includes(s);
+  if(e<2?in_(0,10):m==='Bouncy'&&e<4?in_(0,3,8,11):s%4===0)kick(lo,t);
+  if(e>1&&in_(4,12))hiss(hi,t,1400,.1+e*.05,.15);
+  if(s%4===2)hiss(hi,t,7500,.06+e*.03,.07);if(e>3&&s%2)hiss(hi,t,9500,.08,.035);
+  if(e>4&&bar===3&&s>11)hiss(hi,t,1800,.12+(s-12)*.06,.06);
+  if(m==='Warm'){if(in_(0,10))tone(lo,t,hz(ro-12),.5,s?.3:.6,'triangle',500);if(in_(0,7))MOOD.Warm[1].forEach(i=>tone(hi,t,hz(ro+12+i),.05,1,'sine'))}
+  if(m==='Bouncy'){if(in_(0,3,6,10,14))tone(lo,t,hz(ro-(s===14?0:12)),.5,.17,'square',420);if(in_(3,6,11))MOOD.Bouncy[1].forEach(i=>tone(hi,t,hz(ro+12+i),.05,.14,'sawtooth',2200))}
+  if(m==='Singalong'){if(in_(0,4,8,12))tone(lo,t,hz(ro-12),.45,.24,'sawtooth',480);if(in_(0,6,12))[0,up===9?3:4,7,12].forEach(i=>tone(hi,t,hz(ro+12+i),.05,.34,'sawtooth',2600))}
+  if(m==='Heavy'){if(s%4)tone(lo,t,hz(ro-12+(s===7||s===15?12:0)),.4,.11,'sawtooth',300+e*110);if(in_(6,14))MOOD.Heavy[1].forEach(i=>tone(hi,t,hz(ro+12+i),.06,.12,'square',1500))}
+  const q=k.tune[n%32];if(q!==null&&(m!=='Heavy'||s%4===2)&&(m!=='Warm'||s%2===0))tone(hi,t,hz(k.root+24+q),m==='Singalong'?.13:.06,m==='Warm'?.5:.2,m==='Singalong'?'square':'triangle',m==='Singalong'?2400:0);
+}
+function night(dt){
+  const R=room,now=ac.currentTime,s=NIGHT[Math.max(0,R.i)];R.e+=(R.to-R.e)*Math.min(1,dt*2);R.sum+=R.e*dt;R.secs=(R.secs||0)+dt;
+  $('mi').style.width=R.e+'%';$('meter').setAttribute('aria-label','Crowd energy '+Math.round(R.to/10)*10+' of 100');
+  if(R.phase==='wait'){
+    if(now<R.next.t)return say(s[0]+'. '+R.want[0],R.next.trk.name+' comes in on the 1.');
+    const old=R.cur,f=fit(R.next.trk,R.want,old&&old.trk);R.cur=R.next;R.phase='react';R.f=f;R.to=clamp(R.to+f.v,4,100);R.log.push({v:f.v,k:f.why[0],n:R.cur.trk.name,at:s[0]});if(f.v>15)cheer(.08+R.to/900)}
+  if(R.phase==='react'){const f=R.f;say(f.v>18?'That was the one.':f.v>8?'Good pick. They stayed with you.':f.v>-6?'Half the room is with you.':'The floor is thinning out.',f.v>18?R.cur.trk.name+', right on time.':f.why[1]||'Smooth.');
+    if(pos(R.cur)>=(R.i===7?12:8))return R.i===7?close():ask();return}
+  if(R.phase==='ask'){const late=R.cur&&now-R.at>11;if(late)R.to=clamp(R.to-dt*1.6,4,100);
+    say(s[0]+'. '+R.want[0],R.shout>now?'You grab the mic. The room shouts back.':late?'They are waiting on you. Pick a record.':is('Room Reader')?'They want: '+R.want[2].toLowerCase()+', energy '+R.want[1]+' of 5.':'Record '+(R.i+1)+' of 8. What do they hear next?')}
+}
+function close(){const R=room,hits=R.log.filter(x=>x.v>8).length,best=R.log.reduce((a,b)=>b.v>a.v?b:a),av=R.sum/R.secs,fans=Math.round(av*1.2+hits*8),was=level(),n={};
+  R.log.forEach(x=>{if(x.v<=8&&x.k)n[x.k]=(n[x.k]||0)+1});const top=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];
+  const tip={jump:'keep the next record within about 8 bpm',much:'save the big records until the floor asks',low:'go up a notch when they are already moving',mood:'match the mood, not just the energy'}[top];
+  earn(fans);rate('Crowd',40+hits/8*59);
+  win(level()>was?'You got booked: '+VENUES[level()][0]+'.':hits>6?'They did not want to go home.':hits>4?'A good night. They will be back.':hits>2?'Some of them danced.':'Tough room. Run it back.',hits+' of 8 picks landed, '+fans+' new fans. Best moment: '+best.n+' at '+best.at+'.'+(tip?' Next time: '+tip+'.':''),'Play another night',4)}
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),hash=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5;return x-Math.floor(x)};
+const SKIN=['#8a5230','#e8b48a','#5e3620','#c98a5c','#f0c9a4'],TOP=['#d8321f','#1d46c8','#f6bd1b','#fff3cf','#6b3fa0'];
+function crowd(w,h){
+  const R=room,e=R?R.e:30,d=R&&R.cur,p=d?pos(d):0,hue=d&&d.trk?MOOD[d.trk.mood][0]:'#f6bd1b',bg=c.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'#1b1238');bg.addColorStop(1,'#7a1f3d');c.fillStyle=bg;c.fillRect(0,0,w,h);
+  const beat=d&&!calm.matches?Math.abs(Math.cos(Math.PI*p)):0,L=Math.max(3,Math.round(w/230));
+  for(let i=0;i<L;i++){const x=(i+.5)*w/L,sw=calm.matches?0:Math.sin(p*Math.PI/4+i*2)*w*.05;c.fillStyle=hue;c.globalAlpha=.1+e/420+beat*.06;c.beginPath();c.moveTo(x-7,h*.1);c.lineTo(x+7,h*.1);c.lineTo(x+h*.24+sw,h);c.lineTo(x-h*.24+sw,h);c.fill()}
+  c.globalAlpha=1;c.fillStyle='#0b0906';c.fillRect(0,h*.05,w,h*.03);
+  for(let i=0;i<L;i++){const x=(i+.5)*w/L;c.fillStyle='#0b0906';c.beginPath();c.moveTo(x-12,h*.07);c.lineTo(x+12,h*.07);c.lineTo(x+19,h*.135);c.lineTo(x-19,h*.135);c.fill();c.fillStyle='#fff3cf';c.beginPath();c.ellipse(x,h*.135,18,4,0,0,7);c.fill()}
+  for(let r=0;r<4;r++){const z=h/400*(.62+r*.17),n=Math.ceil(w/(74*z))+1;
+    for(let i=0;i<n;i++){const a=hash(i,r),b=hash(i+9,r+4);if(a*100>14+e*.95)continue;
+      const jump=beat*e*.16*z*(b>.4?1:.4),x=(i+.5+(hash(i,r+20)-.5)*.5)*w/n,y=h*(.46+r*.125)-jump,t=SKIN[Math.floor(b*5)],arms=b*100<e*1.15-34;
+      c.save();c.translate(x,y);c.scale(z,z);
+      if(arms){c.strokeStyle=t;c.lineWidth=12;c.lineCap='round';c.beginPath();c.moveTo(-25,48);c.lineTo(-33,-24-beat*8);c.moveTo(25,48);c.lineTo(34,-28-beat*8);c.stroke()}
+      c.fillStyle=TOP[Math.floor(a*97)%5];c.beginPath();c.roundRect(-32,32,64,420,[30,30,0,0]);c.fill();c.fillStyle='#0003';c.beginPath();c.roundRect(10,34,22,420,[0,26,0,0]);c.fill();
+      c.fillStyle=t;c.beginPath();c.arc(0,10,22,0,7);c.fill();c.fillStyle=b>.75?'#5a3218':'#17130c';c.beginPath();if(a>.5){c.arc(0,5,23,Math.PI,0);c.quadraticCurveTo(0,-8,-23,5)}else{c.arc(0,3,24,Math.PI,0);c.lineTo(24,24);c.quadraticCurveTo(16,-4,0,-5);c.quadraticCurveTo(-16,-4,-24,24)}c.fill();
+      c.restore()}}
+  c.fillStyle='#0b0906';c.fillRect(0,h*.91,w,h*.09);
+}
+// ---- characters
+const face=(skin,hair,shirt,h,prop)=>`<svg viewBox="0 0 200 230" aria-hidden="true"><rect width="200" height="230" fill="#f9d566"/><circle cx="100" cy="96" r="86" fill="#fff3cf"/>${h[0]}<path d="M18 230c0-52 34-70 82-70s82 18 82 70z" fill="${shirt}"/><path d="M128 163c34 8 54 27 54 67h-44z" fill="#0002"/><path d="M82 130h36v34q-18 20-36 0z" fill="${skin}"/><path d="M82 142q18 14 36 0v10q-18 14-36 0z" fill="#0003"/><path d="M62 88q0-40 38-40t38 40q0 56-38 58-38-2-38-58z" fill="${skin}"/><path d="M118 52q20 10 20 36 0 52-34 58 24-30 14-94z" fill="#0002"/>${h[1]}<path d="M76 92q8-5 16 0M108 92q8-5 16 0" stroke="#17130c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M86 121q14 11 28 0" stroke="#17130c" stroke-width="4" fill="none" stroke-linecap="round"/>${prop}</svg>`;
+const phones=c=>`<path d="M58 92V78q4-42 42-42t42 42v14" fill="none" stroke="#17130c" stroke-width="8"/><rect x="46" y="80" width="20" height="36" rx="9" fill="${c}"/><rect x="134" y="80" width="20" height="36" rx="9" fill="${c}"/>`;
+const rec=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#17130c"/><circle cx="${x}" cy="${y}" r="${r*.72}" fill="none" stroke="#fff3" stroke-width="2"/><circle cx="${x}" cy="${y}" r="${r*.36}" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#fff3cf"/>`;
+const CAST=[
+['Selector',face('#8a5230','', '#1d46c8',['<circle cx="100" cy="70" r="54" fill="#241a12"/>','<path d="M62 80q4-34 38-34t38 34q-38-18-76 0z" fill="#241a12"/>'+phones('#d8321f')],rec(150,188,36,'#d8321f')),'Ear','Four records to choose from in Read the room, not three.','You have the records. Now learn to blend them.'],
+['Technician',face('#e8b48a','','#17130c',['','<path d="M60 78q-4-40 40-40t40 40q-10-16-40-16T60 78z" fill="#5a3218"/>'+phones('#1d46c8')],'<rect x="34" y="176" width="132" height="54" rx="8" fill="#fff3cf"/><path d="M60 188v36M100 188v36M140 188v36" stroke="#17130c" stroke-width="5"/><path d="M50 198h20v10H50zM90 212h20v10H90zM130 190h20v10h-20z" fill="#d8321f"/>'),'Technician','Speeds lock in twice as easily.','Your hands are clean. Now learn the crowd.'],
+['MC',face('#5e3620','','#d8321f',['','<path d="M60 76q-2-42 40-42t40 42z" fill="#1d46c8"/><path d="M56 74h88v12H56z" fill="#17130c"/>'],'<path d="M128 150l26 62" stroke="#17130c" stroke-width="15" stroke-linecap="round"/><circle cx="123" cy="140" r="18" fill="#8d8778"/><path d="M111 134l24-8M112 146l26-9" stroke="#17130c" stroke-width="3"/>'),'Rhythm','Grab the mic once a night to lift the floor.','You can talk to a room. Now let the records talk.'],
+['Room Reader',face('#c98a5c','','#6b3fa0',['<path d="M50 150V84q4-48 50-48t50 48v66z" fill="#17130c"/>','<path d="M62 84q2-36 38-36t38 36q-24-4-38-26-14 22-38 26z" fill="#17130c"/><path d="M66 84h30v10q-2 12-15 12T66 94zM104 84h30v10q-2 12-15 12t-15-12zM94 87h12" fill="#17130c" stroke="#17130c" stroke-width="3"/>'],'<path d="M56 216q44-34 88 0-44 32-88 0z" fill="#fff3cf"/><circle cx="100" cy="215" r="12" fill="#17130c"/>'),'Crowd','You see what the crowd wants before you pick.','You know what they want. Now learn the gear.'],
+['Transitions',face('#a8683f','','#fff3cf',['','<path d="M62 74q0-34 38-34t38 34q-38-14-76 0z" fill="#17130c"/>'+phones('#f6bd1b')],rec(64,194,32,'#d8321f')+rec(136,194,32,'#1d46c8')+'<path d="M84 194h32m-10-9 10 9-10 9" stroke="#f6bd1b" stroke-width="6" fill="none"/>'),'Transitions','Easier scoring on the switch, and big tempo jumps cost you nothing.','Nobody hears you change records. Now learn what to play.']];
+let pickd=0;
+function choose(i){pickd=i;const x=CAST[i];[...$('cast').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  $('about').innerHTML=`<b>Starts strong: ${x[2]} 65</b><p>${x[3]}</p><p>${x[4]}</p>`;$('start').textContent='Play as '+x[0]}
+$('cast').innerHTML=CAST.map(x=>`<button>${x[1]}${x[0]}</button>`).join('');[...$('cast').children].forEach((b,i)=>b.onclick=()=>choose(i));
+const meet=()=>{choose(me.c||0);$('dlg').showModal()};
+$('start').onclick=()=>{me.c=pickd;keep();$('dlg').close();if(room&&room.i<1&&!won&&step===4)begin(4)};$('who').onclick=meet;
+career();if(me.c==null)meet();
 $('slots').innerHTML=['A','B'].map(n=>`<div style="--c:var(--${n.toLowerCase()})"><label>Load record ${n}<input type="file" id="file${n}" accept="audio/*,.mp3,.m4a,.wav,.aac"></label><span id="note${n}"></span><button class="line" id="one${n}">Move the 1 over a beat</button><button class="line" id="nudge${n}">Beat lands wrong? Shift it</button><button class="line" id="eject${n}">Use the practice beat</button></div>`).join('');
 for(const [n,d] of [['A',A],['B',B]]){
   $('file'+n).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(d,n,f)};
@@ -358,7 +494,7 @@ const cv=$('lanes'),c=cv.getContext('2d');
 function size(){const r=devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;c.setTransform(r,0,0,r,0,0)}
 const ro=new ResizeObserver(size);ro.observe(cv);size();
 function lanes(){
-  const w=cv.clientWidth,h=cv.clientHeight,u=Math.max(70,w/9),mid=w*.35,half=h/2;if(step===3)return highway(w,h);c.clearRect(0,0,w,h);
+  const w=cv.clientWidth,h=cv.clientHeight,u=Math.max(70,w/9),mid=w*.35,half=h/2;if(step===3)return highway(w,h);if(step===4)return crowd(w,h);c.clearRect(0,0,w,h);
   [[A,'#f4533d',half-4],[B,'#6f93ff',h-8]].forEach(([d,col,y])=>{
     const p=pos(d),k=d.bpm/BPM;c.fillStyle=col;
     for(let i=Math.floor(p-mid/u)-1;i<p+(w-mid)/u+1;i++){
