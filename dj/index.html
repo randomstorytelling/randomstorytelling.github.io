@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>First blend</title>
+<meta name="claude:search" content="A hands-on DJ trainer with two spinning records. You learn beatmatching and a first transition by doing them in three steps: match the speed, line up the beats, then crossfade and swap the bass. Yellow ground, black vinyl, red and blue decks. A music learning game, beatmatch practice, DJ lesson app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6bd1b;--ink:#17130c;--a:#d8321f;--b:#1d46c8;--pale:#fff3cf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+main{min-height:100%;max-width:1240px;margin:auto;padding:16px max(16px,3vw);display:flex;flex-direction:column;gap:14px}
+header{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:34px;line-height:1.05;letter-spacing:-.02em}
+ol{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:0;padding:0}
+li{opacity:.6;padding:4px 0;border-bottom:4px solid transparent}
+li.on{opacity:1;font-weight:700;border-color:var(--ink)}li.ok{opacity:1}li.ok::after{content:" ✓"}
+button{font:inherit;font-weight:700;line-height:1.1;min-height:52px;padding:10px 20px;border:0;border-radius:8px;background:var(--ink);color:var(--pale);touch-action:none;cursor:pointer}
+button.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button:active{transform:translateY(2px)}
+button:focus-visible,input:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+#coach{min-height:84px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#coach div{flex:1 1 300px}
+#say{font-size:clamp(21px,2.6vw,29px);line-height:1.15;font-weight:700;margin:0;max-width:34ch}
+#hint{margin:4px 0 0}
+canvas{width:100%;height:112px;display:block;background:var(--ink);border-radius:8px}
+#decks{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,4vw,60px);align-items:center;justify-items:center}
+figure{margin:0;width:min(100%,29vh,400px);min-width:130px;text-align:center}
+.disc{position:relative;width:100%;aspect-ratio:1;border-radius:50%;touch-action:none;
+background:repeating-radial-gradient(circle,#0000 0 3px,#ffffff12 3px 4px),conic-gradient(#17130c,#3d382f 9%,#17130c 19% 50%,#3d382f 59%,#17130c 69%);box-shadow:8px 10px 0 #b9850a}
+.spin{position:absolute;inset:0;border-radius:50%}
+.spin::before{content:"";position:absolute;left:calc(50% - 4px);top:2%;width:8px;height:29%;border-radius:4px;background:var(--pale)}
+.spin::after{content:"";position:absolute;inset:32%;border-radius:50%;background:radial-gradient(circle,var(--bg) 0 8%,#0000 9%),linear-gradient(var(--pale) 0 0) 50% 14%/34% 5% no-repeat,var(--c)}
+figcaption{margin-top:16px}
+figcaption b{font-size:22px}
+#panel{background:var(--pale);border-radius:8px;padding:14px 18px;min-height:92px;display:grid;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:center}
+.row[hidden]{display:none}
+.row label{flex:1 1 260px;display:grid;gap:2px}
+.row label span{display:flex;justify-content:space-between}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:52px;margin:0;background:linear-gradient(var(--ink) 0 0) center/100% 6px no-repeat;touch-action:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:52px;border-radius:6px;border:0;background:linear-gradient(90deg,#0000 18px,var(--pale) 18px 22px,#0000 22px),var(--b)}
+input[type=range]::-moz-range-thumb{width:40px;height:52px;border-radius:6px;border:0;background:var(--b)}
+#fade::-webkit-slider-thumb{background:linear-gradient(90deg,#0000 18px,var(--pale) 18px 22px,#0000 22px),var(--ink)}
+.bass{min-width:132px}.bass[aria-pressed=false]{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+#la[aria-pressed=true]{background:var(--a)}#lb[aria-pressed=true]{background:var(--b)}
+.ears canvas{visibility:hidden}
+@media(max-width:600px){h1{font-size:32px}canvas{height:88px}li{font-size:15px}figure{min-width:0}.row label{flex-basis:100%;order:-1}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>First blend</h1>
+<ol id="steps"><li>Match the speed</li><li>Line up the beats</li><li>Make the switch</li></ol>
+<button class="line" id="ears" aria-pressed="false">Ears only: off</button>
+</header>
+<section id="coach" aria-live="polite">
+<div><p id="say">Two records. Get them moving as one.</p><p id="hint">Headphones help. Turn the volume up, then press play.</p></div>
+<button id="go">Play both records</button>
+</section>
+<canvas id="lanes" aria-label="Upcoming beats on record A and record B"></canvas>
+<section id="decks">
+<figure style="--c:var(--a)"><div class="disc"><div class="spin" id="sa"></div></div><figcaption><b>Record A</b><br><span id="ta">120.0 beats a minute</span></figcaption></figure>
+<figure style="--c:var(--b)"><div class="disc" id="db"><div class="spin" id="sb"></div></div><figcaption><b>Record B</b><br><span id="tb"></span></figcaption></figure>
+</section>
+<section id="panel">
+<div class="row" id="p0"><button id="minus" aria-label="Slow record B a touch">Slower</button><label for="tempo"><span><b>Record B speed</b></span><input id="tempo" type="range" min="108" max="132" step="0.1"></label><button id="plus" aria-label="Speed record B up a touch">Faster</button></div>
+<div class="row" id="p1" hidden><button id="back">Hold B back</button><span>Press and hold, or spin record B with your finger</span><button id="push">Push B ahead</button></div>
+<div class="row" id="p2" hidden><button class="bass" id="la" aria-pressed="true">A bass on</button><label for="fade"><span><b>Record A</b><b>Record B</b></span><input id="fade" type="range" min="0" max="1" step="0.005" value="0" aria-label="Crossfader"></label><button class="bass" id="lb" aria-pressed="false">B bass off</button></div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),BPM=120;
+let ac,noise,out,step=0,playing=false,won=false,hold=0,ears=false,bend=0,drag=null,last=0,mix=null;
+const A={bpm:BPM,p:0,t:0,n:0,low:true},B={bpm:113,p:0,t:0,n:0,low:true};
+const pos=(d,t=ac?ac.currentTime:0)=>d.p+(playing?(t-d.t)*d.bpm/60:0);
+const move=(d,p)=>{d.p=p;d.t=ac?ac.currentTime:0};
+const speed=(d,b)=>{move(d,pos(d));d.bpm=b};
+// distance to the nearest whole multiple of m, signed
+const near=(x,m)=>x-Math.round(x/m)*m;
+
+function bus(d){d.g=ac.createGain();d.l=ac.createGain();d.l.connect(d.g);d.g.connect(out)}
+function boot(){
+  ac=new (window.AudioContext||window.webkitAudioContext)();
+  try{navigator.audioSession.type='playback'}catch(e){}
+  out=ac.createDynamicsCompressor();const m=ac.createGain();m.gain.value=.8;out.connect(m);m.connect(ac.destination);
+  noise=ac.createBuffer(1,ac.sampleRate/2,ac.sampleRate);const x=noise.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+  bus(A);bus(B);
+}
+function env(to,t,v,len){const g=ac.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);g.connect(to);return g}
+function tone(to,t,f,v,len,type,cut){const o=ac.createOscillator();o.type=type;o.frequency.value=f;let e=env(to,t,v,len);if(cut){const q=ac.createBiquadFilter();q.frequency.value=cut;q.connect(e);e=q}o.connect(e);o.start(t);o.stop(t+len)}
+function kick(to,t){const o=ac.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(46,t+.09);o.connect(env(to,t,.95,.26));o.start(t);o.stop(t+.27)}
+function hiss(to,t,f,v,len){const s=ac.createBufferSource(),q=ac.createBiquadFilter();s.buffer=noise;q.type='highpass';q.frequency.value=f;s.connect(q);q.connect(env(to,t,v,len));s.start(t);s.stop(t+len)}
+const hz=m=>440*2**((m-69)/12);
+const bassA={0:33,3:33,6:36,10:33,14:31},bassB={2:33,5:33,7:40,10:38,13:36},keys=[57,60,64,67];
+function play(d,n,t){
+  const s=n%16;
+  if(d===A){
+    if(s%4===0)kick(d.l,t);
+    if(s%4===2)hiss(d.g,t,7000,.22,.07);
+    if(s in bassA)tone(d.l,t,hz(bassA[s]),.5,.2,'sawtooth',420);
+    if(s===0||s===7)keys.forEach(k=>tone(d.g,t,hz(k),.07,.5,'triangle'));
+  }else{
+    if(s%4===0){kick(d.l,t);hiss(d.g,t,3000,.16,.03)}
+    if(s===4||s===12)hiss(d.g,t,1400,.36,.15);
+    if(s%2)hiss(d.g,t,9000,.1,.04);
+    if(s in bassB)tone(d.l,t,hz(bassB[s]),.45,.16,'square',380);
+    if(s===3||s===6||s===11)keys.forEach(k=>tone(d.g,t,hz(k+12),.05,.16,'sawtooth',2400));
+  }
+}
+function feed(){
+  if(!playing)return;
+  const now=ac.currentTime;
+  for(const d of [A,B]){if(d.n/4-pos(d,now)>.8)d.n=Math.ceil(pos(d,now)*4);for(;;){
+    const t=d.t+(d.n/4-d.p)*60/d.bpm;
+    if(t>now+.1)break;
+    if(t>=now-.01)play(d,d.n,Math.max(t,now));
+    d.n++;
+  }}
+}
+setInterval(feed,25);
+function levels(){
+  if(!ac)return;const t=ac.currentTime,f=step===2?+$('fade').value:.5;
+  A.g.gain.setTargetAtTime(Math.cos(f*Math.PI/2),t,.02);B.g.gain.setTargetAtTime(Math.sin(f*Math.PI/2),t,.02);
+  A.l.gain.setTargetAtTime(A.low?1:0,t,.02);B.l.gain.setTargetAtTime(B.low?1:0,t,.02);
+}
+const say=(a,b)=>{if($('say').textContent!==a)$('say').textContent=a;if($('hint').textContent!==b)$('hint').textContent=b};
+const label=()=>{$('tb').textContent=ears&&step===0&&!won?'Use your ears':B.bpm.toFixed(1)+' beats a minute'};
+function bassUI(){for(const [i,d,n] of [['la',A,'A'],['lb',B,'B']]){$(i).setAttribute('aria-pressed',d.low);$(i).textContent=n+' bass '+(d.low?'on':'off')}levels()}
+
+function begin(s){
+  step=s;won=false;hold=0;mix=null;bend=0;
+  [...$('steps').children].forEach((l,i)=>{l.className=i===s?'on':i<s?'ok':''});
+  [0,1,2].forEach(i=>$('p'+i).hidden=i!==s);
+  A.low=true;B.low=s<2;$('fade').value=0;
+  if(s===0){const off=4+Math.random()*5;speed(B,+(BPM+(Math.random()<.5?-off:off)).toFixed(1));$('tempo').value=B.bpm}
+  else{
+    speed(B,BPM);const a=pos(A);
+    // step 2 starts audibly off the beat; step 3 starts locked to the bar
+    const p=s===1?a+(Math.random()<.5?-1:1)*(.25+Math.random()*.15):a;
+    move(B,p);B.n=Math.ceil(p*4);
+  }
+  $('go').hidden=playing;bassUI();label();
+}
+function win(a,b,next){won=true;say(a,b);$('go').textContent=next;$('go').hidden=false;$('steps').children[step].className='ok'}
+
+$('go').onclick=()=>{
+  if(!ac)boot();
+  ac.resume();
+  if(!playing){const t=ac.currentTime+.08;playing=true;for(const d of [A,B]){d.t=t;d.n=Math.ceil(d.p*4)}begin(step);$('go').hidden=true;return}
+  begin(won?(step+1)%3:step);$('go').hidden=true;
+};
+$('tempo').oninput=e=>{if(!won){speed(B,+e.target.value);label()}};
+for(const [i,v] of [['minus',-.1],['plus',.1]])$(i).onclick=()=>{if(!won){const t=$('tempo');t.value=+t.value+v;speed(B,+t.value);label()}};
+for(const [i,v] of [['back',-1],['push',1]]){const b=$(i);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);bend=v};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>bend=0;
+  b.onkeydown=e=>{if(e.key===' '||e.key==='Enter')bend=v};b.onkeyup=b.onblur=()=>bend=0}
+for(const [i,d] of [['la',A],['lb',B]]){$(i).onpointerdown=()=>{d.low=!d.low;bassUI()};$(i).onclick=e=>{if(e.detail===0){d.low=!d.low;bassUI()}}}
+$('fade').oninput=levels;
+$('ears').onclick=()=>{ears=!ears;document.body.classList.toggle('ears',ears);$('ears').textContent='Ears only: '+(ears?'on':'off');$('ears').setAttribute('aria-pressed',ears);label()};
+const db=$('db'),ang=e=>{const r=db.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)/(2*Math.PI)};
+db.onpointerdown=e=>{if(step===1&&!won){db.setPointerCapture(e.pointerId);drag=ang(e)}};
+db.onpointermove=e=>{if(drag===null)return;const a=ang(e),d=near(a-drag,1);drag=a;move(B,pos(B)+d*4)};
+db.onpointerup=db.onpointercancel=()=>drag=null;
+document.addEventListener('visibilitychange',()=>{if(ac&&playing)document.hidden?ac.suspend():ac.resume()});
+document.addEventListener('pointerdown',()=>{if(ac&&playing&&ac.state!=='running')ac.resume()});
+
+function judge(dt){
+  if(step===0){
+    const d=B.bpm-BPM,ok=Math.abs(d)<=.3;hold=ok?hold+dt:0;
+    if(hold>1.2){speed(B,BPM);$('tempo').value=BPM;win('Same speed. They will stay together now.','But the kicks may not land together yet. That is the next move.','Line up the beats');label();return}
+    say('Match record B to record A.',ok?'That is it. Hold it there.':ears?'Is B running away from A, or falling behind?':d<0?'B is falling behind. Speed it up'+(d>-1.5?' just a hair.':'.'):'B is running away. Slow it down'+(d<1.5?' just a hair.':'.'));
+  }else if(step===1){
+    const d=near(pos(B)-pos(A),1),ok=Math.abs(d)<.07&&!bend&&drag===null;hold=ok?hold+dt:0;
+    if(hold>1.5){const a=pos(A);move(B,a);B.n=Math.max(B.n,Math.ceil(a*4));win('One kick, not two. That is beatmatching.','Hear how it got tighter and louder? Remember that feeling.','Make the switch');return}
+    say('Make two kicks sound like one.',Math.abs(d)<.07?'Right there. Let go and listen.':ears?'Double kicks mean you are off. Nudge B until they become one.':d<0?'B lands late. Push it ahead.':'B lands early. Hold it back.');
+  }else{
+    const f=+$('fade').value,a=pos(A),beat=Math.floor(a)%4+1;
+    if(!mix&&f>.04)mix={at:a,off:near(a,4),clash:0,empty:0};
+    if(mix){
+      if(f<.01)mix=null;
+      else{if(f>.15&&f<.85){if(A.low&&B.low)mix.clash+=dt*BPM/60;if(!A.low&&!B.low)mix.empty+=dt*BPM/60}
+      if(f>.97&&B.low){
+        const bars=(a-mix.at)/4,notes=[];let good=0;
+        if(Math.abs(mix.off)<.75)good++;else notes.push('start moving right on the 1');
+        if(bars>=3.5)good++;else notes.push('take longer, about 4 bars');
+        if(mix.clash<=2&&mix.empty<=4)good++;else notes.push(mix.clash>2?'never leave both basses on':'do not leave the floor without bass');
+        win(good===3?'Clean. You just made your first blend.':'You made the switch. '+good+' of 3 clean.',good===3?'On the 1, unhurried, one bass at a time. Go again and it starts from scratch.':'Next time: '+notes.join(', and ')+'.',good===3?'Run it back':'Try the switch again');
+        if(good<3)retry=true;return}}
+    }
+    say(mix?(f>.97?'Now bring in the B bass.':'Slide over slowly. Swap the bass halfway.'):'On the 1, start sliding from A to B.','Count: '+beat+'. '+(mix?Math.floor((a-mix.at)/4)+' of 4 bars in. One bass at a time.':'Take about 4 bars to get across.'));
+  }
+}
+let retry=false;
+const goClick=$('go').onclick;$('go').onclick=()=>{if(retry){retry=false;begin(2);$('go').hidden=true}else goClick()};
+
+const cv=$('lanes'),c=cv.getContext('2d');
+function size(){const r=devicePixelRatio||1;cv.width=cv.clientWidth*r;cv.height=cv.clientHeight*r;c.setTransform(r,0,0,r,0,0)}
+const ro=new ResizeObserver(size);ro.observe(cv);size();
+function lanes(){
+  const w=cv.clientWidth,h=cv.clientHeight,u=Math.max(70,w/9),mid=w*.35,half=h/2;c.clearRect(0,0,w,h);
+  [[A,'#f4533d',half-4],[B,'#6f93ff',h-8]].forEach(([d,col,y])=>{
+    const p=pos(d),k=d.bpm/BPM;c.fillStyle=col;
+    for(let i=Math.floor(p-mid/u)-1;i<p+(w-mid)/u+1;i++){
+      const x=mid+(i-p)*u/k,one=((i%4)+4)%4===0,H=half-14;
+      c.globalAlpha=i<p-.1?.45:1;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-H*(one?1:.72));c.quadraticCurveTo(x+u*.1,y-H*.2,x+u*.42,y);c.fill();
+      c.globalAlpha*=.5;c.fillRect(x+u*.5,y-H*.26,u*.1,H*.26);
+    }
+  });
+  c.globalAlpha=1;c.fillStyle='#fff3cf';c.fillRect(mid-1.5,0,3,h);
+}
+function frame(ms){
+  const dt=Math.min(.1,(ms-last)/1000||0);last=ms;
+  if(playing&&ac.state==='running'){
+    if(bend&&step===1&&!won)move(B,pos(B)+bend*dt*.16);
+    if(!won)judge(dt);
+  }
+  $('sa').style.transform=`rotate(${pos(A)/4%1*360}deg)`;$('sb').style.transform=`rotate(${pos(B)/4%1*360}deg)`;
+  lanes();requestAnimationFrame(frame);
+}
+begin(0);$('go').hidden=false;requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
