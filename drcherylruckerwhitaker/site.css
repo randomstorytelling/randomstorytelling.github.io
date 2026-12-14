@@ -170,3 +170,18 @@ footer .els a:hover,footer .fbar a:hover{text-decoration:underline;text-underlin
 }
 @media(max-width:560px){.wall{columns:1}.grid3{grid-template-columns:1fr}.grid3 .slot{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.flap{animation:none}*{transition:none!important}}
+
+/* hung, not placed: the drift from Lawrence's Mmmultiple worlds, at about half its movement. Holds still under a pointer or keyboard focus. */
+.cards{position:relative;isolation:isolate;gap:34px;margin-top:clamp(28px,4vw,48px);padding:34px 0 96px;background-image:radial-gradient(rgba(0,0,0,.13) 1px,transparent 1px);background-size:16px 16px;perspective:1200px}
+.cards a{position:relative;background:#FFFFFF;border-color:#000000;animation:hang 9s ease-in-out infinite}
+.cards a::before{content:"";position:absolute;left:12%;right:12%;bottom:-54px;height:24px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.3),rgba(0,0,0,0));animation:floor 9s ease-in-out infinite;pointer-events:none}
+.cards a:nth-child(2),.cards a:nth-child(2)::before{animation-duration:11s;animation-delay:-4s}
+.cards a:nth-child(3),.cards a:nth-child(3)::before{animation-duration:10s;animation-delay:-7s}
+.wall figure{animation:hang 10s ease-in-out infinite}
+.wall figure:nth-child(4n){animation-duration:12s;animation-delay:-5s}.wall figure:nth-child(4n+3){animation-duration:11s;animation-delay:-8s}.wall figure:nth-child(4n+2){animation-duration:13s;animation-delay:-3s}
+.cards a:hover,.cards a:focus-visible,.cards a:hover::before,.cards a:focus-visible::before,.wall figure:hover,.wall figure:focus-within{animation-play-state:paused}
+@keyframes hang{0%,100%{transform:translate3d(0,0,0) rotateZ(-.4deg)}50%{transform:translate3d(0,-11px,0) rotateZ(.4deg)}}
+@keyframes floor{0%,100%{transform:translateY(0) scale(1);opacity:.9}50%{transform:translateY(11px) scale(.84);opacity:.55}}
+@media(min-width:861px){.cards a:nth-child(2){margin-top:40px;margin-bottom:-40px}.cards{padding-bottom:132px}}
+@media(max-width:860px){.cards{gap:74px;padding-bottom:86px}}
+@media(prefers-reduced-motion:reduce){.cards a,.cards a::before,.wall figure{animation:none}}
