@@ -206,6 +206,35 @@ button.cta{background:none;border:0;border-bottom:1.5px solid var(--accent);colo
 @media(max-width:860px){.gl{grid-template-columns:1fr 1fr}.pad{grid-template-columns:1fr}.slip:nth-child(even){margin-top:0}.tr{grid-template-columns:52px 1fr}.tr .marks{grid-column:1 / -1}}
 @media(max-width:560px){.gl{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.js .slip{opacity:1;transform:rotate(var(--r))}.js .g i{transform:none}.js .g i.x{transform:rotate(-26deg)}}
+/* Her own type and paper, pure black and white. One serif family (Newsreader) for everything, sentence case throughout, no dark bands, no clock, no wordmark. Read from the sites of physicians in her field: the name set in a serif, quiet paper, one device from her own work (the pad). */
+@font-face{font-family:"Newsreader";src:url("fonts/newsreader.woff2") format("woff2");font-weight:300 600;font-style:normal;font-display:swap}
+:root,.dark,.light{--bg:#FFFFFF;--ink:#000000;--support:#262626;--source:#6E6E6E;--track:#D6D6D6;--accent:#000000;--sans:"Newsreader",Georgia,"Times New Roman",serif;--voice:"Newsreader",Georgia,serif;--streets:none}
+body{font-family:var(--sans);font-size:19px;line-height:1.55}
+.k,.cta,.head,.fbar,.wall figcaption b,.hero h1,.nm,.slip-top,.slip .nm{text-transform:none!important;letter-spacing:0!important}
+.k{font-size:15px;font-style:italic;font-weight:400;color:var(--source)}
+.cta{font-size:16px;font-weight:500;border-bottom-width:1px;padding-bottom:3px}.cta:hover{letter-spacing:0}
+.head{background:#FFFFFF;color:#000000;border-bottom:1px solid #000000;font-size:17px;font-weight:400}
+.head .name{font-weight:500;font-size:20px;letter-spacing:-.01em}
+.head nav{gap:28px}.head nav a:hover,.head nav a[aria-current]{border-color:#000000}
+.hero h1{font-size:clamp(44px,6.4vw,96px);font-weight:400;line-height:1.02;letter-spacing:-.025em}
+.hero .role{font-size:clamp(19px,1.6vw,23px);font-style:italic;color:var(--support);margin-top:18px}
+.say{font-weight:400;letter-spacing:-.02em;line-height:1.08}
+.say span + span{color:var(--ink);font-style:italic;font-weight:300}
+.say.big{letter-spacing:-.03em;line-height:1}
+.panel{background:#FFFFFF;border-top:1px solid #000000;border-bottom:1px solid #000000}.panel::after{display:none}.panel .wait{background:#FFFFFF}
+.nm{font-weight:500;font-size:clamp(20px,2vw,25px)}
+.nums b{font-weight:300}
+.lede{font-weight:300}
+footer{border-top:1px solid #000000}
+.fbar{font-size:16px}
+.gl dd{font-size:17px}
+.slip{font-family:var(--sans)}.slip-top{font-size:14px;font-style:italic}.slip .nm{font-size:17px;font-weight:600}.slip .t{font-size:21px}.rx{font-weight:300}
+.tr b{font-weight:300}.tr span{font-size:19px}
+.cards a h3{font-weight:400}
+.head nav,.head nav a{letter-spacing:0!important}
+.head .name{font-weight:700;font-size:22px;letter-spacing:-.02em}
+.slot{background:#F2F2F2!important;border:1px dashed #969696;color:#555555}.slot b{color:#555555;font-weight:400;font-style:italic}
+.slot span{color:#555555}.slot span b{background:none!important}
 .cvsheet{display:none}
 @media print{
   @page{size:letter;margin:12mm 14mm}
@@ -216,7 +245,7 @@ button.cta{background:none;border:0;border-bottom:1.5px solid var(--accent);colo
   .cvsheet .cvname{margin:0;font-size:20pt;font-weight:400;letter-spacing:-.02em;line-height:1.1}
   .cvsheet header p{margin-top:3pt;font-size:10pt}.cvsheet .cvc{color:#555555;font-size:9pt}
   .cvb{margin-top:8pt;break-inside:avoid}
-  .cvb h2{font-size:7.5pt;letter-spacing:.16em;text-transform:uppercase;color:#555555;font-weight:600;margin-bottom:3pt}
+  .cvb h2{font-size:10pt;font-style:italic;color:#555555;font-weight:400;margin-bottom:3pt}
   .cvb ul{list-style:none;margin:0;padding:0}
   .cvb li{display:grid;grid-template-columns:2.3fr 2.3fr 1fr;gap:8pt;padding:2.2pt 0;border-top:.5pt solid #CCCCCC}
   .cvb li b{font-weight:600}.cvb li i{font-style:normal;text-align:right;color:#333333}
