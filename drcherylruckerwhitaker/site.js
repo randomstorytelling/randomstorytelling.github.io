@@ -1,3 +1,17 @@
+/* Her layer: slips tear off the pad as they reach the screen, tallies draw themselves, and Print turns the record into a one-page CV. */
+document.documentElement.classList.add('js');
+(function () {
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els = [].slice.call(document.querySelectorAll('.slip, .tally'));
+  function show(e) { e.classList.add(e.classList.contains('tally') ? 'on' : 'torn'); }
+  if (calm || !('IntersectionObserver' in window)) els.forEach(show);
+  else { var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { show(x.target); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -12% 0px' }); els.forEach(function (e) { io.observe(e); }); }
+  if (location.hash && location.hash !== '#print') { var t = document.querySelector(location.hash); if (t && t.classList.contains('slip')) show(t); }
+  function cv() { [].slice.call(document.querySelectorAll('details')).forEach(function (d) { d.open = true; }); els.forEach(show); window.print(); }
+  window.addEventListener('beforeprint', function () { [].slice.call(document.querySelectorAll('details')).forEach(function (d) { d.open = true; }); els.forEach(show); });
+  [].slice.call(document.querySelectorAll('[data-print]')).forEach(function (b) { b.addEventListener('click', cv); });
+  if (location.hash === '#print') setTimeout(cv, 700);
+})();
 /* The hour on her route: each place she trained or worked, with its own local time, one every 8 seconds. Same idea as the clock on Lawrence's sites. */
 (function () {
   var C = 'America/Chicago', E = 'America/New_York';
