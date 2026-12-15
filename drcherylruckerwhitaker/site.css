@@ -235,6 +235,16 @@ footer{border-top:1px solid #000000}
 .head .name{font-weight:700;font-size:22px;letter-spacing:-.02em}
 .slot{background:#F2F2F2!important;border:1px dashed #969696;color:#555555}.slot b{color:#555555;font-weight:400;font-style:italic}
 .slot span{color:#555555}.slot span b{background:none!important}
+.hero.has-photo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);grid-template-areas:"name pic" "line pic";gap:28px clamp(32px,5vw,80px);align-items:end;min-height:0}
+.hero.has-photo > div:nth-of-type(1){grid-area:name}.hero.has-photo > div:nth-of-type(2){grid-area:line}.hero.has-photo .portrait{grid-area:pic}
+.portrait{margin:0}.portrait img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%;filter:grayscale(1) contrast(1.04)}
+.portrait figcaption{margin-top:10px}.portrait figcaption .tbc{font-size:13px}
+.panel .portrait.two{max-width:340px;margin-bottom:40px}
+@media(max-width:860px){.hero.has-photo{grid-template-columns:1fr;grid-template-areas:"pic" "name" "line"}.hero.has-photo .portrait{max-width:420px}}
+.wall img{filter:grayscale(1)}
+.hero .portrait img,.wall img[src*="portrait-pearls"]{filter:none}
+.head .clock{font-size:15px;font-style:italic;color:#555555;justify-self:center}.head .clock time{color:#000000;font-style:normal;margin-right:6px}
+@media(max-width:860px){.head .clock{display:block;justify-self:start;font-size:14px;padding:0 0 4px}}
 .cvsheet{display:none}
 @media print{
   @page{size:letter;margin:12mm 14mm}
