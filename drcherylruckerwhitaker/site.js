@@ -2,7 +2,13 @@
 (function () {
   var C = 'America/Chicago', E = 'America/New_York';
   var R = [[C, 'Cook County, Illinois'], [E, 'Emory, Atlanta'], [C, 'Washington University, St. Louis'], [E, 'Harvard, Boston'], ['America/Los_Angeles', 'San Francisco General'], [C, 'Northwestern, Chicago'], [C, 'Rush, Chicago'], [C, 'South Side, Chicago'], [C, 'The TEDx stage, Nashville']];
-  var els = [].slice.call(document.querySelectorAll('[data-clock]')), i = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* a clock with data-at stays on one place (the footer: where she was born); the rest travel the route */
+  [].slice.call(document.querySelectorAll('[data-clock][data-at]')).forEach(function (e) {
+    var at = e.getAttribute('data-at').split('|');
+    function tick() { try { e.firstChild.textContent = new Date().toLocaleTimeString('en-US', { timeZone: at[0], hour: '2-digit', minute: '2-digit' }); e.lastChild.textContent = at[1]; e.classList.add('on'); } catch (x) {} }
+    tick(); setInterval(tick, 15000);
+  });
+  var els = [].slice.call(document.querySelectorAll('[data-clock]:not([data-at])')), i = 0, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function now(z) { return new Date().toLocaleTimeString('en-US', { timeZone: z, hour: '2-digit', minute: '2-digit' }); }
   function draw(turn) {
     try {
