@@ -2,7 +2,6 @@
   "_how": "One line per photo. Put the picture in this folder, then set file, alt (what it shows), year, place and caption. w and h are its pixel size. A line with no file shows as a marked space.",
   "photos": [
     {"file": "portrait-pearls.jpg", "alt": "Cheryl Rucker-Whitaker, smiling, in a black top and layered pearl necklaces", "w": 726, "h": 902, "year": "", "place": "", "caption": "Portrait. As published by CINQCARE, to confirm with her"},
-    {"file": "portrait-studio.jpg", "alt": "Cheryl Rucker-Whitaker in a black jacket against a grey studio backdrop", "w": 1200, "h": 1500, "year": "", "place": "", "caption": "Studio portrait. As published by Delta Dental of Arizona, to confirm with her"},
     {"file": "", "alt": "", "shape": "4/3", "year": "1995 to 1997", "place": "San Francisco General", "caption": "Residency"},
     {"file": "", "alt": "", "shape": "1/1", "year": "1985 to 1989", "place": "Emory, Atlanta", "caption": "College years"},
     {"file": "", "alt": "", "shape": "4/3", "year": "2001 to 2009", "place": "Rush, Chicago", "caption": "Research and teaching"},
