@@ -11,6 +11,8 @@ document.documentElement.classList.add('js');
   window.addEventListener('beforeprint', function () { [].slice.call(document.querySelectorAll('details')).forEach(function (d) { d.open = true; }); els.forEach(show); });
   [].slice.call(document.querySelectorAll('[data-print]')).forEach(function (b) { b.addEventListener('click', cv); });
   if (location.hash === '#print') setTimeout(cv, 700);
+  // on the page that holds the CV, its link prints right away (the address would not change, so nothing would load)
+  if (document.querySelector('.cvsheet')) [].slice.call(document.querySelectorAll('a[href$="/story/#print"]')).forEach(function (l) { l.addEventListener('click', function (e) { e.preventDefault(); cv(); }); });
 })();
 /* The hour on her route: each place she trained or worked, with its own local time, one every 8 seconds. Same idea as the clock on Lawrence's sites. */
 (function () {
@@ -39,30 +41,15 @@ document.documentElement.classList.add('js');
   }
   draw(true); setInterval(function () { if (document.hidden) return; i = (i + 1) % R.length; draw(true); }, 8000);
 })();
-/* Photos page. Reads photos.json, draws one figure per line, opens real photos larger. No library. */
+/* Photos page: any picture opens larger. Without script the page still shows every photo. */
 (function () {
-  var wall = document.getElementById('wall'); if (!wall) return;
-  var box = document.getElementById('big');
-  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
-  fetch('photos.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
-    d.photos.forEach(function (p) {
-      var f = el('figure'), cap = el('figcaption'), when = [p.year, p.place].filter(Boolean).join(' · ');
-      if (p.still) {
-        f.className = 'wide'; var l = el('a'), v = el('img'); l.href = p.link; v.src = p.still; v.alt = p.alt; v.loading = 'lazy'; v.width = p.w; v.height = p.h; l.appendChild(v); f.appendChild(l);
-      } else if (p.file) {
-        var b = el('button'), i = el('img'); b.type = 'button'; b.setAttribute('aria-label', 'Open larger: ' + p.alt);
-        i.src = p.file; i.alt = p.alt; i.loading = 'lazy'; i.decoding = 'async'; if (p.w && p.h) { i.width = p.w; i.height = p.h; }
-        b.appendChild(i); f.appendChild(b);
-        b.onclick = function () { var g = box.querySelector('img'); g.src = p.file; g.alt = p.alt; box.querySelector('p').textContent = [when, p.caption].filter(Boolean).join('. '); box.showModal(); };
-      } else {
-        /* no picture yet: one line in the list under the photos, not an empty box */
-        var li = el('li'), d1 = el('div'); d1.appendChild(el('span', 't', p.caption)); d1.appendChild(el('span', 'o', [p.place, p.year].filter(Boolean).join(', ')));
-        li.appendChild(d1); document.getElementById('soonlist').appendChild(li); document.getElementById('soon').hidden = false; return;
-      }
-      if (when) { cap.appendChild(el('b', '', when)); cap.appendChild(el('br')); }
-      cap.appendChild(document.createTextNode(p.caption)); f.appendChild(cap); wall.appendChild(f);
+  var box = document.getElementById('big'); if (!box || !box.showModal) return;
+  document.querySelectorAll('[data-big]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.querySelector('img'), g = box.querySelector('img'), c = b.parentNode.querySelector('figcaption');
+      g.src = i.src; g.alt = i.alt; box.querySelector('p').textContent = c ? c.textContent : ''; box.showModal();
     });
-  }).catch(function () { wall.textContent = 'The photos did not load. Please refresh the page.'; });
+  });
   box.addEventListener('click', function (e) { if (e.target === box || e.target.tagName === 'BUTTON') box.close(); });
 })();
 /* The talk: thumbnail first, then YouTube's player in the same place. If the script fails, the thumbnail is a link to YouTube. */
