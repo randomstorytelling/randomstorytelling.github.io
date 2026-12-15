@@ -47,18 +47,43 @@ document.documentElement.classList.add('js');
   fetch('photos.json').then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
     d.photos.forEach(function (p) {
       var f = el('figure'), cap = el('figcaption'), when = [p.year, p.place].filter(Boolean).join(' · ');
-      if (p.file) {
+      if (p.still) {
+        f.className = 'wide'; var l = el('a'), v = el('img'); l.href = p.link; v.src = p.still; v.alt = p.alt; v.loading = 'lazy'; v.width = p.w; v.height = p.h; l.appendChild(v); f.appendChild(l);
+      } else if (p.file) {
         var b = el('button'), i = el('img'); b.type = 'button'; b.setAttribute('aria-label', 'Open larger: ' + p.alt);
         i.src = p.file; i.alt = p.alt; i.loading = 'lazy'; i.decoding = 'async'; if (p.w && p.h) { i.width = p.w; i.height = p.h; }
         b.appendChild(i); f.appendChild(b);
         b.onclick = function () { var g = box.querySelector('img'); g.src = p.file; g.alt = p.alt; box.querySelector('p').textContent = [when, p.caption].filter(Boolean).join('. '); box.showModal(); };
       } else {
-        var s = el('div', 'slot'), t = el('span'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', 'Photo to come: ' + p.caption);
-        s.style.aspectRatio = p.shape || '4/3'; t.appendChild(el('b', '', 'Photo to come')); s.appendChild(t); f.appendChild(s);
+        /* no picture yet: one line in the list under the photos, not an empty box */
+        var li = el('li'), d1 = el('div'); d1.appendChild(el('span', 't', p.caption)); d1.appendChild(el('span', 'o', [p.place, p.year].filter(Boolean).join(', ')));
+        li.appendChild(d1); document.getElementById('soonlist').appendChild(li); document.getElementById('soon').hidden = false; return;
       }
       if (when) { cap.appendChild(el('b', '', when)); cap.appendChild(el('br')); }
       cap.appendChild(document.createTextNode(p.caption)); f.appendChild(cap); wall.appendChild(f);
     });
   }).catch(function () { wall.textContent = 'The photos did not load. Please refresh the page.'; });
   box.addEventListener('click', function (e) { if (e.target === box || e.target.tagName === 'BUTTON') box.close(); });
+})();
+/* The talk: thumbnail first, then YouTube's player in the same place. If the script fails, the thumbnail is a link to YouTube. */
+[].slice.call(document.querySelectorAll('[data-film]')).forEach(function (a) {
+  a.removeAttribute('target'); a.setAttribute('role', 'button');
+  function play(e) {
+    if (e.metaKey || e.ctrlKey) return; e.preventDefault();
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-film') + '?autoplay=1&rel=0&playsinline=1';
+    f.title = a.getAttribute('data-title'); f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
+    a.parentNode.replaceChild(f, a); f.focus();
+  }
+  a.addEventListener('click', play);
+  a.addEventListener('keydown', function (e) { if (e.key === ' ') play(e); });
+});
+/* Gentle fade-ins. Only parts below the first screen wait their turn; with reduced motion nothing moves. */
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  var els = [].slice.call(document.querySelectorAll('main .say, main .film, main .facts, main .rows > li, main .rec, main .nums > li, main .cards, main .quote, main .list > li, main .cols > div, main .gl > div, main .split > div, main details, main .roles > li, main .portrait, main .lede')).filter(function (e) { return !(e.parentNode.closest('.rec')) && e.getBoundingClientRect().top > innerHeight; });
+  /* the area counted as seen reaches far above the screen, so a fast scroll or a jump link can never leave a part hidden */
+  var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { rootMargin: '100000px 0px -6% 0px' });
+  els.forEach(function (e) { e.classList.add('rise'); io.observe(e); });
 })();

@@ -8,7 +8,7 @@
   --voice:"Newsreader",Georgia,serif; /* only for words she said */
   --t-hero:clamp(46px,9.6vw,142px);--t-h2:clamp(34px,5.2vw,72px);--t-h3:clamp(22px,2.2vw,28px);
   --t-num:clamp(76px,11vw,152px);--t-lede:clamp(19px,1.9vw,24px);--t-body:17px;--t-label:11.5px;
-  --gut:clamp(20px,5vw,72px);--gap:clamp(84px,11vw,160px);
+  --gut:clamp(20px,5vw,72px);--gap:clamp(56px,7vw,104px);
   --streets:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' fill='none' stroke='%23262626'%3E%3Cpath d='M0.5 0v640M64.5 0v640M128.5 0v640M192.5 0v640M256.5 0v640M320.5 0v640M384.5 0v640M448.5 0v640M512.5 0v640M576.5 0v640M0 0.5h640M0 80.5h640M0 160.5h640M0 240.5h640M0 320.5h640M0 400.5h640M0 480.5h640M0 560.5h640'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -256,6 +256,35 @@ ol.record{list-style:none;margin:44px 0 0;padding:0}
 .rec .rec-when .tbc{display:inline;border:0;padding:0;margin:0;background:none;font-size:clamp(26px,3.2vw,42px);line-height:1.08;font-style:italic;color:#969696}
 .rec{scroll-margin-top:110px}
 @media(max-width:700px){.rec{grid-template-columns:1fr}.rec .rec-when{margin-bottom:14px}}
+/* one set of quote marks: the pages type their own, so the browser's are off everywhere */
+q{quotes:none}q::before,q::after{content:none}
+/* the talk: its thumbnail in black and white, color on the way to play */
+.poster{position:absolute;inset:0;display:block;overflow:hidden;color:#FFFFFF}
+.poster img{display:block;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.05);transition:filter .5s,transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.poster:hover img,.poster:focus-visible img{filter:none;transform:scale(1.02)}
+.play{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:#000000;border:1.5px solid #FFFFFF;display:grid;place-items:center;transition:transform .25s}
+.play svg{margin-left:3px}.poster:hover .play{transform:scale(1.08)}
+.rec q{display:block;max-width:34em;margin-top:18px;font-style:italic;font-size:22px;line-height:1.35}.rec q + .k{margin-top:6px}.rec .tbc{margin-top:12px}
+.rec .inline{margin:22px 0 6px}
+/* gaps she still has to fill: a quiet line, never an empty box */
+.soon{margin-top:16px;font-size:15px;font-style:italic;color:var(--source)}
+#soon{margin-top:var(--gap)}
+/* closer together */
+.pagehead{padding-top:clamp(44px,6vw,88px);padding-bottom:clamp(36px,4.5vw,64px)}.pagehead .lede{margin-top:22px}
+.chap{padding-top:clamp(52px,6vw,88px)}
+.panel .w{min-height:0;padding-top:var(--gap);padding-bottom:var(--gap);align-items:start}
+.fbar{margin-top:clamp(36px,5vw,64px)}footer{padding-top:clamp(40px,5vw,64px)}
+.wall{min-height:0;columns:auto;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px clamp(24px,4vw,56px);align-items:end}
+.wall figure{margin:0}
+.contact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:40px clamp(32px,6vw,96px);align-items:center;padding-top:clamp(44px,5vw,72px);padding-bottom:var(--gap)}
+.contact .roles{margin-top:36px}
+@media(max-width:860px){.contact{grid-template-columns:1fr}.contact .portrait{max-width:420px;order:-1}.play{width:64px;height:64px;margin:-32px 0 0 -32px}}
+@media(max-width:700px){.wall{grid-template-columns:1fr;gap:36px}}
+/* a gentle rise as each part reaches the screen. The script adds these classes, so nothing hides without it. */
+.rise{opacity:0;translate:0 18px;transition:opacity .8s ease-out,translate .8s cubic-bezier(.2,.7,.2,1)}
+.rise.in{opacity:1;translate:none}
+@media(prefers-reduced-motion:reduce){.rise{opacity:1;translate:none}.poster:hover img{transform:none}}
+@media print{.rise{opacity:1!important;translate:none!important}}
 .cvsheet{display:none}
 @media print{
   @page{size:letter;margin:12mm 14mm}
