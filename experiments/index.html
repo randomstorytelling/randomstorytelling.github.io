@@ -110,6 +110,12 @@
     [data-film-mode=touch] .hv > *:not(.hvid),[data-film-mode=touch] .hv .pr > *{transition:opacity .35s ease,color .35s ease}
     [data-film-mode=touch] .hv.is-on > *:not(.hvid):not(.pr),[data-film-mode=touch] .hv.is-on .pr > *:not(a){opacity:0}
   }
+  /* while a film plays the whole block opens its main link, and that link stays lightly highlighted (Lawrence 2026-12-15) */
+  [data-film-mode=hover] .row.hv .cta:first-of-type::after{content:"";position:absolute;inset:0}
+  [data-film-mode=hover] .row.hv .cta + .cta{position:relative;z-index:1}
+  .row.hv .cta:first-of-type{transition:background .25s,box-shadow .25s}
+  [data-film-mode=hover] .row.hv.is-on .cta:first-of-type{background:#DEDEDE;box-shadow:-7px 0 0 7px #DEDEDE}
+  [data-film-mode=touch] .row.hv.is-on .cta:first-of-type{background:rgba(255,255,255,.22);box-shadow:0 0 0 7px rgba(255,255,255,.22)}
   /* no script: no films */
   html:not([data-film-mode]) .hvid{display:none}
   .pr{grid-column:4;text-align:right;font-size:18px;font-weight:500;letter-spacing:-.02em;line-height:1.25}
@@ -195,7 +201,6 @@
 </style>
 <style>
   h1.pmark{font-weight:700;font-size:clamp(15px,4.6vw,56px);line-height:1.15;letter-spacing:.06em}
-  h2.pmark.sec{font-weight:700;font-size:clamp(15px,4.6vw,56px);line-height:1.15;letter-spacing:.06em;margin:clamp(72px,9vw,140px) 0 clamp(20px,2.4vw,36px)}
   /* most of these films are white app screens: a darker veil keeps the white links readable on a phone */
   [data-film-mode=touch] #index .hvid::after{background:linear-gradient(to bottom,rgba(0,0,0,.4),rgba(0,0,0,.78))}
 </style>
@@ -258,12 +263,11 @@
       <div class="pr"><span class="kv"><em>Product</em>Life as a role playing game</span><span class="kv"><em>Industry</em>Personal growth</span><span class="kv"><em>Skill you keep</em>Building daily habits</span>
         <a class="cta" href="https://protagonist-db3fd.web.app/" target="_blank" rel="noopener">Play &rarr;</a></div>
     </div>
-    <h2 class="pmark sec">Personal brand websites</h2>
     <div class="row hv" id="drcherylruckerwhitaker">
       <div class="hvid" data-film="/brand/films/experiments/drcherylruckerwhitaker.mp4"><img src="/brand/films/experiments/drcherylruckerwhitaker.jpg" alt="" loading="lazy" decoding="async"></div>
-      <div class="n">01</div>
+      <div class="n">07</div>
       <div><div class="nm"><a href="/drcherylruckerwhitaker/">Dr. Cheryl Rucker-Whitaker</a></div></div>
-      <div class="pr"><span class="kv"><em>Product</em>Website</span><span class="kv"><em>Industry</em>Health equity</span>
+      <div class="pr"><span class="kv"><em>Product</em>Personal brand website</span><span class="kv"><em>Industry</em>Healthcare</span>
         <a class="cta" href="/drcherylruckerwhitaker/">Open &rarr;</a></div>
     </div>
   </div>
