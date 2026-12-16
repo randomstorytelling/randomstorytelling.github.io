@@ -56,8 +56,9 @@ document.documentElement.classList.add('js');
     up.forEach(function (e) { e.classList.add('rise'); (e.closest('footer') ? end : ro).observe(e); });
   }
   /* The piano in the footer. A Steinway D concert grand, recorded at Princeton from the audience's seat (sound/CREDIT.txt). Five recordings cover the
-     octave: every key is one of them or a half step away. A mouse plays on the way down. A finger plays on the tap, so scrolling past the keys stays quiet. */
-  var ac = null, room = null, last = 0, TAPE = [], ringing = [], HALF = Math.pow(2, 1 / 12);
+     octave: every key is one of them or a half step away. Every finger is followed on its own, so chords work. A mouse plays at once; a finger plays
+     after it has rested a moment or on the lift, whichever is first, so scrolling past the keys stays quiet. */
+  var ac = null, room = null, last = 0, TAPE = [], ringing = [], held = {}, newest = {}, TOGETHER = 150, HALF = Math.pow(2, 1 / 12);
   /* from C up to B: which recording, and how many half steps to move it */
   var KEYS = [[0, 0], [0, 1], [1, -1], [1, 0], [1, 1], [2, -1], [2, 0], [2, 1], [3, -1], [3, 0], [3, 1], [4, -1]];
   /* fetched as the reader nears the footer, so the first note is there when a key goes down */
@@ -70,37 +71,46 @@ document.documentElement.classList.add('js');
     });
     TAPE[i].catch(function () { TAPE[i] = null; }); return TAPE[i];
   }
-  function strike(n) {
-    var A = window.AudioContext || window.webkitAudioContext; if (!A || !window.fetch) return;
+  function strike(i) {
+    var A = window.AudioContext || window.webkitAudioContext, n = KEYS[i]; if (!A || !window.fetch) return;
     if (!ac) { ac = new A(); room = ac.createDynamicsCompressor(); room.threshold.value = -10; room.ratio.value = 4; room.connect(ac.destination); }
-    if (ac.state !== 'running') ac.resume();
-    var me = ++last, at = Date.now();
+    wake(); var at = last = newest[i] = performance.now();
     tape(n[0]).then(function (t) {
-      /* while a recording is still on its way, only the newest press counts, and not if it was long ago */
-      if (me !== last || Date.now() - at > 1500) return;
+      /* while a recording is still on its way, only the newest press or chord counts, each key once, and not if it was long ago */
+      if (newest[i] !== at || last - at > TOGETHER || performance.now() - at > 1500) return;
       var now = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain();
-      /* a new key lets the one before it go, the way a damper falls back on the string */
-      ringing.forEach(function (o) { o.gain.setTargetAtTime(0, now, .22); }); ringing = [g];
+      /* keys held down, or pressed together, ring together. A key already let go stops when the next one is played, the way a damper falls back on the string */
+      ringing = ringing.filter(function (o) { if (o.i !== i && (held[o.i] || at - o.at < TOGETHER)) return true; o.g.gain.setTargetAtTime(0, now, o.i === i ? .04 : .22); o.s.stop(now + 2); return false; });
+      ringing.push({ i: i, at: at, g: g, s: s });
       s.buffer = t.b; s.playbackRate.value = Math.pow(HALF, n[1]); g.gain.value = .9; s.connect(g); g.connect(room); s.start(now, t.from);
     }).catch(function () {});
   }
-  function press(e) {
-    if (!e.target.closest) return; var k = e.target.closest('.key, .sharp'); if (k && !e.button && !e.target.closest('a')) play(k);
-  }
+  function wake() { if (ac && ac.state !== 'running') ac.resume(); }
   function play(k) {
-    strike(KEYS[+k.getAttribute('data-n')]); document.dispatchEvent(new Event('pianokey'));
-    k.classList.add('down'); clearTimeout(k.up); k.up = setTimeout(function () { k.classList.remove('down'); }, 150);
+    var i = +k.getAttribute('data-n'); held[i] = true; strike(i); document.dispatchEvent(new Event('pianokey'));
+    k.classList.add('down'); k.since = performance.now();
   }
-  /* from a keyboard: Tab to the piano, then 1 to 7 play the white keys. Delegated, because pages swap in place */
-  document.addEventListener('keydown', function (e) {
-    var p = e.target.closest && e.target.closest('.keys'); if (!p || e.target !== p || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !/^[1-7]$/.test(e.key)) return; play(p.querySelectorAll('.key')[e.key - 1]);
+  function lift(k) { held[k.getAttribute('data-n')] = false; clearTimeout(k.up); k.up = setTimeout(function () { if (!held[k.getAttribute('data-n')]) k.classList.remove('down'); }, Math.max(0, 150 - (performance.now() - k.since))); }
+  var hands = {};  /* one entry for each finger, mouse or number key that is down */
+  function begin(id, k) { end(id); hands[id] = { k: k }; play(k); }
+  function end(id) { var h = hands[id]; if (!h) return; delete hands[id]; clearTimeout(h.wait); if (h.wait && !h.on) return; for (var o in hands) if (hands[o].k === h.k) return; lift(h.k); }
+  document.addEventListener('pointerdown', function (e) {
+    var k = e.target.closest && e.target.closest('.key, .sharp'); if (!k || e.button || e.target.closest('a')) return;
+    if (e.pointerType !== 'touch') { begin('m', k); return; }
+    var h = hands[e.pointerId] = { k: k, x: e.clientX, y: e.clientY, on: false }; h.wait = setTimeout(function () { if (ac && ac.state === 'running') { h.on = true; play(k); } }, 50);
   });
+  document.addEventListener('pointermove', function (e) { var h = hands[e.pointerId]; if (h && h.wait && !h.on && Math.abs(e.clientX - h.x) + Math.abs(e.clientY - h.y) > 8) end(e.pointerId); });
+  document.addEventListener('pointerup', function (e) { var id = e.pointerType === 'touch' ? e.pointerId : 'm', h = hands[id]; if (h && h.wait && !h.on) { clearTimeout(h.wait); h.on = true; play(h.k); } end(id); });
+  document.addEventListener('pointercancel', function (e) { end(e.pointerType === 'touch' ? e.pointerId : 'm'); });
+  /* iPhones let sound begin only as a finger lifts, so until it is running each key waits for the lift */
+  document.addEventListener('touchend', wake, { passive: true });
+  /* from a keyboard: Tab to the piano, then 1 to 7 play the white keys, several at once too. Delegated, because pages swap in place */
+  document.addEventListener('keydown', function (e) {
+    var p = e.target.closest && e.target.closest('.keys'); if (!p || e.target !== p || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !/^[1-7]$/.test(e.key)) return; begin('k' + e.key, p.querySelectorAll('.key')[e.key - 1]);
+  });
+  document.addEventListener('keyup', function (e) { end('k' + e.key); });
+  addEventListener('blur', function () { Object.keys(hands).forEach(end); });
   var keys = document.querySelector('.piano'); if (keys && sees) { var near = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { near.disconnect(); [0, 1, 2, 3, 4].forEach(tape); } }, { rootMargin: '700px 0px' }); near.observe(keys); }
-  var byMouse = false;
-  document.addEventListener('pointerdown', function (e) { byMouse = e.pointerType === 'mouse'; if (byMouse) press(e); });
-  document.addEventListener('click', function (e) { if (!byMouse) press(e); });
-  /* iPhones show the pressed look of a key only when the page listens for touches */
-  document.addEventListener('touchstart', function () {}, { passive: true });
   page(); if (location.hash === '#print') setTimeout(cv, 700);
 
   /* From page to page. The next page is fetched and put in place of this one; the menu, the footer and the player stay. If anything fails, the link opens the ordinary way. */

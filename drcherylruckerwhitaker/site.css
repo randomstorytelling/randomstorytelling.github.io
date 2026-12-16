@@ -408,13 +408,13 @@ h1.fest{max-width:560px}
 .piano .clock,.piano .clock *{white-space:normal}.piano .clock time{white-space:nowrap}
 .keys:focus-visible{outline:2px solid #000000;outline-offset:-4px}
 .keys{position:relative;display:grid;grid-template-columns:repeat(7,1fr);padding-bottom:6px;border-top:1px solid #000000;filter:drop-shadow(0 10px 14px rgba(0,0,0,.10));clip-path:inset(0 -30px -40px)}
-.key{display:flex;justify-content:center;align-items:flex-end;min-width:0;height:340px;padding-bottom:var(--lip);cursor:pointer;touch-action:manipulation;border:solid #BEBEBC;border-width:0 1px 1px 0;border-radius:0 0 8px 8px;background:linear-gradient(#FFFFFF 70%,#F7F7F6);box-shadow:inset 0 -7px 0 #ECECEA,inset 0 -8px 0 #D6D6D3;transition:translate .1s ease-out,box-shadow .1s ease-out}
+.key{display:flex;justify-content:center;align-items:flex-end;min-width:0;height:340px;padding-bottom:var(--lip);cursor:pointer;touch-action:pan-y;border:solid #BEBEBC;border-width:0 1px 1px 0;border-radius:0 0 8px 8px;background:linear-gradient(#FFFFFF 70%,#F7F7F6);box-shadow:inset 0 -7px 0 #ECECEA,inset 0 -8px 0 #D6D6D3;transition:translate .1s ease-out,box-shadow .1s ease-out}
 .key:first-child{border-left-width:1px}
-.key:active:not(:has(a:active)),.key.down{translate:0 5px;box-shadow:inset 0 -2px 0 #ECECEA,inset 0 -3px 0 #D6D6D3}
+.key.down{translate:0 5px;box-shadow:inset 0 -2px 0 #ECECEA,inset 0 -3px 0 #D6D6D3}
 .key a{position:relative;padding-bottom:3px;border-bottom:1px solid #000000;font-size:clamp(14px,1.5vw,17px);font-weight:500;line-height:1.4;max-width:calc(100% - 8px);overflow-wrap:anywhere;text-align:center}
 .key a::before{content:"";position:absolute;inset:-12px -8px -8px}
-.sharp{position:absolute;z-index:2;top:0;left:calc(var(--w) * (var(--p) - .28));width:calc(var(--w) * .56);height:var(--bh);border-radius:0 0 5px 5px;cursor:pointer;touch-action:manipulation;background:linear-gradient(90deg,#000000,#2B2B2B 18%,#141414 60%,#000000);box-shadow:0 5px 9px rgba(0,0,0,.28),inset 0 -9px 0 #060606,inset 0 -10px 0 #4A4A4A;transition:box-shadow .1s ease-out}
-.sharp:active,.sharp.down{box-shadow:0 2px 4px rgba(0,0,0,.35),inset 0 -4px 0 #060606,inset 0 -5px 0 #4A4A4A}
+.sharp{position:absolute;z-index:2;top:0;left:calc(var(--w) * (var(--p) - .28));width:calc(var(--w) * .56);height:var(--bh);border-radius:0 0 5px 5px;cursor:pointer;touch-action:pan-y;background:linear-gradient(90deg,#000000,#2B2B2B 18%,#141414 60%,#000000);box-shadow:0 5px 9px rgba(0,0,0,.28),inset 0 -9px 0 #060606,inset 0 -10px 0 #4A4A4A;transition:box-shadow .1s ease-out}
+.sharp.down{box-shadow:0 2px 4px rgba(0,0,0,.35),inset 0 -4px 0 #060606,inset 0 -5px 0 #4A4A4A}
 /* on a phone a key is about a finger wide, so the word runs up the key */
 @media(max-width:700px){.piano{--bh:150px;--lip:62px;margin-left:-8px;margin-right:-8px}.board{padding-left:8px;padding-right:8px}.key{height:336px}.key a{max-width:none;white-space:nowrap;line-height:1.1;writing-mode:vertical-rl;rotate:180deg;padding:0 0 0 3px;border-bottom:0;border-left:1px solid #000000;font-size:15px}.key a::before{inset:-8px -9px -10px}}
 @media(prefers-reduced-motion:reduce){.key,.sharp{transition:none}}
