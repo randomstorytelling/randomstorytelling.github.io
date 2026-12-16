@@ -384,6 +384,7 @@ q{quotes:none}q::before,q::after{content:none}
 .mu-rec i{position:absolute;inset:50px;border-radius:50%;background:#262626 center/auto 100% no-repeat;animation:spin 7s linear infinite paused}
 .mu-rec i::after{content:"";position:absolute;inset:calc(50% - 4px);border-radius:50%;background:#FFFFFF;box-shadow:0 0 0 1px #000000}
 .mu.out .mu-rec{visibility:visible;translate:calc(-1 * var(--out)) 0;transition:translate .6s cubic-bezier(.2,.7,.2,1)}.mu.on .mu-rec i{animation-play-state:running}
+@media(max-width:560px){.mu.hush .mu-t{max-width:none}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:560px){.mu{--out:min(150px,calc(100vw - 236px))}}
 @keyframes mueq{from{height:3px}to{height:12px}}
