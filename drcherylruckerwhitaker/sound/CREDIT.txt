@@ -1,0 +1,5 @@
+Steinway D grand piano, notes C4, D#4, F#4, A4 and C5 (velocity 10).
+From "bitKlavier Grand Sample Library - House ORTF Mic Image" by Matthew Wang, Andres Villalta, Jeffrey Gordon, Katie Chou, Christien Ayers and Daniel Trueman, Princeton University, 2022.
+https://doi.org/10.34770/5d16-w750
+License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Changes: shortened to six and a half seconds with a fade, leveled and made louder, saved as AAC. The notes in between are these five, shifted a half step.

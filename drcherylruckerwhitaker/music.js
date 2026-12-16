@@ -1,13 +1,13 @@
 /* The floating player. Same idea as the one on vybrancelabs.co: a small glass card that follows the reader from page to page.
-   It opens as a glass card with the square album cover and starts by itself. Browsers hold back sound until the reader touches the page, so then it plays
-   silently, says "Tap for sound", and the first tap anywhere brings the sound in from where the song should be. Pausing or closing is remembered. YouTube's rules: its window stays visible while it plays, and at 200 by 200 at least. So the cover is 200 by 200, it folds to the pill when paused, and closing pauses it.
+   It stays out of the way until the reader presses Play the set or picks a song; from then on it follows them, until they close it. Nothing is asked of YouTube before that.
+   If the browser still holds the sound back, it plays silently, says "Tap for sound", and the first tap anywhere brings the sound in from where the song should be. Pausing or closing is remembered. YouTube's rules: its window stays visible while it plays, and at 200 by 200 at least. So the cover is 200 by 200, it folds to the pill when paused, and closing pauses it.
    The set comes from set.json through the build. A track has either an id (YouTube) or a src (a file we are cleared to host). */
 (function () {
   var data = document.getElementById('set'); if (!data) return;
-  var T = JSON.parse(data.textContent), KEY = 'crw-music-2', S = { i: 0, t: 0, on: !matchMedia('(prefers-reduced-motion: reduce)').matches, shut: false };
+  var T = JSON.parse(data.textContent), KEY = 'crw-music-3', S = { i: 0, t: 0, on: false, shut: true };
   try { S = Object.assign(S, JSON.parse(sessionStorage.getItem(KEY)) || {}); } catch (x) {}
   if (!(S.i >= 0 && S.i < T.length)) S.i = 0;
-  var yt = null, ready = false, loading = false, au = null, playing = false, misses = 0, wait = 0, hush = false, from = 0, rest = 0, turning = false, asked = 0, no = false, quiet = 0;
+  var yt = null, ready = false, loading = false, au = null, playing = false, misses = 0, wait = 0, hush = false, from = 0, rest = 0, turning = false, asked = 0, no = false, quiet = 0, held = false;
   var I = { play: '<polygon points="6,3 20,12 6,21"/>', pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>', next: '<polygon points="4,4 16,12 4,20"/><rect x="17.4" y="4" width="2.6" height="16"/>' };
   function svg(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
   var box = document.createElement('section'); box.className = 'mu'; box.setAttribute('aria-label', 'Music player');
@@ -37,7 +37,7 @@
   box.addEventListener('keydown', function (e) { var d = { ArrowLeft: [20, 0], ArrowRight: [-20, 0], ArrowUp: [0, 20], ArrowDown: [0, -20] }[e.key]; if (!d) return; e.preventDefault(); var p = spot(); S.r = p.r + d[0]; S.b = p.b + d[1]; place(); p = spot(); S.r = p.r; S.b = p.b; save(); });
   addEventListener('resize', place);
   function draw() {
-    box.hidden = S.shut; document.documentElement.classList.toggle('has-mu', !S.shut);
+    box.hidden = S.shut; document.documentElement.classList.toggle('has-mu', !S.shut); document.documentElement.classList.toggle('has-card', !S.shut && !win.hidden);
     box.classList.toggle('win', !win.hidden);
     box.classList.toggle('on', playing); P.innerHTML = svg(playing ? 'pause' : 'play'); P.setAttribute('aria-label', playing ? 'Pause' : 'Play the music');
     box.classList.toggle('hush', hush || no); P.setAttribute('aria-label', hush ? 'Turn the sound on' : playing ? 'Pause' : 'Play the music'); if (hush) P.innerHTML = svg('play');
@@ -59,6 +59,7 @@
   }
   /* turning = a song is being put on; pauses YouTube reports during that are not the reader's */
   function sounding() {
+    if (held) { yt.pauseVideo(); return; }
     clearTimeout(rest); clearTimeout(quiet); quiet = 0; no = false; if (!S.on && (turning || win.hidden)) { turning = false; yt.pauseVideo(); return; }
     turning = false; S.on = true; win.hidden = false; state(true);
   }
@@ -76,13 +77,13 @@
   }
   function sound() { hush = false; asked = Date.now(); S.t = from; S.on = true; yt.unMute(); yt.seekTo(from, true); yt.playVideo(); draw(); save(); }
   function start() {
-    var k = T[S.i]; clearTimeout(quiet); quiet = 0; S.on = true; S.shut = false; no = false; clearTimeout(wait);
+    var k = T[S.i]; clearTimeout(quiet); quiet = 0; held = false; S.on = true; S.shut = false; no = false; clearTimeout(wait);
     if (k.src) { if (ready) yt.pauseVideo(); win.hidden = true; if (!au) { au = new Audio(); au.onplay = function () { state(true); }; au.onpause = function () { if (!au.ended) state(false); }; au.onended = step; au.onerror = failed; }
       au.src = data.getAttribute('data-base') + k.src; au.currentTime = S.t; au.play().catch(function () { state(false); });
     } else { if (au) au.pause(); win.hidden = false; if (ready) begin(); else load(); }
     draw(); save();
   }
-  function stop() { clearTimeout(quiet); quiet = 0; S.on = false; no = false; clearTimeout(wait); if (ready) yt.pauseVideo(); if (au) au.pause(); playing = false; fold(); }
+  function stop() { clearTimeout(quiet); quiet = 0; held = false; S.on = false; no = false; clearTimeout(wait); if (ready) yt.pauseVideo(); if (au) au.pause(); playing = false; fold(); }
   /* once the music is paused the video folds away and only the pill stays */
   function fold() { win.hidden = true; state(false); }
   function where() { var k = T[S.i]; try { S.t = k.src ? (au ? au.currentTime : S.t) : (ready && playing ? yt.getCurrentTime() : S.t); } catch (x) {} }
@@ -111,9 +112,9 @@
   /* when someone plays the piano keys in the footer, the song waits, then comes back where it was */
   document.addEventListener('pianokey', function () {
     if (!playing || hush || turning || !ready || !T[S.i].id) return;
-    if (!quiet) { where(); yt.pauseVideo(); } clearTimeout(quiet);
+    if (!quiet) where(); held = true; yt.pauseVideo(); clearTimeout(quiet);
     quiet = setTimeout(function () {
-      yt.playVideo();
+      held = false; yt.playVideo();
       /* a browser that will not start it again by itself: say so, a tap on the cover works */
       quiet = setTimeout(function () { quiet = 0; if (S.on && yt.getPlayerState() !== 1) { no = true; state(false); } }, 2500);
     }, 2500);

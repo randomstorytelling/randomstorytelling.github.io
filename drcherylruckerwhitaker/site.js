@@ -46,7 +46,7 @@ document.documentElement.classList.add('js');
     /* first the parts that rise as a group, then every piece of text or picture no group covers, all the way down to the last line */
     var low = function (e) { return e.getBoundingClientRect().top > innerHeight && !e.closest('.cvsheet, dialog'); };
     var up = all('main .say, main .film, main .facts, main .rows > li, main .rec, main .nums > li, main .cards, main .quote, main .list > li, main .cols > div, main .gl > div, main .split > div, main details, main .roles > li, main .portrait, main .lede').filter(function (e) { return !(e.parentNode.closest('.rec')) && low(e); });
-    all('main figure, main blockquote, main p, main h2, main h3, main li, main dd, main dt, main figcaption, main .k, main .cta, main .src, main .tr > *, main .voice, footer .k, footer .els, footer .piano, footer .by').forEach(function (e) {
+    all('main figure, main blockquote, main p, main h2, main h3, main li, main dd, main dt, main figcaption, main .k, main .cta, main .src, main .tr > *, main .voice, footer .piano, footer .by').forEach(function (e) {
       if (low(e) && !up.some(function (u) { return u === e || u.contains(e) || e.contains(u); })) up.push(e);
     });
     /* the area counted as seen reaches far above the screen, so a fast scroll or a jump link can never leave a part hidden */
@@ -55,25 +55,47 @@ document.documentElement.classList.add('js');
     var ro = seen('-6%'), end = seen('0px');
     up.forEach(function (e) { e.classList.add('rise'); (e.closest('footer') ? end : ro).observe(e); });
   }
-  /* The piano in the footer. The sound is made here, no file: a struck string is a stack of overtones, and the higher ones fade first.
-     A mouse plays on the way down. A finger plays on the tap, so scrolling past the keys stays quiet. */
-  var ac = null, room = null, NOTE = [261.63, 293.66, 329.63], SHARP = [277.18, 311.13];
-  function strike(f) {
-    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    if (!ac) { ac = new A(); room = ac.createDynamicsCompressor(); room.connect(ac.destination); }
-    if (ac.state !== 'running') ac.resume();
-    var t = ac.currentTime + .005, g = ac.createGain(); g.gain.value = .42; g.connect(room);
-    [1, .52, .3, .2, .11, .07, .04].forEach(function (v, i) {
-      var n = i + 1, o = ac.createOscillator(), e = ac.createGain(), len = 2.4 / (1 + i * .55); o.frequency.value = f * n * Math.sqrt(1 + .0004 * n * n);
-      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v, t + .006); e.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(e); e.connect(g); o.start(t); o.stop(t + len + .05);
+  /* The piano in the footer. A Steinway D concert grand, recorded at Princeton from the audience's seat (sound/CREDIT.txt). Five recordings cover the
+     octave: every key is one of them or a half step away. A mouse plays on the way down. A finger plays on the tap, so scrolling past the keys stays quiet. */
+  var ac = null, room = null, last = 0, TAPE = [], ringing = [], HALF = Math.pow(2, 1 / 12);
+  /* from C up to B: which recording, and how many half steps to move it */
+  var KEYS = [[0, 0], [0, 1], [1, -1], [1, 0], [1, 1], [2, -1], [2, 0], [2, 1], [3, -1], [3, 0], [3, 1], [4, -1]];
+  /* fetched as the reader nears the footer, so the first note is there when a key goes down */
+  function tape(i) {
+    if (!TAPE[i]) TAPE[i] = fetch(base + 'sound/' + 'steinway-' + ['c4', 'ds4', 'fs4', 'a4', 'c5'][i] + '.m4a').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (d) {
+      var O = window.OfflineAudioContext || window.webkitOfflineAudioContext; return new Promise(function (y, n) { new O(2, 1, 44100).decodeAudioData(d, y, n); });
+    }).then(function (b) {
+      /* some browsers leave a sliver of silence in front: find where the hammer lands */
+      var x = b.getChannelData(0), k = 0; while (k < x.length && Math.abs(x[k]) < .012) k++; return { b: b, from: Math.max(0, k / b.sampleRate - .004) };
     });
+    TAPE[i].catch(function () { TAPE[i] = null; }); return TAPE[i];
+  }
+  function strike(n) {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A || !window.fetch) return;
+    if (!ac) { ac = new A(); room = ac.createDynamicsCompressor(); room.threshold.value = -10; room.ratio.value = 4; room.connect(ac.destination); }
+    if (ac.state !== 'running') ac.resume();
+    var me = ++last, at = Date.now();
+    tape(n[0]).then(function (t) {
+      /* while a recording is still on its way, only the newest press counts, and not if it was long ago */
+      if (me !== last || Date.now() - at > 1500) return;
+      var now = ac.currentTime, s = ac.createBufferSource(), g = ac.createGain();
+      /* a new key lets the one before it go, the way a damper falls back on the string */
+      ringing.forEach(function (o) { o.gain.setTargetAtTime(0, now, .22); }); ringing = [g];
+      s.buffer = t.b; s.playbackRate.value = Math.pow(HALF, n[1]); g.gain.value = .9; s.connect(g); g.connect(room); s.start(now, t.from);
+    }).catch(function () {});
   }
   function press(e) {
-    if (!e.target.closest) return; var k = e.target.closest('.key, .sharp'); if (!k || e.button || e.target.closest('a')) return;
-    var same = [].filter.call(k.parentNode.children, function (x) { return x.className.split(' ')[0] === k.className.split(' ')[0]; });
-    strike((k.classList.contains('sharp') ? SHARP : NOTE)[same.indexOf(k)]); document.dispatchEvent(new Event('pianokey'));
+    if (!e.target.closest) return; var k = e.target.closest('.key, .sharp'); if (k && !e.button && !e.target.closest('a')) play(k);
+  }
+  function play(k) {
+    strike(KEYS[+k.getAttribute('data-n')]); document.dispatchEvent(new Event('pianokey'));
     k.classList.add('down'); clearTimeout(k.up); k.up = setTimeout(function () { k.classList.remove('down'); }, 150);
   }
+  /* from a keyboard: Tab to the piano, then 1 to 7 play the white keys. Delegated, because pages swap in place */
+  document.addEventListener('keydown', function (e) {
+    var p = e.target.closest && e.target.closest('.keys'); if (!p || e.target !== p || e.repeat || e.metaKey || e.ctrlKey || e.altKey || !/^[1-7]$/.test(e.key)) return; play(p.querySelectorAll('.key')[e.key - 1]);
+  });
+  var keys = document.querySelector('.piano'); if (keys && sees) { var near = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { near.disconnect(); [0, 1, 2, 3, 4].forEach(tape); } }, { rootMargin: '700px 0px' }); near.observe(keys); }
   var byMouse = false;
   document.addEventListener('pointerdown', function (e) { byMouse = e.pointerType === 'mouse'; if (byMouse) press(e); });
   document.addEventListener('click', function (e) { if (!byMouse) press(e); });
