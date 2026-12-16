@@ -46,7 +46,7 @@ document.documentElement.classList.add('js');
     /* first the parts that rise as a group, then every piece of text or picture no group covers, all the way down to the last line */
     var low = function (e) { return e.getBoundingClientRect().top > innerHeight && !e.closest('.cvsheet, dialog'); };
     var up = all('main .say, main .film, main .facts, main .rows > li, main .rec, main .nums > li, main .cards, main .quote, main .list > li, main .cols > div, main .gl > div, main .split > div, main details, main .roles > li, main .portrait, main .lede').filter(function (e) { return !(e.parentNode.closest('.rec')) && low(e); });
-    all('main figure, main blockquote, main p, main h2, main h3, main li, main dd, main dt, main figcaption, main .k, main .cta, main .src, main .tr > *, main .voice, footer .k, footer .els, footer .fbar > div, footer .by').forEach(function (e) {
+    all('main figure, main blockquote, main p, main h2, main h3, main li, main dd, main dt, main figcaption, main .k, main .cta, main .src, main .tr > *, main .voice, footer .k, footer .els, footer .piano, footer .by').forEach(function (e) {
       if (low(e) && !up.some(function (u) { return u === e || u.contains(e) || e.contains(u); })) up.push(e);
     });
     /* the area counted as seen reaches far above the screen, so a fast scroll or a jump link can never leave a part hidden */
@@ -55,6 +55,30 @@ document.documentElement.classList.add('js');
     var ro = seen('-6%'), end = seen('0px');
     up.forEach(function (e) { e.classList.add('rise'); (e.closest('footer') ? end : ro).observe(e); });
   }
+  /* The piano in the footer. The sound is made here, no file: a struck string is a stack of overtones, and the higher ones fade first.
+     A mouse plays on the way down. A finger plays on the tap, so scrolling past the keys stays quiet. */
+  var ac = null, room = null, NOTE = [261.63, 293.66, 329.63], SHARP = [277.18, 311.13];
+  function strike(f) {
+    var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+    if (!ac) { ac = new A(); room = ac.createDynamicsCompressor(); room.connect(ac.destination); }
+    if (ac.state !== 'running') ac.resume();
+    var t = ac.currentTime + .005, g = ac.createGain(); g.gain.value = .42; g.connect(room);
+    [1, .52, .3, .2, .11, .07, .04].forEach(function (v, i) {
+      var n = i + 1, o = ac.createOscillator(), e = ac.createGain(), len = 2.4 / (1 + i * .55); o.frequency.value = f * n * Math.sqrt(1 + .0004 * n * n);
+      e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(v, t + .006); e.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(e); e.connect(g); o.start(t); o.stop(t + len + .05);
+    });
+  }
+  function press(e) {
+    if (!e.target.closest) return; var k = e.target.closest('.key, .sharp'); if (!k || e.button || e.target.closest('a')) return;
+    var same = [].filter.call(k.parentNode.children, function (x) { return x.className.split(' ')[0] === k.className.split(' ')[0]; });
+    strike((k.classList.contains('sharp') ? SHARP : NOTE)[same.indexOf(k)]); document.dispatchEvent(new Event('pianokey'));
+    k.classList.add('down'); clearTimeout(k.up); k.up = setTimeout(function () { k.classList.remove('down'); }, 150);
+  }
+  var byMouse = false;
+  document.addEventListener('pointerdown', function (e) { byMouse = e.pointerType === 'mouse'; if (byMouse) press(e); });
+  document.addEventListener('click', function (e) { if (!byMouse) press(e); });
+  /* iPhones show the pressed look of a key only when the page listens for touches */
+  document.addEventListener('touchstart', function () {}, { passive: true });
   page(); if (location.hash === '#print') setTimeout(cv, 700);
 
   /* From page to page. The next page is fetched and put in place of this one; the menu, the footer and the player stay. If anything fails, the link opens the ordinary way. */

@@ -7,7 +7,7 @@
   var T = JSON.parse(data.textContent), KEY = 'crw-music-2', S = { i: 0, t: 0, on: !matchMedia('(prefers-reduced-motion: reduce)').matches, shut: false };
   try { S = Object.assign(S, JSON.parse(sessionStorage.getItem(KEY)) || {}); } catch (x) {}
   if (!(S.i >= 0 && S.i < T.length)) S.i = 0;
-  var yt = null, ready = false, loading = false, au = null, playing = false, misses = 0, wait = 0, hush = false, from = 0, rest = 0, turning = false, asked = 0, no = false;
+  var yt = null, ready = false, loading = false, au = null, playing = false, misses = 0, wait = 0, hush = false, from = 0, rest = 0, turning = false, asked = 0, no = false, quiet = 0;
   var I = { play: '<polygon points="6,3 20,12 6,21"/>', pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>', next: '<polygon points="4,4 16,12 4,20"/><rect x="17.4" y="4" width="2.6" height="16"/>' };
   function svg(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
   var box = document.createElement('section'); box.className = 'mu'; box.setAttribute('aria-label', 'Music player');
@@ -59,12 +59,12 @@
   }
   /* turning = a song is being put on; pauses YouTube reports during that are not the reader's */
   function sounding() {
-    clearTimeout(rest); no = false; if (!S.on && (turning || win.hidden)) { turning = false; yt.pauseVideo(); return; }
+    clearTimeout(rest); clearTimeout(quiet); quiet = 0; no = false; if (!S.on && (turning || win.hidden)) { turning = false; yt.pauseVideo(); return; }
     turning = false; S.on = true; win.hidden = false; state(true);
   }
   /* a real pause outlives the page; leaving the page does not, so wait a moment before remembering it */
   function resting() {
-    if (turning) return;
+    if (turning || quiet) return;
     /* some phones stop the video the moment sound is asked for from outside it. That is not the reader pausing: keep the video in view, a tap on it always works */
     if (S.on && Date.now() - asked < 2500) { no = true; state(false); return; }
     state(false); clearTimeout(rest); rest = setTimeout(function () { if (!playing && !turning && S.on && !hush) { S.on = false; fold(); } }, 800); }
@@ -76,13 +76,13 @@
   }
   function sound() { hush = false; asked = Date.now(); S.t = from; S.on = true; yt.unMute(); yt.seekTo(from, true); yt.playVideo(); draw(); save(); }
   function start() {
-    var k = T[S.i]; S.on = true; S.shut = false; no = false; clearTimeout(wait);
+    var k = T[S.i]; clearTimeout(quiet); quiet = 0; S.on = true; S.shut = false; no = false; clearTimeout(wait);
     if (k.src) { if (ready) yt.pauseVideo(); win.hidden = true; if (!au) { au = new Audio(); au.onplay = function () { state(true); }; au.onpause = function () { if (!au.ended) state(false); }; au.onended = step; au.onerror = failed; }
       au.src = data.getAttribute('data-base') + k.src; au.currentTime = S.t; au.play().catch(function () { state(false); });
     } else { if (au) au.pause(); win.hidden = false; if (ready) begin(); else load(); }
     draw(); save();
   }
-  function stop() { S.on = false; no = false; clearTimeout(wait); if (ready) yt.pauseVideo(); if (au) au.pause(); playing = false; fold(); }
+  function stop() { clearTimeout(quiet); quiet = 0; S.on = false; no = false; clearTimeout(wait); if (ready) yt.pauseVideo(); if (au) au.pause(); playing = false; fold(); }
   /* once the music is paused the video folds away and only the pill stays */
   function fold() { win.hidden = true; state(false); }
   function where() { var k = T[S.i]; try { S.t = k.src ? (au ? au.currentTime : S.t) : (ready && playing ? yt.getCurrentTime() : S.t); } catch (x) {} }
@@ -94,7 +94,7 @@
   box.querySelector('.mu-n').addEventListener('click', step);
   box.querySelector('.mu-x').addEventListener('click', function () { where(); stop(); win.hidden = true; S.shut = true; draw(); save(); });
   /* the first tap anywhere brings the sound in, unless it closes the player, plays her talk or picks a song */
-  function first(e) { if (!hush || e.target.closest('.mu-x,.mu-p,[data-film],[data-track],[data-set]')) return; if (e.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|Escape|Arrow.*)$/.test(e.key)) return; sound(); }
+  function first(e) { if (!hush || e.target.closest('.mu-x,.mu-p,.key,.sharp,[data-film],[data-track],[data-set]')) return; if (e.type === 'keydown' && /^(Tab|Shift|Control|Alt|Meta|Escape|Arrow.*)$/.test(e.key)) return; sound(); }
   document.addEventListener('click', first, true); document.addEventListener('keydown', first, true);
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-track],[data-set]');
@@ -108,5 +108,15 @@
   addEventListener('pagehide', function () { where(); if (hush) S.t = from; save(); });
   function open() { if (S.on && !S.shut) start(); }
   document.addEventListener('newpage', draw);
+  /* when someone plays the piano keys in the footer, the song waits, then comes back where it was */
+  document.addEventListener('pianokey', function () {
+    if (!playing || hush || turning || !ready || !T[S.i].id) return;
+    if (!quiet) { where(); yt.pauseVideo(); } clearTimeout(quiet);
+    quiet = setTimeout(function () {
+      yt.playVideo();
+      /* a browser that will not start it again by itself: say so, a tap on the cover works */
+      quiet = setTimeout(function () { quiet = 0; if (S.on && yt.getPlayerState() !== 1) { no = true; state(false); } }, 2500);
+    }, 2500);
+  });
   draw(); if (document.hidden) document.addEventListener('visibilitychange', function go() { if (!document.hidden) { document.removeEventListener('visibilitychange', go); open(); } }); else open();
 })();
