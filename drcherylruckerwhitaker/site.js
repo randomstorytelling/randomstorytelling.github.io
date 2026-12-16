@@ -1,18 +1,93 @@
-/* Her layer: slips tear off the pad as they reach the screen, tallies draw themselves, and Print turns the record into a one-page CV. */
+/* Her layer: slips tear off the pad as they reach the screen, tallies draw themselves, and Print turns the record into a one-page CV.
+   Moving between her pages changes only the page, not the window, so the music never stops. Everything that belongs to one page is in page(), which runs again for each one. */
 document.documentElement.classList.add('js');
 (function () {
-  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var els = [].slice.call(document.querySelectorAll('.slip, .tally'));
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches, sees = 'IntersectionObserver' in window, watch = [];
+  function all(q) { return [].slice.call(document.querySelectorAll(q)); }
   function show(e) { e.classList.add(e.classList.contains('tally') ? 'on' : 'torn'); }
-  if (calm || !('IntersectionObserver' in window)) els.forEach(show);
-  else { var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { show(x.target); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -12% 0px' }); els.forEach(function (e) { io.observe(e); }); }
-  if (location.hash && location.hash !== '#print') { var t = document.querySelector(location.hash); if (t && t.classList.contains('slip')) show(t); }
-  function cv() { [].slice.call(document.querySelectorAll('details')).forEach(function (d) { d.open = true; }); els.forEach(show); window.print(); }
-  window.addEventListener('beforeprint', function () { [].slice.call(document.querySelectorAll('details')).forEach(function (d) { d.open = true; }); els.forEach(show); });
-  [].slice.call(document.querySelectorAll('[data-print]')).forEach(function (b) { b.addEventListener('click', cv); });
-  if (location.hash === '#print') setTimeout(cv, 700);
-  // on the page that holds the CV, its link prints right away (the address would not change, so nothing would load)
-  if (document.querySelector('.cvsheet')) [].slice.call(document.querySelectorAll('a[href$="/story/#print"]')).forEach(function (l) { l.addEventListener('click', function (e) { e.preventDefault(); cv(); }); });
+  function ready() { all('details').forEach(function (d) { d.open = true; }); all('.slip, .tally').forEach(show); }
+  function cv() { ready(); window.print(); }
+  window.addEventListener('beforeprint', ready);
+  function page() {
+    watch.forEach(function (o) { o.disconnect(); }); watch = [];
+    var els = all('.slip, .tally');
+    if (calm || !sees) els.forEach(show);
+    else { var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { show(x.target); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -12% 0px' }); watch.push(io); els.forEach(function (e) { io.observe(e); }); }
+    if (location.hash && location.hash !== '#print') { var t = document.getElementById(location.hash.slice(1)); if (t && t.classList.contains('slip')) show(t); }
+    /* Photos page: any picture opens larger. Without script the page still shows every photo. */
+    var box = document.getElementById('big');
+    if (box && box.showModal) {
+      all('[data-big]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = b.querySelector('img'), g = box.querySelector('img'), c = b.parentNode.querySelector('figcaption');
+          g.src = i.src; g.alt = i.alt; box.querySelector('p').textContent = c ? c.textContent : ''; box.showModal();
+        });
+      });
+      box.addEventListener('click', function (e) { if (e.target === box || e.target.tagName === 'BUTTON') box.close(); });
+    }
+    /* The talk: thumbnail first, then YouTube's player in the same place. If the script fails, the thumbnail is a link to YouTube. */
+    all('[data-film]').forEach(function (a) {
+      a.removeAttribute('target'); a.setAttribute('role', 'button');
+      function play(e) {
+        if (e.metaKey || e.ctrlKey) return; e.preventDefault();
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-film') + '?autoplay=1&rel=0&playsinline=1';
+        f.title = a.getAttribute('data-title'); f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
+        a.parentNode.replaceChild(f, a); f.focus();
+      }
+      a.addEventListener('click', play);
+      a.addEventListener('keydown', function (e) { if (e.key === ' ') play(e); });
+    });
+    /* Gentle fade-ins. Only parts below the first screen wait their turn; with reduced motion nothing moves. */
+    if (calm || !sees) return;
+    var up = all('main .say, main .film, main .facts, main .rows > li, main .rec, main .nums > li, main .cards, main .quote, main .list > li, main .cols > div, main .gl > div, main .split > div, main details, main .roles > li, main .portrait, main .lede').filter(function (e) { return !(e.parentNode.closest('.rec')) && e.getBoundingClientRect().top > innerHeight; });
+    /* the area counted as seen reaches far above the screen, so a fast scroll or a jump link can never leave a part hidden */
+    var ro = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); ro.unobserve(x.target); } }); }, { rootMargin: '100000px 0px -6% 0px' });
+    watch.push(ro); up.forEach(function (e) { e.classList.add('rise'); ro.observe(e); });
+  }
+  page(); if (location.hash === '#print') setTimeout(cv, 700);
+
+  /* From page to page. The next page is fetched and put in place of this one; the menu, the footer and the player stay. If anything fails, the link opens the ordinary way. */
+  var set = document.getElementById('set'), base = set && set.getAttribute('data-base'), turn = 0, busy = false, late = 0, here = location.pathname;
+  function print(a) { return /\/story\/#print$/.test(a.getAttribute('href') || ''); }
+  function to(y) { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+  function keep() { clearTimeout(late); if (!busy) history.replaceState({ y: window.pageYOffset }, ''); }
+  function go(url, how) {
+    var n = ++turn, path = url.pathname, hash = url.hash; if (how === 'new') keep(); busy = true; clearTimeout(late);
+    fetch(path, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
+      if (n !== turn) return;
+      var d = new DOMParser().parseFromString(t, 'text/html'), main = d.querySelector('main'); if (!main || !d.getElementById('set')) throw 0;
+      if (how === 'new') history.pushState({ y: 0 }, '', path);
+      document.querySelector('main').replaceWith(document.adoptNode(main)); document.title = d.title; here = path;
+      ['link[rel="canonical"]', 'meta[name="description"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]'].forEach(function (q) { var a = document.querySelector(q), b = d.querySelector(q); if (a && b) a.replaceWith(document.adoptNode(b)); });
+      all('.head nav a').forEach(function (a) { if (a.pathname === path) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+      main.setAttribute('tabindex', '-1'); main.style.outline = 'none'; main.focus({ preventScroll: true });
+      to(how === 'new' ? 0 : how); busy = false;
+      if (how === 'new' && hash && hash !== '#print') location.replace(hash);
+      page(); document.dispatchEvent(new Event('newpage'));
+      if (how === 'new' && hash === '#print') setTimeout(cv, 300);
+    }).catch(function () { if (n === turn) { if (how === 'new') location.href = url.href; else location.reload(); } });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('[data-print]')) { cv(); return; }
+    var a = e.target.closest('a[href]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    /* on the page that holds the CV, its link prints right away (the address would not change, so nothing would load) */
+    if (print(a) && document.querySelector('.cvsheet')) { e.preventDefault(); cv(); return; }
+    if (!base || !window.fetch || !window.DOMParser || a.target || a.hasAttribute('download') || a.origin !== location.origin || a.pathname.indexOf(base) !== 0 || !/\/$/.test(a.pathname)) return;
+    if (a.pathname === here && !busy) { if (!a.hash) { e.preventDefault(); to(0); } return; }
+    e.preventDefault(); go(new URL(a.href), 'new');
+  });
+  if (!base) return;
+  function own() { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; }
+  own(); if (history.state && history.state.y) to(history.state.y);
+  addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; }); addEventListener('pageshow', own);
+  addEventListener('scroll', function () { clearTimeout(late); if (!busy) late = setTimeout(keep, 150); }, { passive: true });
+  addEventListener('popstate', function (e) {
+    var y = e.state && e.state.y || 0; clearTimeout(late);
+    if (location.pathname === here) { turn++; busy = false; if (e.state) to(y); return; }
+    go(new URL(location.href), y);
+  });
 })();
 /* The hour on her route: each place she trained or worked, with its own local time, one every 8 seconds. Same idea as the clock on Lawrence's sites. */
 (function () {
@@ -40,37 +115,4 @@ document.documentElement.classList.add('js');
     } catch (x) {}
   }
   draw(true); setInterval(function () { if (document.hidden) return; i = (i + 1) % R.length; draw(true); }, 8000);
-})();
-/* Photos page: any picture opens larger. Without script the page still shows every photo. */
-(function () {
-  var box = document.getElementById('big'); if (!box || !box.showModal) return;
-  document.querySelectorAll('[data-big]').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var i = b.querySelector('img'), g = box.querySelector('img'), c = b.parentNode.querySelector('figcaption');
-      g.src = i.src; g.alt = i.alt; box.querySelector('p').textContent = c ? c.textContent : ''; box.showModal();
-    });
-  });
-  box.addEventListener('click', function (e) { if (e.target === box || e.target.tagName === 'BUTTON') box.close(); });
-})();
-/* The talk: thumbnail first, then YouTube's player in the same place. If the script fails, the thumbnail is a link to YouTube. */
-[].slice.call(document.querySelectorAll('[data-film]')).forEach(function (a) {
-  a.removeAttribute('target'); a.setAttribute('role', 'button');
-  function play(e) {
-    if (e.metaKey || e.ctrlKey) return; e.preventDefault();
-    var f = document.createElement('iframe');
-    f.src = 'https://www.youtube-nocookie.com/embed/' + a.getAttribute('data-film') + '?autoplay=1&rel=0&playsinline=1';
-    f.title = a.getAttribute('data-title'); f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    f.referrerPolicy = 'strict-origin-when-cross-origin'; f.allowFullscreen = true;
-    a.parentNode.replaceChild(f, a); f.focus();
-  }
-  a.addEventListener('click', play);
-  a.addEventListener('keydown', function (e) { if (e.key === ' ') play(e); });
-});
-/* Gentle fade-ins. Only parts below the first screen wait their turn; with reduced motion nothing moves. */
-(function () {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-  var els = [].slice.call(document.querySelectorAll('main .say, main .film, main .facts, main .rows > li, main .rec, main .nums > li, main .cards, main .quote, main .list > li, main .cols > div, main .gl > div, main .split > div, main details, main .roles > li, main .portrait, main .lede')).filter(function (e) { return !(e.parentNode.closest('.rec')) && e.getBoundingClientRect().top > innerHeight; });
-  /* the area counted as seen reaches far above the screen, so a fast scroll or a jump link can never leave a part hidden */
-  var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }); }, { rootMargin: '100000px 0px -6% 0px' });
-  els.forEach(function (e) { e.classList.add('rise'); io.observe(e); });
 })();

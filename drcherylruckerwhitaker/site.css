@@ -369,7 +369,8 @@ q{quotes:none}q::before,q::after{content:none}
 /* the floating player: a small black pill, and YouTube's window above it while music plays (YouTube asks for at least 200 by 200) */
 .mu{position:fixed;right:16px;bottom:16px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px;color:#FFFFFF}
 .mu[hidden]{display:none}
-.mu-win{width:min(356px,calc(100vw - 32px));height:200px;background:#000000;border:1px solid #5A5A5A;border-radius:14px;overflow:hidden}.mu-win[hidden],.mu button[hidden]{display:none}.mu.min .mu-win{width:200px}
+/* a 16:9 screen, the smallest YouTube's 200px minimum height allows, so the picture fills it with no black bars */
+.mu-win{width:min(356px,calc(100vw - 16px));height:200px;background:#000000;box-shadow:0 0 0 1px #5A5A5A;border-radius:10px;overflow:hidden}.mu-win[hidden]{display:none}
 .mu-win iframe{display:block;width:100%;height:100%;border:0}
 .mu-pill{display:flex;align-items:center;gap:2px;height:46px;padding:0 6px 0 16px;border-radius:999px;background:#000000;border:1px solid #5A5A5A}
 .mu-t{display:block;max-width:230px;margin:0 8px 0 10px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu-t b{font-weight:600}.mu-t span{color:#BEBEBE}.mu-t:hover b{text-decoration:underline;text-underline-offset:4px}
@@ -378,15 +379,14 @@ q{quotes:none}q::before,q::after{content:none}
 .mu :focus-visible{outline:2px solid #FFFFFF;outline-offset:-4px}
 .mu-eq{display:flex;align-items:flex-end;gap:2px;height:12px}.mu-eq i{width:2px;height:4px;background:#FFFFFF}
 .mu.on .mu-eq i{animation:mueq .9s ease-in-out infinite alternate}.mu.on .mu-eq i:nth-child(2){animation-delay:-.5s}.mu.on .mu-eq i:nth-child(3){animation-delay:-.25s}
-/* small view: a 200px square and a slim row of controls the same width; the title shows when it is folded or big */
-.mu.min.win{gap:6px}.mu.min .mu-win{border-radius:10px}
-.mu.min.win .mu-pill{width:200px;height:40px;padding:0 6px 0 16px;justify-content:space-between}
-.mu.min.win .mu-t{display:none}.mu.min.win.hush .mu-t{display:block;flex:1;margin:0}.mu.min.win.hush .mu-t span,.mu.min.win.hush .mu-eq,.mu.min.win.hush .mu-n,.mu.min.win.hush .mu-m{display:none}
-.mu.min.win button{width:32px;height:32px}
+/* while it plays, the controls are one slim row under the screen, the same width */
+.mu.win .mu-pill{width:100%;height:40px;box-shadow:0 0 0 1px #5A5A5A;border:0}
+.mu.win .mu-t{flex:1;max-width:none;min-width:0}.mu.win button{width:32px;height:32px}
 .mu.hush .mu-t{max-width:none}
 @keyframes mueq{from{height:3px}to{height:12px}}
 .has-mu footer{padding-bottom:88px}
-@media(max-width:560px){.mu-t{max-width:min(130px,27vw)}.mu-t span{display:none}}
+@media(max-width:560px){.mu-t{max-width:min(130px,27vw)}.mu:not(.win) .mu-t span{display:none}}
+@media(max-width:440px){.mu.win{right:max(8px,calc((100vw - 356px) / 2))}}
 @media(prefers-reduced-motion:reduce){.mu.on .mu-eq i{animation:none;height:9px}}
 @media print{.mu{display:none!important}}
 /* Arts: the set list */
