@@ -1,6 +1,6 @@
-/* The floating player. Same idea as the one on vybrancelabs.co: a small pill that follows the reader from page to page.
-   It opens as a small 16:9 screen and starts by itself. Browsers hold back sound until the reader touches the page, so then it plays
-   silently, says "Tap for sound", and the first tap anywhere brings the sound in from where the song should be. Pausing or closing is remembered. YouTube's rules: its window stays visible while it plays, and at 200 by 200 at least. So the screen is 356 by 200, it folds to the pill when paused, and closing pauses it.
+/* The floating player. Same idea as the one on vybrancelabs.co: a small glass card that follows the reader from page to page.
+   It opens as a glass card with the square album cover and starts by itself. Browsers hold back sound until the reader touches the page, so then it plays
+   silently, says "Tap for sound", and the first tap anywhere brings the sound in from where the song should be. Pausing or closing is remembered. YouTube's rules: its window stays visible while it plays, and at 200 by 200 at least. So the cover is 200 by 200, it folds to the pill when paused, and closing pauses it.
    The set comes from set.json through the build. A track has either an id (YouTube) or a src (a file we are cleared to host). */
 (function () {
   var data = document.getElementById('set'); if (!data) return;
@@ -20,7 +20,7 @@
     box.classList.toggle('win', !win.hidden);
     box.classList.toggle('on', playing); P.innerHTML = svg(playing ? 'pause' : 'play'); P.setAttribute('aria-label', playing ? 'Pause' : 'Play the music');
     box.classList.toggle('hush', hush || no); P.setAttribute('aria-label', hush ? 'Turn the sound on' : playing ? 'Pause' : 'Play the music'); if (hush) P.innerHTML = svg('play');
-    box.querySelector('.mu-t b').innerHTML = no ? 'Tap the video' : hush ? 'Tap for sound' : T[S.i].t; box.querySelector('.mu-t span').innerHTML = hush || no ? T[S.i].t : T[S.i].a;
+    box.querySelector('.mu-t b').innerHTML = no ? 'Tap the cover' : hush ? 'Tap for sound' : T[S.i].t; box.querySelector('.mu-t span').innerHTML = hush || no ? T[S.i].t : T[S.i].a;
     [].forEach.call(document.querySelectorAll('[data-track]'), function (a) { var me = +a.getAttribute('data-track') === S.i; a.classList.toggle('now', me && (playing || S.on)); if (me && playing) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   }
   function state(p) { playing = p; if (p) { misses = 0; clearTimeout(wait); } draw(); save(); }

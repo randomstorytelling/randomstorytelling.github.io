@@ -297,18 +297,18 @@ q{quotes:none}q::before,q::after{content:none}
   @page{size:letter;margin:12mm 14mm}
   body{background:#FFFFFF!important;color:#000000!important}
   body:has(.cvsheet) > *:not(main),main:has(.cvsheet) > *:not(.cvsheet){display:none!important}
-  /* sized to fit one Letter or A4 page even at 1 inch margins; check with check_cv.py after any change */
-  .cvsheet{display:block;font-size:9.4pt;line-height:1.35;color:#000000}
-  .cvsheet header{border-bottom:1.5px solid #000000;padding-bottom:7pt;margin-bottom:8pt}
+  /* sized to fit one Letter or A4 page even at 1 inch margins; Safari prints it larger than Chrome, so check both with check_cv.py and check_cv_safari.py after any change */
+  .cvsheet{display:block;font-size:9.2pt;line-height:1.24;color:#000000}
+  .cvsheet header{border-bottom:1.5px solid #000000;padding-bottom:5pt;margin-bottom:5pt}
   .cvsheet .cvname{margin:0;font-size:20pt;font-weight:400;letter-spacing:-.02em;line-height:1.1}
-  .cvsheet header p{margin-top:3pt;font-size:10pt}.cvsheet .cvc{color:#555555;font-size:9.4pt}
-  .cvb{margin-top:8pt;break-inside:avoid}
-  .cvb h2{font-size:10.4pt;font-style:italic;color:#555555;font-weight:400;margin-bottom:3pt}
+  .cvsheet header p{margin-top:2pt;font-size:9.6pt}.cvsheet .cvc{color:#555555;font-size:9.2pt}
+  .cvb{margin-top:6pt;break-inside:avoid}
+  .cvb h2{font-size:10.4pt;font-style:italic;color:#555555;font-weight:400;margin-bottom:2pt}
   .cvb ul{list-style:none;margin:0;padding:0}
-  .cvb li{display:grid;grid-template-columns:2.4fr 2.5fr .9fr;gap:8pt;padding:2pt 0;border-top:.5pt solid #CCCCCC}
-  .cvb li b{font-weight:600}.cvb li i{font-style:normal;text-align:right;color:#333333}
-  .cvb p{font-size:9.4pt}
-  .cvb.side{display:grid;grid-template-columns:.85in 1fr;gap:8pt;align-items:baseline;margin-top:5pt}.cvb.side h2{margin:0}
+  .cvb li{display:grid;grid-template-columns:1.12fr 1fr auto;gap:7pt;padding:1.3pt 0;border-top:.5pt solid #CCCCCC}
+  .cvb li b{font-weight:600}.cvb li i{font-style:normal;text-align:right;color:#333333;white-space:nowrap;min-width:57pt}
+  .cvb p{font-size:9.2pt}
+  .cvb.side{display:grid;grid-template-columns:.7in 1fr;gap:8pt;align-items:baseline;margin-top:3pt}.cvb.side h2{margin:0}
   .cvn{margin-top:10pt;font-size:7.5pt;color:#555555}
 }
 
@@ -366,27 +366,27 @@ q{quotes:none}q::before,q::after{content:none}
 @media(max-width:860px){.cover{grid-template-columns:1fr}.opener{grid-template-columns:1fr;gap:18px}.opener .lead{align-self:start;max-width:28em}}
 @media(max-width:700px){.spread,.spread + .spread,.ph.bleed + .spread{row-gap:32px;margin-top:32px}.spread .s4,.spread .s5,.spread .s7,.spread .s8,.spread .end,.spread .right{grid-column:1 / -1}.spread .low{margin-top:0}.spread .s5:first-child,.spread .s4:first-child{grid-column:1 / span 9}.spread .print{grid-column:4 / -1}.ph.bleed img{aspect-ratio:4/5}.ph.bleed.top img{aspect-ratio:1840/1140;object-position:50% 50%}.toc a{font-size:18px}}
 
-/* the floating player: a small black pill, and YouTube's window above it while music plays (YouTube asks for at least 200 by 200) */
-.mu{position:fixed;right:16px;bottom:16px;z-index:6;display:flex;flex-direction:column;align-items:flex-end;gap:8px;color:#FFFFFF}
-.mu[hidden]{display:none}
-/* a 16:9 screen, the smallest YouTube's 200px minimum height allows, so the picture fills it with no black bars */
-.mu-win{width:min(356px,calc(100vw - 16px));height:200px;background:#000000;box-shadow:0 0 0 1px #5A5A5A;border-radius:10px;overflow:hidden}.mu-win[hidden]{display:none}
+/* the floating player: one card of frosted glass. While music plays it holds the square album cover (YouTube asks for at least 200 by 200, solid, nothing over it) with the controls under it; paused, only a slim glass bar stays */
+.mu{position:fixed;right:16px;bottom:16px;z-index:6;color:#000000;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.9),inset 0 1px 1px #FFFFFF,0 0 0 .5px rgba(0,0,0,.16),0 6px 20px rgba(0,0,0,.14)}
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){.mu{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%)}}
+.mu[hidden],.mu-win[hidden]{display:none}
+.mu.win{width:216px;padding:8px;border-radius:20px}
+.mu-win{width:200px;height:200px;background:#000000;border-radius:12px;overflow:hidden}
 .mu-win iframe{display:block;width:100%;height:100%;border:0}
-.mu-pill{display:flex;align-items:center;gap:2px;height:46px;padding:0 6px 0 16px;border-radius:999px;background:#000000;border:1px solid #5A5A5A}
-.mu-t{display:block;max-width:230px;margin:0 8px 0 10px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu-t b{font-weight:600}.mu-t span{color:#BEBEBE}.mu-t:hover b{text-decoration:underline;text-underline-offset:4px}
-.mu button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;font:400 22px/1 var(--sans)}.mu button:hover{background:#262626}
-.mu svg{width:13px;height:13px;fill:currentColor}.mu .mu-p{border:1px solid #969696}.mu .mu-x{color:#BEBEBE}
-.mu :focus-visible{outline:2px solid #FFFFFF;outline-offset:-4px}
-.mu-eq{display:flex;align-items:flex-end;gap:2px;height:12px}.mu-eq i{width:2px;height:4px;background:#FFFFFF}
+.mu-pill{display:flex;align-items:center;gap:2px;height:46px;padding:0 6px 0 16px}
+.mu-t{display:block;max-width:230px;margin:0 8px 0 10px;font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mu-t b{font-weight:600}.mu-t span{color:#1C1C1C}.mu-t:hover b{text-decoration:underline;text-underline-offset:4px}
+.mu button{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer;font:400 22px/1 var(--sans)}.mu button:hover{background:rgba(0,0,0,.08)}
+.mu svg{width:13px;height:13px;fill:currentColor}.mu .mu-x{color:#333333}
+.mu :focus-visible{outline:2px solid #000000;outline-offset:-4px}
+.mu-eq{display:flex;align-items:flex-end;gap:2px;height:12px}.mu-eq i{width:2px;height:4px;background:#000000}
 .mu.on .mu-eq i{animation:mueq .9s ease-in-out infinite alternate}.mu.on .mu-eq i:nth-child(2){animation-delay:-.5s}.mu.on .mu-eq i:nth-child(3){animation-delay:-.25s}
-/* while it plays, the controls are one slim row under the screen, the same width */
-.mu.win .mu-pill{width:100%;height:40px;box-shadow:0 0 0 1px #5A5A5A;border:0}
-.mu.win .mu-t{flex:1;max-width:none;min-width:0}.mu.win button{width:32px;height:32px}
-.mu.hush .mu-t{max-width:none}
+/* under the cover: the song on one line, the artist and the buttons on the next */
+.mu.win .mu-pill{position:relative;display:block;height:54px;padding:9px 0 0 4px}.mu.win .mu-eq{display:none}
+.mu.win .mu-t{max-width:none;margin:0}.mu.win .mu-t b,.mu.win .mu-t span{display:block;overflow:hidden;text-overflow:ellipsis}.mu.win .mu-t span{font-size:13px;line-height:24px;margin-right:100px}
+.mu.win button{position:absolute;bottom:-4px;width:32px;height:32px}.mu.win .mu-p{right:64px}.mu.win .mu-n{right:32px}.mu.win .mu-x{right:0}
 @keyframes mueq{from{height:3px}to{height:12px}}
 .has-mu footer{padding-bottom:88px}
 @media(max-width:560px){.mu-t{max-width:min(130px,27vw)}.mu:not(.win) .mu-t span{display:none}}
-@media(max-width:440px){.mu.win{right:max(8px,calc((100vw - 356px) / 2))}}
 @media(prefers-reduced-motion:reduce){.mu.on .mu-eq i{animation:none;height:9px}}
 @media print{.mu{display:none!important}}
 /* Arts: the set list */
