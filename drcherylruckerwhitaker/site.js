@@ -41,10 +41,19 @@ document.documentElement.classList.add('js');
     });
     /* Gentle fade-ins. Only parts below the first screen wait their turn; with reduced motion nothing moves. */
     if (calm || !sees) return;
-    var up = all('main .say, main .film, main .facts, main .rows > li, main .rec, main .nums > li, main .cards, main .quote, main .list > li, main .cols > div, main .gl > div, main .split > div, main details, main .roles > li, main .portrait, main .lede').filter(function (e) { return !(e.parentNode.closest('.rec')) && e.getBoundingClientRect().top > innerHeight; });
+    /* the footer stays in place between pages, so it starts fresh each time */
+    all('footer .rise').forEach(function (e) { e.classList.remove('rise', 'in'); });
+    /* first the parts that rise as a group, then every piece of text or picture no group covers, all the way down to the last line */
+    var low = function (e) { return e.getBoundingClientRect().top > innerHeight && !e.closest('.cvsheet, dialog'); };
+    var up = all('main .say, main .film, main .facts, main .rows > li, main .rec, main .nums > li, main .cards, main .quote, main .list > li, main .cols > div, main .gl > div, main .split > div, main details, main .roles > li, main .portrait, main .lede').filter(function (e) { return !(e.parentNode.closest('.rec')) && low(e); });
+    all('main figure, main blockquote, main p, main h2, main h3, main li, main dd, main dt, main figcaption, main .k, main .cta, main .src, main .tr > *, main .voice, footer .k, footer .els, footer .fbar > div, footer .by').forEach(function (e) {
+      if (low(e) && !up.some(function (u) { return u === e || u.contains(e) || e.contains(u); })) up.push(e);
+    });
     /* the area counted as seen reaches far above the screen, so a fast scroll or a jump link can never leave a part hidden */
-    var ro = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); ro.unobserve(x.target); } }); }, { rootMargin: '100000px 0px -6% 0px' });
-    watch.push(ro); up.forEach(function (e) { e.classList.add('rise'); ro.observe(e); });
+    function seen(edge) { var o = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); o.unobserve(x.target); } }); }, { rootMargin: '100000px 0px ' + edge + ' 0px' }); watch.push(o); return o; }
+    /* the footer sits at the very end, so it may not wait for a spot higher up the screen */
+    var ro = seen('-6%'), end = seen('0px');
+    up.forEach(function (e) { e.classList.add('rise'); (e.closest('footer') ? end : ro).observe(e); });
   }
   page(); if (location.hash === '#print') setTimeout(cv, 700);
 
@@ -53,11 +62,14 @@ document.documentElement.classList.add('js');
   function print(a) { return /\/story\/#print$/.test(a.getAttribute('href') || ''); }
   function to(y) { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
   function keep() { clearTimeout(late); if (!busy) history.replaceState({ y: window.pageYOffset }, ''); }
+  function files(d) { return [].slice.call(d.querySelectorAll('link[rel="stylesheet"], script[src]')).map(function (e) { return e.getAttribute('href') || e.getAttribute('src'); }).filter(function (u) { return u.indexOf(base) === 0; }).join(); }
   function go(url, how) {
     var n = ++turn, path = url.pathname, hash = url.hash; if (how === 'new') keep(); busy = true; clearTimeout(late);
     fetch(path, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
       if (n !== turn) return;
       var d = new DOMParser().parseFromString(t, 'text/html'), main = d.querySelector('main'); if (!main || !d.getElementById('set')) throw 0;
+      /* the site was updated while this tab was open: load the page the ordinary way, so the new design comes with it */
+      if (files(d) !== files(document)) throw 0;
       if (how === 'new') history.pushState({ y: 0 }, '', path);
       document.querySelector('main').replaceWith(document.adoptNode(main)); document.title = d.title; here = path;
       ['link[rel="canonical"]', 'meta[name="description"]', 'meta[property="og:title"]', 'meta[property="og:description"]', 'meta[property="og:url"]'].forEach(function (q) { var a = document.querySelector(q), b = d.querySelector(q); if (a && b) a.replaceWith(document.adoptNode(b)); });

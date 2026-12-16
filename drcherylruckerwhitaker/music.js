@@ -11,10 +11,31 @@
   var I = { play: '<polygon points="6,3 20,12 6,21"/>', pause: '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>', next: '<polygon points="4,4 16,12 4,20"/><rect x="17.4" y="4" width="2.6" height="16"/>' };
   function svg(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + I[n] + '</svg>'; }
   var box = document.createElement('section'); box.className = 'mu'; box.setAttribute('aria-label', 'Music player');
-  box.innerHTML = '<div class="mu-win" hidden><div id="mu-yt"></div></div><div class="mu-pill"><span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span><a class="mu-t" href="' + data.getAttribute('data-page') + '"><b></b> <span></span></a><button type="button" class="mu-p"></button><button type="button" class="mu-n" aria-label="Next track">' + svg('next') + '</button><button type="button" class="mu-x" aria-label="Close the music player">&times;</button></div>';
+  box.innerHTML = '<div class="mu-win" hidden><div id="mu-yt"></div></div><div class="mu-pill"><span class="mu-eq" aria-hidden="true"><i></i><i></i><i></i></span><a class="mu-t" draggable="false" href="' + data.getAttribute('data-page') + '"><b></b> <span></span></a><button type="button" class="mu-p"></button><button type="button" class="mu-n" aria-label="Next track">' + svg('next') + '</button><button type="button" class="mu-x" aria-label="Close the music player">&times;</button></div>';
   document.body.appendChild(box);
   var win = box.querySelector('.mu-win'), P = box.querySelector('.mu-p');
   function save() { try { sessionStorage.setItem(KEY, JSON.stringify(S)); } catch (x) {} }
+  /* The card can be moved. Drag it by the glass (touches on the cover belong to YouTube), or use the arrow keys while it has the focus.
+     S.r and S.b are its distance from the right and bottom edges. It always stays whole on the screen, and it is remembered from page to page. */
+  function place() {
+    if (S.r == null || box.hidden) return; var m = 8, W = document.documentElement.clientWidth, H = window.innerHeight;
+    box.style.right = Math.max(m, Math.min(S.r, W - box.offsetWidth - m)) + 'px'; box.style.bottom = Math.max(m, Math.min(S.b, H - box.offsetHeight - m)) + 'px';
+  }
+  function spot() { var r = box.getBoundingClientRect(); return { r: document.documentElement.clientWidth - r.right, b: window.innerHeight - r.bottom }; }
+  var drag = null, moved = false;
+  box.addEventListener('pointerdown', function (e) { moved = false; if (e.button || !e.isPrimary) return; var p = spot(); drag = { id: e.pointerId, x: e.clientX, y: e.clientY, r: p.r, b: p.b }; box.classList.add('held'); });
+  addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return; var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!moved) { if (Math.abs(dx) + Math.abs(dy) < 7) return; moved = true; box.classList.add('drag'); try { box.setPointerCapture(e.pointerId); } catch (x) {} }
+    S.r = drag.r - dx; S.b = drag.b - dy; place();
+  });
+  function drop(e) { if (!drag || e.pointerId !== drag.id) return; drag = null; box.classList.remove('held', 'drag'); if (moved) { var p = spot(); S.r = p.r; S.b = p.b; save(); setTimeout(function () { moved = false; }, 60); } }
+  addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+  document.addEventListener('dragstart', function (e) { if (drag) e.preventDefault(); });
+  /* letting go after a move is not a tap on whatever is under the finger */
+  box.addEventListener('click', function (e) { if (moved) { moved = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  box.addEventListener('keydown', function (e) { var d = { ArrowLeft: [20, 0], ArrowRight: [-20, 0], ArrowUp: [0, 20], ArrowDown: [0, -20] }[e.key]; if (!d) return; e.preventDefault(); var p = spot(); S.r = p.r + d[0]; S.b = p.b + d[1]; place(); p = spot(); S.r = p.r; S.b = p.b; save(); });
+  addEventListener('resize', place);
   function draw() {
     box.hidden = S.shut; document.documentElement.classList.toggle('has-mu', !S.shut);
     box.classList.toggle('win', !win.hidden);
@@ -22,6 +43,7 @@
     box.classList.toggle('hush', hush || no); P.setAttribute('aria-label', hush ? 'Turn the sound on' : playing ? 'Pause' : 'Play the music'); if (hush) P.innerHTML = svg('play');
     box.querySelector('.mu-t b').innerHTML = no ? 'Tap the cover' : hush ? 'Tap for sound' : T[S.i].t; box.querySelector('.mu-t span').innerHTML = hush || no ? T[S.i].t : T[S.i].a;
     [].forEach.call(document.querySelectorAll('[data-track]'), function (a) { var me = +a.getAttribute('data-track') === S.i; a.classList.toggle('now', me && (playing || S.on)); if (me && playing) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    place();
   }
   function state(p) { playing = p; if (p) { misses = 0; clearTimeout(wait); } draw(); save(); }
   function failed() { playing = false; if (++misses >= T.length) { misses = 0; S.on = false; draw(); save(); return; } step(); }
