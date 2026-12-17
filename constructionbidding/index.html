@@ -123,7 +123,7 @@
     #print .proj{display:flex;gap:18px;align-items:baseline;border-bottom:3px solid #000;padding:0 0 7px;margin-bottom:0} #print .proj span{font-weight:700;font-size:12px} #print .proj b{flex:1;text-align:center;font-size:15px}
     #print table.bid{border-collapse:collapse;width:100%;margin-top:0} #print table.bid th,#print table.bid td{border:1px solid #000;padding:6px 8px;vertical-align:middle}
     #print table.bid tr{break-inside:avoid;page-break-inside:avoid} #print table.bid th{text-align:center;font-size:11.5px;letter-spacing:.02em;border-top:1px solid #000} #print table.bid td.c{text-align:center;white-space:nowrap} #print table.bid td.num{white-space:nowrap} #print table.bid td.d .n{white-space:pre-line;font-weight:400;font-size:10px;margin-top:2px;line-height:1.35}
-    #print table.bid .u{font-size:10.5px;margin-left:2px} #print table.bid tr.grp td{font-weight:700;background:#f2f2f2;font-size:12px} #print table.bid .ow{font-weight:700;text-align:center;font-size:11.5px;letter-spacing:.03em;margin-bottom:2px} #print table.bid tr.sec td{background:#f2f2f2;font-weight:700;font-size:12px}
+    #print table.bid .u{font-size:10.5px;margin-left:2px} #print table.bid tr.grp td{font-weight:700;background:#f2f2f2;font-size:12px} #print table.bid .ow{font-weight:700;text-align:center;font-size:11.5px;letter-spacing:.03em;margin-bottom:2px} #print table.bid tr.nt td{font-weight:400;font-size:11px} #print table.bid tr.sec td{background:#f2f2f2;font-weight:700;font-size:12px}
     #print table.bid tr.tot td{border:none;font-size:13px;padding-top:11px} #print table.bid tr.tot td.box{border:2px solid #000;font-size:15px}
     #print .terms{border:1px solid #999;padding:10px 12px;overflow-wrap:anywhere} #print table.bid.mx{table-layout:auto;width:100%;margin-top:6px} #print table.bid.mx td,#print table.bid.mx th{white-space:normal;overflow-wrap:anywhere;word-break:normal;padding:4px 5px;font-size:11px} #print table.bid.mx thead{display:table-row-group} #print table.bid.mx thead tr{break-after:avoid;page-break-after:avoid} #print table.bid.mx tr{break-inside:avoid;page-break-inside:avoid} #print table.bid.mx th{white-space:nowrap} #print table.bid.mx td.c{white-space:normal;min-width:48px} #print table.bid.mx td.num{white-space:nowrap;text-align:right}
     #print table.bid.mx.cr4 td.nm{width:21%;font-weight:400} #print table.bid.mx.cr4 td.nm.nw{white-space:nowrap} #print table.bid.mx.cr4 td.dt{width:auto;font-weight:400;font-size:9.5px;line-height:1.3} #print table.bid.mx.cr4 td.num{width:9%} #print table.bid.mx.cr4 td.c{width:11%;white-space:nowrap}
@@ -225,7 +225,7 @@
       <div class="f s"><label for="p_add">Addenda received</label><input id="p_add" placeholder="from the quote"></div>
       <div class="f"><div class="sub" id="metaNote" style="font-size:13px;margin-top:22px"></div></div>
     </div>
-    <div style="margin-top:14px"><label>Columns on the printed bid (rename any heading, untick a column to leave it off; remembered)</label><div class="sub" style="font-size:13px">A column with nothing in it is left off the bid by itself. When a quote has no piece counts, the quantity prints under the first quantity column and its unit under the next.</div>
+    <div style="margin-top:14px"><label>Columns on the printed bid (rename any heading, untick a column to leave it off; remembered)</label><div class="sub" style="font-size:13px">A column with nothing in it is left off the bid by itself, except CODE on a rebar bid, which always stays. When a quote has no piece counts, the quantity prints under the first quantity column and its unit under the next.</div>
       <div id="phd" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:6px"></div></div>
     </details>
     <div id="hold" style="margin-top:14px"></div>
@@ -270,6 +270,7 @@
     <div style="margin-top:12px"><label>Room to sign above the signature line</label>
       <div class="quick" id="sigsp" style="margin-top:6px"><button type="button" data-sig="std">Standard</button><button type="button" data-sig="big">Extra room for a name and signature</button></div>
       <div class="sub" style="font-size:13px;margin-top:4px">Extra room can push a full one page bid onto a second page. The page 2 layout always has the extra room.</div></div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="revOn" checked style="min-width:0;width:20px;height:20px"> Print the revision line on the bid (remembered)</label>
     <div id="revNote" class="flag" style="margin-top:12px"></div>
     <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn" id="doprint">Print my bid</button>
@@ -304,7 +305,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 94, December 11, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 96, December 16, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -4733,7 +4734,28 @@ var RE_C=/^([\d,]+\.\d{2})\s*(SY|LF|EA|GALS?|SF|CY|TONS?|LBS?|FT)\s*(.+?)\s+\$?\
 /* A pay item (state code, total quantity, a rate per unit) sits above the material lines that make it up.
    It is a SECTION: it carries its own code, quantity and rate and is never multiplied or added to the total. */
 var RE_HEAD=/^(\d{1,9}[A-Z]?|[A-Z]\d{5,8}|[A-Z]{1,3}-\d+(?:-\d+)*)\s+([\d,]+\.\d{2})\s*([A-Za-z]{1,5})\s+(.+?)(?:\s+\$?\s*([\d,]+\.\d{2,4})\s*\$?\s*([A-Za-z]{1,5}))?\s*$/;
+/* The sentence a rebar supplier prints under its bars ("All material above excludes ... unless noted") and the "Accessories for Deck" headings under it are neither part of a line's
+   description nor of each other (the estimator, 12/16). They are told apart HERE, once, before either table reader sees the page: the sentence, wrapped or not, becomes one line marked
+   scope; a heading becomes a line marked head. A heading counts only when a priced line follows close under it, so a sentence in the terms is never one. */
+var RE_SCOPE=/\b(?:all\s+)?materials?\s+above\s+excludes?\b/i,RE_SCOPE_END=/\bunless\s+(?:otherwise\s+)?noted\b\.?/i,RE_ACC=/^accessor(?:ies|y pricing)(?:\s*:?$|\s+(?:for|at)\s+\S.{0,90}$)/i;
+function accHead(t){return t.replace(/\s*:?\s*\b(?:QTY|QUANTITY|UOM)\b.*$/i,"").replace(/\s*:$/,"").trim()} /* the column names some quotes repeat beside each heading are not part of it */
+/* A page's running footer ("... www.supplier.com Page 1 of 6") is never part of a line, a heading or a note: printed under the last line it put the supplier's own web address on the bid (12/16). */
+function isPageFoot(t){return t.length<90&&/\bpage\s+\d+(?:\s*(?:of|\/)\s*\d+)?\s*$/i.test(t)&&t.indexOf("$")<0&&!/\d\.\d{2}\b/.test(t)||/^(?:https?:\/\/)?www\.\S+$/i.test(t)||t.length<200&&/\d{3}\)?[\s.-]*\d{3}-\d{4}\b.*\bwww\.\S+$/i.test(t)}
+function isSubHead(g){return/\baccessories\b|^accessory pricing\b/i.test(g||"")&&!/ \u00b7 /.test(g)} /* a heading inside one bid, never a bid of its own */
+function tableLines(L){
+  var out=[],mk=function(l,t,k){var o={};for(var x in l)o[x]=l[x];o.text=t;if(k)o[k]=true;return o};
+  for(var i=0;i<L.length;i++){var l=L[i],m=l.text.match(RE_SCOPE);
+    if(!m){out.push(isPageFoot(l.text.trim())?mk(l,l.text,"foot"):l);continue}
+    var pre=l.text.slice(0,m.index).replace(/[\s*\-\u2022]+$/,""),s=l.text.slice(m.index),j=i,e;
+    while(!RE_SCOPE_END.test(s)&&j<i+3&&L[j+1]&&L[j+1].page===l.page&&L[j+1].text.indexOf("$")<0&&!RE_ACC.test(L[j+1].text)){j++;s+=" "+L[j].text}
+    e=s.match(RE_SCOPE_END);if(!e){s=l.text.slice(m.index);j=i} /* no end found: only the line itself is the sentence */
+    var cut=e?e.index+e[0].length:s.length,rest=s.slice(cut).trim();
+    if(pre)out.push(mk(l,pre));
+    out.push(mk(l,s.slice(0,cut).trim(),"scope"));if(rest)out.push(mk(L[j],rest));i=j}
+  out.forEach(function(l,k){if(!l.scope&&RE_ACC.test(l.text)&&out.slice(k+1,k+6).some(function(n){return/\d\.\d{2}/.test(n.text)}))out[k]=mk(l,accHead(l.text),"head")});
+  return out}
 function parseQtyList(L){
+  L=tableLines(L);
   var rows=[],subs=[],secs={},flags=[],project="",group="",last=null,afterSub=true,optNext=false,headOpen=false,gAt=-2,docId=L.length?L[0].text:"";
   for(var i=0;i<L.length;i++){
     var t=L[i].text,m;
@@ -4742,6 +4764,9 @@ function parseQtyList(L){
     if(t===docId||/^Page \d+$/i.test(t))continue; /* running page header and footer are never headings */
     if(/^Notes:/i.test(t))break;
     if(/^TERMS:/i.test(t)){last=null;continue}
+    if(L[i].foot)continue;
+    if(L[i].scope){if(rows.length)rows[rows.length-1].below=t;last=null;afterSub=false;continue}
+    if(L[i].head){group=t;headOpen=false;last=null;afterSub=false;continue}
     if(/^OR OPTIONAL$/i.test(t)){optNext=true;continue}
     if(/^Total\s+[\d,]+\.\d{2}\s+[A-Za-z]+$/i.test(t))continue; /* a quantity total for the pay items above, not money */
     if(/freight/i.test(t)&&/\$\s*[\d,]+\.\d{2}/.test(t)&&!RE_C.test(t)){flags.push('The supplier adds a freight charge that is not in the lines: "'+t+'". Add a line for it if it applies to this bid.');last=null;continue}
@@ -4806,17 +4831,22 @@ function isTermsy(t){return/\b(increase[ds]?|escalat\w*|surcharge|pricing will|p
 function applyTwo(rows,tw,both){rows.forEach(function(r){if(!r.twoOff)return; /* flagged rows, not positions: she can move and delete lines */
   if(both){r.opt=false;delete r.show;delete r.optWord;delete r.hint}else{r.opt=true;r.auto=true;r.show=true;r.optWord=tw.word;r.hint=tw.why}});tw.both=both}
 function parseGeneric(L){
-  var qnums={},twoWays=null,hdr="",hdrAt=0,prevText="",rows=[],subs=[],grand=[],lumps=[],itemTotals=[],group="",page=0,flags=[],project="",priceOnly=[],qtyOnly=[],last=null,multi=false;
+  L=tableLines(L);
+  function hadTbl(){return rows.some(function(r){return r.tbl})} /* a rebar proposal with a ton table or a unit table: every price on it is a line */
+  var qnums={},twoWays=null,altSec=false,missed=[],hdr="",hdrAt=0,prevText="",rows=[],subs=[],grand=[],lumps=[],itemTotals=[],group="",page=0,flags=[],project="",priceOnly=[],qtyOnly=[],last=null,multi=false;
   for(var i=0;i<L.length;i++){
     var t=L[i].text,m;
     if(L[i].page!==page){page=L[i].page;last=null}
+    if(L[i].foot)continue;
+    if(L[i].scope){if(rows.length)rows[rows.length-1].below=t;last=null;prevText="";continue}
+    if(L[i].head){group=t;last=null;prevText="";continue} /* altSec stays: a heading inside the supplier's Alternate Pricing is still alternate */
     if(m=t.match(/(?:Quote Number|Quotation No\.?|Quote No\.?|Quote #)\s*:?\s*(\S.*)$/i)){if(!/^(Date|Good)/i.test(m[1])){group=m[1].trim().slice(0,60);qnums[group]=1}}
     if(!project&&(m=t.match(/^(?:Project(?: Name)?|Job Name|Re|Ref)\s*:\s*(\S.+)$/i)))project=m[1].trim().slice(0,80);
     if(m=t.match(/^(Item\s+\S+)\s*[–—-]\s*Total\b.*?\$\s*([\d,]+\.\d{2})\s*$/i)){itemTotals.push({d:t.replace(/\s*\$\s*[\d,]+\.\d{2}\s*$/,""),v:num(m[2])});last=null;continue}
     if(/\b(sub\s?total|total)\b/i.test(t)&&(m=t.match(/\$?\s*([\d,]+\.\d{2})\s*\$?\s*$/))&&!/\d\s*(?:LF|EA|SF)\s+\$/i.test(t)){
       if(/\btotal\s*(net\s*)?(weight|wt|lbs?|tons?|pieces|pcs|qty|quantity|feet|footage|length)\b|\b(weight|wt|lbs?|tons?|pieces|pcs|footage)\s*total\b/i.test(t)&&t.indexOf("$")<0){last=null;continue} /* "Total Weight 24,468.64" is pounds, not dollars */
       var tv0=num(m[1]);subs.push(tv0);if(!/sub\s?total/i.test(t))grand.push(tv0);last=null;continue}
-    if(/^(notes?|terms|conditions|page \d)/i.test(t)){last=null;continue}
+    if(/^(notes?|terms|conditions|page \d|contr?actor add options|quote validity)/i.test(t)){last=null;continue} /* the terms under a table never run on into its last line */
     /* A mill's order form: "Order Qty  Description  Length  Weight  Price  UM  Extension".
        "38 14 x 89 HR H Pile 109' 0" 368,638.00 $100.31 C $369,780.78 E" = 38 pieces, 109 ft, 368,638 lb, $100.31 per hundredweight.
        "76 14" Pile Tip (PAR-T) 2,280.00 $150.00 E $11,400.00 E" = 76 pieces, 2,280 lb in all, $150.00 each. Pieces go under QTY, weight under WEIGHT. */
@@ -4851,7 +4881,7 @@ function parseGeneric(L){
     if(/\bTotal Units\b.*\bPrice Per (UoM|Unit)\b/i.test(t)){hdr="uom";hdrAt=i;continue}
     if(hdr&&i-hdrAt>14)hdr="";
     if(/^Unit Price:?$/i.test(t)&&L[i+1]&&/Price Per/i.test(L[i+1].text)){group="UNIT PRICE";continue}
-    if(/^Alternate Pricing:?$/i.test(t)){group="ALTERNATE PRICING";hdr="";last=null;continue}
+    if(/^Alternate Pricing:?$/i.test(t)){group="ALTERNATE PRICING";altSec=true;hdr="";last=null;continue}
     if(hdr==="ton"&&(m=t.match(/^(.+?)\s+([A-Z]?\d{2,4})\s+([\d,]+(?:\.\d+)?)\s+\$\s*([\d,]+\.\d{2})\s*$/))){
       var tq=num(m[3]),tp=num(m[4]);last={opt:false,group:group,desc:m[1].trim(),note:"Grade "+m[2],pcs:1,len:tq,wt:null,price:tp,basis:"qty",ext:r2(tq*tp),um:"TONS",auto:true,tbl:true,page:page};rows.push(last);hdrAt=i;continue}
     if(hdr==="uom"&&(m=t.match(/^(.+?)\s+([\d,]+(?:\.\d+)?)\s+([A-Za-z]{1,6})\s+\$\s*((?:[\d,]+)?\.\d{2,4})\s*$/))){
@@ -4870,14 +4900,17 @@ function parseGeneric(L){
     }
     /* quantity, unit, then a price per unit and no line total: "879,441 LB $69.0000 /CWT", "4 SETS $25.75 PER SET", "1,212 EA $20.00 EACH" */
     /* also "78,603 LB $0.7650 LB": the unit simply repeated after the price, or nothing after it */
+    /* the first line under a heading can print its numbers a hair above its name: the name is then the next line, never the heading */
+    var nx=L[i+1],under=L[i-1]&&L[i-1].head&&nx&&!nx.head&&!nx.scope&&!nx.foot&&nx.text.indexOf("$")<0&&/[A-Za-z]{3}/.test(nx.text)?nx.text.trim():"";
     var tU=t.replace(/\s*\([^()]*\/\s*ton[^()]*\)\s*$/i,"");
-    if(!isTermsy(t)&&!/^\s*(sub\s?)?total\b/i.test(t)&&(m=tU.match(/^(.*?)\s*([\d,]+(?:\.\d+)?)\s*(LBS?|LF|EA|EACH|SF|SY|CY|TONS?|FT|GALS?|SETS?|PCS?)\.?\s+\$\s*((?:[\d,]+)?\.\d{2,4})\s*(?:\/|PER\s+)?\s*(CWT|LBS?|LF|EA|EACH|SF|SY|CY|TONS?|FT|GALS?|SETS?|PCS?)?\.?\s*$/i))&&(m[1].trim()||prevText)){
+    if(!isTermsy(t)&&!/^\s*(sub\s?)?total\b/i.test(t)&&(m=tU.match(/^(.*?)\s*([\d,]+(?:\.\d+)?)\s*(LBS?|LF|EA|EACH|SF|SY|CY|TONS?|FT|GALS?|SETS?|PCS?)\.?\s+\$\s*((?:[\d,]+)?\.\d{2,4})\s*(?:\/|PER\s+)?\s*(CWT|LBS?|LF|EA|EACH|SF|SY|CY|TONS?|FT|GALS?|SETS?|PCS?)?\.?\s*$/i))&&(m[1].trim()||prevText||under)){
       var uq=num(m[2]),up=num(m[4]),perCwt=/^CWT$/i.test(m[5]||"")&&/^LBS?$/i.test(m[3]),d0=m[1].trim(),cm=d0.match(/^([A-Z]{0,2}\d{3,9})\s+(\S.*)$/)||d0.match(/^([A-Z]{0,2}\d{6,9})()$/);
-      if(cm)d0=cm[2];if(!d0)d0=prevText; /* the description sat on the line above */
+      if(cm)d0=cm[2];if(!d0){d0=prevText;if(!d0&&under){d0=under;i++}} /* the description sat on the line above */
       m[1]=d0;
       last=perCwt?{opt:false,group:group,desc:m[1],note:"",pcs:1,len:null,wt:uq,price:up,basis:"cwt",ext:r2(uq/100*up),um:"LB",auto:true,page:page}
                  :{opt:false,group:group,desc:m[1],note:"",pcs:1,len:uq,wt:null,price:up,basis:"qty",ext:r2(uq*up),um:m[3],auto:true,page:page};
       if(cm)last.code=cm[1];
+      if(altSec)last.altSec=true;
       rows.push(last);continue;
     }
     /* a lump sum written as a sentence: "Base Bid Approx. (942) tons of Rebar & Accessories for $1,383,420 plus applicable tax." */
@@ -4899,6 +4932,8 @@ function parseGeneric(L){
     }
     if((m=t.match(RE_P))&&num(m[2])>0&&!/increase|escalat|surcharge/i.test(t)&&!termsy&&!/\b(is|are|at|of|be|to|for)$/i.test(m[1].trim())){priceOnly.push({opt:false,group:group,desc:m[1],note:"",pcs:1,len:null,wt:null,price:num(m[2]),basis:"qty",ext:0,um:m[3]||"",auto:true,page:page});last=null;continue}
     if((m=t.match(RE_D))&&!/total/i.test(t)){qtyOnly.push({opt:false,group:group,desc:m[1],note:"",pcs:1,len:num(m[2]),wt:null,price:0,basis:"qty",ext:0,um:m[3],auto:true,page:page});last=null;continue}
+    /* a line that ends in a price but could not be read as one is never a note (it would print the supplier's own price on the bid): it is counted, and the page says so below */
+    if(hadTbl()&&!termsy&&t.length<90&&!/\b(?:is|are|at|of|be|to|for)\s+\$\s*[\d,.]+$/i.test(t)&&/\$\s*[\d,]*\.\d{2}\s*$/.test(t)){missed.push(t);continue}
     if(last&&last.page===page&&last.note.length<400&&!/^\$?[\d,.\s$]+$/.test(t))addNote(last,t);
     prevText=t.length<90&&/[A-Za-z]{3}/.test(t)?t:"";
   }
@@ -4919,7 +4954,7 @@ function parseGeneric(L){
                         $391 to $650,225 before markup).
             ALTERNATE   lines under the supplier's own "Alternate Pricing" heading are set aside.
        Every set-aside line is shown with its price and one tap adds it. */
-    var lot=function(r){return/accessor/i.test(r.desc||"")},alt=function(r){return r.group==="ALTERNATE PRICING"},
+    var lot=function(r){return/accessor/i.test(r.desc||"")},alt=function(r){return r.group==="ALTERNATE PRICING"||r.altSec},
         bar=function(r){return/^(LB|LBS|TONS?)$/i.test(String(r.um||""))&&/reinforc|rebar|standee|stainless/i.test(r.desc||"")&&!/spiral/i.test(r.desc||"")},
         near=function(x,y){return x>0&&Math.abs(x-y)/x<=0.01},off=[],agree=near(u,a);
     if(agree)off=U.slice();
@@ -4936,6 +4971,8 @@ function parseGeneric(L){
   rows.forEach(function(r){if(r.group&&qnums[r.group])r.qn=true}); /* a supplier's quote number groups lines on screen and never prints */
   rows.concat(priceOnly,qtyOnly).forEach(function(r){if(r.code)return;var cm=String(r.desc).match(/^((?:[A-Z]{0,2}\d{6,9}[A-Z]?)|Incidental)\s*[-–—:]\s*(\S.*)$/)||String(r.desc).match(/^([A-Z]{0,2}\d{7,9})\s+([A-Za-z#].*)$/);if(cm){r.code=cm[1];r.desc=cm[2]}});
   var mode="Any layout";
+  if(hadTbl()){var un=priceOnly.filter(function(r){return r.page===rows[0].page}).map(function(r){return r.desc+" $"+r.price.toFixed(2)}).concat(missed);
+    if(un.length)flags.push("At least "+un.length+" priced line"+(un.length>1?"s":"")+" on this supplier's quote could not be read, so the total here may be short: "+un.slice(0,6).map(function(x){return'"'+x+'"'}).join(", ")+(un.length>6?" and more":"")+". Compare with the PDF and add "+(un.length>1?"them":"it")+" by hand.")}
   if(itemTotals.length>=2){
     rows=itemTotals.map(function(x){return{opt:false,group:"",desc:x.d,note:"",pcs:1,len:null,wt:null,price:x.v,basis:"ls",ext:x.v}});subs=[];
     flags.push("This quote prices each item across several lines. It was read at the item total level: one line per item, not per length. Open the PDF to check the unit detail.");mode="Any layout · item totals";
@@ -5413,8 +5450,8 @@ function render(){
   if(q.rows.length){var live=q.rows.map(function(r,i){return{r:r,i:i}}).filter(function(x){return!x.r.opt&&!x.r.mine});
     var itemG=groupsOf(q).filter(function(g){return/^Item\s*#?\s*\d+/i.test(g)}).length;
     if(itemG>1&&!isPayJob(q))lookAt+='<div class="flag"><b>This file holds '+itemG+' bid items.</b> You bid each item on its own, with its own markup. <button type="button" class="lk" id="splitHere">Make one bid per item</button></div>';
-    else if(q.nQuotes<=1&&groupsOf(q).filter(function(g){return!/^Other lines/i.test(g)}).length>1&&!q.sec&&!isPayJob(q))lookAt+='<div class="flag"><b>'+(q.groupNote?esc(q.groupNote.replace(/\.$/,"")):"This file holds "+groupsOf(q).length+" separate parts")+'</b> (calls or buildings), each with its own total. You bid each one on its own. <button type="button" class="lk" id="splitHere">Split into '+groupsOf(q).length+' bids</button> so each bid carries only its own lines and total.</div>';
-    else if(q.nQuotes>1)lookAt+='<div class="flag"><b>This file holds '+q.nQuotes+' separate quotes.</b> A bid is usually one of them. Tick Leave out on the lines for the others'+(groupsOf(q).length>1?', or <button type="button" class="lk" id="splitHere">split it into '+groupsOf(q).length+' bids</button>':"")+'.</div>';
+    else if(q.nQuotes<=1&&partsOf(q).filter(function(g){return!/^Other lines/i.test(g)}).length>1&&!q.sec&&!isPayJob(q))lookAt+='<div class="flag"><b>'+(q.groupNote?esc(q.groupNote.replace(/\.$/,"")):"This file holds "+partsOf(q).length+" separate parts")+'</b> (calls or buildings), each with its own total. You bid each one on its own. <button type="button" class="lk" id="splitHere">Split into '+partsOf(q).length+' bids</button> so each bid carries only its own lines and total.</div>';
+    else if(q.nQuotes>1)lookAt+='<div class="flag"><b>This file holds '+q.nQuotes+' separate quotes.</b> A bid is usually one of them. Tick Leave out on the lines for the others'+(partsOf(q).length>1?', or <button type="button" class="lk" id="splitHere">split it into '+partsOf(q).length+' bids</button>':"")+'.</div>';
     if(T.match!==true&&live.length){var top=live.slice().sort(function(a,b){return(b.r.ext||0)-(a.r.ext||0)}).slice(0,3);
       lookAt+='<div class="flag"><b>'+(T.match===false?"Check these against the PDF first":"Nothing on this quote adds to a printed total, so check the biggest lines against the PDF")+':</b> '+top.map(function(x){return esc(String(x.r.desc).slice(0,48))+" ("+money(x.r.ext||0)+")"}).join(" · ")+"</div>"}}
   $("verdict").innerHTML=v+lookAt;
@@ -5449,6 +5486,7 @@ function render(){
       '<td class="adv"><select data-i="'+i+'" data-k="basis">'+["ft","ea","cwt","sqft","qty","ls"].map(function(b){return"<option"+(b===r.basis?" selected":"")+">"+b+"</option>"}).join("")+"</select></td>"+
       "<td>"+inp("ext","n",r.ext==null?"":r.ext.toFixed(2))+'</td><td class="chk">'+(ok?"✓":"should be "+money(calc))+(!ok&&r.mine&&!hasOwn(r)&&!r.opt?'<div style="font-weight:400;white-space:normal;max-width:190px">Is '+money(r.ext)+' the price YOU are charging for this line? <button type="button" class="lk" data-useown="'+i+'">Use it as my price, no markup</button></div>':"")+"</td>"+
       '<td class="num ro adv">'+s.txt+'</td><td class="num ro"><b>'+(r.opt?"left out":money(s.ext))+'</b>'+(r.opt?"":'<div style="margin-top:4px"><input class="n" data-i="'+i+'" data-k="own" inputmode="decimal" value="'+(hasOwn(r)?esc(r.own):"")+'" placeholder="own price" title="Type your own unit price for this line (for example freight). The markup is not applied to it." aria-label="Your own unit price for this line" style="width:104px;min-width:0;font-size:13px;padding:5px 7px'+(hasOwn(r)?";border-color:var(--ink);font-weight:700":"")+'">'+(hasOwn(r)?'<div style="font-size:11px;font-weight:400">your price per unit, no markup'+(B.lines[i]&&B.lines[i].extC<cents(r.ext)?' · <b>below the supplier\'s cost</b>':"")+"</div>":"")+"</div>")+'</td><td class="adv"><button class="x" data-del="'+i+'" title="Remove line">×</button></td></tr>';
+    if(r.below)h+='<tr class="grp"><td></td><td colspan="12"><textarea class="d" data-i="'+i+'" data-k="below" rows="2" aria-label="Note printed on its own row under this line" style="font-size:13px;width:100%;box-sizing:border-box">'+esc(r.below)+'</textarea><div style="font-weight:400;font-size:12px">Prints on its own row. Clear it to take it off the bid.</div></td></tr>';
   });
   $("tbl").innerHTML=h;$("tbl").className=showAll?"":"simple";
   $("more").textContent=showAll?"Show fewer columns":"Show every column";
@@ -5463,6 +5501,7 @@ function render(){
 function qPct(q){var v=parseFloat(q.mk);return isNaN(v)?null:v}
 /* A quote whose headings carry pay items is ONE bid printed under its item headings. Nothing offers to split it. */
 function isPayJob(q){return Object.keys(q.pay||{}).length>0}
+function partsOf(q){return groupsOf(q).filter(function(g){return!isSubHead(g)})}
 function groupsOf(q){var g=[];q.rows.forEach(function(r){var k=r.group||"";if(k&&g.indexOf(k)<0)g.push(k)});return g}
 /* side by side: suppliers quoting the same job. Totals only; it never claims two quotes cover the same scope. */
 function cmpGroups(){
@@ -5490,7 +5529,7 @@ function renderDay(){
   if(el.contains(document.activeElement)&&document.activeElement.tagName==="INPUT"&&document.activeElement.type!=="checkbox")return;
   var costC=0,bidC=0,need=0,inc=0;
   var body=quotes.map(function(q,i){
-    applyTier(q);var p=qPct(q),T=totals(q,p==null?0:p),B=p==null?null:priceBid(q,p),gs=groupsOf(q),vend=q.vendor!=null?q.vendor:guessVendor(q);
+    applyTier(q);var p=qPct(q),T=totals(q,p==null?0:p),B=p==null?null:priceBid(q,p),gs=partsOf(q),vend=q.vendor!=null?q.vendor:guessVendor(q);
     if(!q.skip){inc++;costC+=cents(T.cost);if(B)bidC+=B.sellC;else need++}
     var chk=!q.rows.length?'<span style="color:var(--bad)">'+(/\.(jpe?g|png|heic|webp|gif)$/i.test(q.name)?"picture not readable, get the PDF":"nothing read")+"</span>":T.match===true&&!T.off?'<span style="color:var(--ok)">✓ adds up</span>':T.match===true?'<span style="color:var(--ok)">✓ adds up</span>, '+T.off+" to look at":T.match===false?'<span style="color:var(--bad);font-weight:700">⚠ off by '+money(Math.abs(T.diff))+"</span>":"no printed total";
     return'<tr class="'+(q.skip?"opt ":"")+(i===cur?"here":"")+'"><td style="text-align:center"><input type="checkbox" data-dk="'+i+'"'+(q.skip?"":" checked")+' style="min-width:0;width:22px;height:22px" aria-label="Include this bid"></td><td style="text-align:center"><input type="checkbox" data-cmp="'+i+'"'+(q.cmp?" checked":"")+' style="min-width:0;width:22px;height:22px" aria-label="Compare this quote"></td>'+
@@ -5509,12 +5548,12 @@ function renderDay(){
     '<p style="margin-top:14px"><button class="btn ghost sm" id="dayClear" type="button">Start a new bid day (clear these quotes)</button></p>';
 }
 function splitQuote(i){
-  var q=quotes[i],gs=groupsOf(q).filter(function(g){return!/^Extras priced each/i.test(g)});if(gs.length<2)return;
-  var eff=[],lastK="";q.rows.forEach(function(r){var k=r.group||"";if(/^Extras priced each/i.test(k))k=(q.pageKey&&q.pageKey[r.page])||lastK;else lastK=k;eff.push(k)}); /* the extras a supplier lists under a quote belong to that quote */
+  var q=quotes[i],gs=partsOf(q).filter(function(g){return!/^Extras priced each/i.test(g)});if(gs.length<2)return;
+  var eff=[],lastK="";q.rows.forEach(function(r){var k=r.group||"";if(/^Extras priced each/i.test(k))k=(q.pageKey&&q.pageKey[r.page])||lastK;else if(isSubHead(k))k=lastK;else lastK=k;eff.push(k)}); /* the extras a supplier lists under a quote belong to that quote */
   var OTH="Other lines (not tied to a project)";
   if(eff.some(function(k){return k===""})){eff=eff.map(function(k){return k===""?OTH:k});gs.push(OTH)} /* lines the supplier gives for the whole file keep a bid of their own, never silently dropped */
   var parts=gs.map(function(g){
-    var rows=q.rows.filter(function(r,ri){return eff[ri]===g}).map(function(r){var c={};for(var k in r)c[k]=r[k];c.group="";return c}),costC=0;
+    var rows=q.rows.filter(function(r,ri){return eff[ri]===g}).map(function(r){var c={};for(var k in r)c[k]=r[k];c.group=isSubHead(r.group)?r.group:"";return c}),costC=0;
     rows.forEach(function(r){if(!r.opt)costC+=cents(r.ext)});
     var c={};for(var k in q)c[k]=q[k];if(q.s4)c.s4=JSON.parse(JSON.stringify(q.s4));
     c.name=q.name+" · "+g;var pj=q.projBy&&q.projBy[g]?q.projBy[g]:(q.projBy&&Object.keys(q.projBy).length?"":q.project); /* a project name read off one section's attached pages is that section's, not the whole file's */
@@ -5608,11 +5647,11 @@ $("tbl").addEventListener("change",function(e){
   if(hf){setHead(quotes[cur],t.getAttribute("data-hg"),+t.getAttribute("data-hk"),hf,t.value);render();return}
   if(i==null)return;
   var r=quotes[cur].rows[+i];
-  if(k==="opt")r.opt=t.checked;else if(k==="show")r.show=t.checked;else if(k==="brk")r.brk=t.checked;else if(k==="desc"||k==="basis"||k==="note")r[k]=t.value;
+  if(k==="opt")r.opt=t.checked;else if(k==="show")r.show=t.checked;else if(k==="brk")r.brk=t.checked;else if(k==="desc"||k==="basis"||k==="note"||k==="below")r[k]=t.value;
   else if(k==="own"){var ov=t.value.replace(/[$,\s]/g,"");r.own=ov===""||!isFinite(+ov)||+ov<0?null:+ov}
   else r[k]=num(t.value);
   if(r.priceOnly&&(k==="len"||k==="pcs"||k==="wt")&&r[k]>0)delete r.priceOnly;
-  if(r.auto&&k!=="ext"&&k!=="opt"&&k!=="desc"&&k!=="own")r.ext=calcExt(r);
+  if(r.auto&&k!=="ext"&&k!=="opt"&&k!=="desc"&&k!=="own"&&k!=="below")r.ext=calcExt(r);
   render();
 });
 $("tbl").addEventListener("focusout",function(e){var k=e.target.getAttribute&&e.target.getAttribute("data-th");if(!k)return;var v=e.target.textContent.replace(/\s+/g," ").trim();if(v)heads[k]=v;else delete heads[k];saveHeads()});
@@ -5620,6 +5659,8 @@ $("tbl").addEventListener("keydown",function(e){if(e.target.getAttribute&&e.targ
 /* A line can go anywhere. Up or down one place inside its section; at a section's edge it crosses into the next section. */
 function moveRow(q,i,d){var r=q.rows[i],n=q.rows[i+d];if(!r||!n)return;
   if((n.group||"")===(r.group||"")){q.rows[i]=n;q.rows[i+d]=r}else r.group=n.group||""}
+/* the note under a line is about everything above it, so it stays when that line goes */
+function dropRow(q,i){var r=q.rows[i],p=q.rows[i-1];if(r&&r.below&&p&&!p.below)p.below=r.below;q.rows.splice(i,1)}
 function addBelow(q,i){var r=q.rows[i];q.rows.splice(i+1,0,{opt:false,group:r?r.group:"",desc:"",note:"",pcs:1,len:null,wt:null,price:0,basis:"ea",ext:0,auto:true,mine:true})}
 /* She typed her selling price into the supplier's total on a line she added: move it to her own price, where the markup leaves it alone. */
 function useOwn(q,i){var r=q.rows[i];if(!r)return;var f=r.basis==="ft"?(r.pcs||0)*(r.len||0):(r.basis==="ea"||r.basis==="ls")?(r.pcs||0):r.basis==="cwt"?(r.wt||0)/100:(r.len||0);
@@ -5630,7 +5671,7 @@ function setHead(q,g,k,f,val){if(!q||!g)return;q.pay=q.pay||{};var sc=q.pay[g]=q
   if(f==="qty"){var nv=num(val);hd.qty=nv==null||!(nv>0)?null:nv}else if(f==="code"||f==="desc"||f==="um")hd[f]=String(val||"").replace(/\s+/g," ").trim();
   if(f==="um")hd.um=hd.um.toUpperCase();if(!hd.desc)hd.desc=g}
 /* The reader's guess is never final: any line can become a heading and any heading a line, on any layout. */
-function toHead(q,i){var r=q.rows[i];if(!r||!String(r.desc||"").trim())return;var old=r.group||"",g=String(r.desc).trim();q.rows.splice(i,1);
+function toHead(q,i){var r=q.rows[i];if(!r||!String(r.desc||"").trim())return;var old=r.group||"",g=String(r.desc).trim();dropRow(q,i);
   for(var k=i;k<q.rows.length&&(q.rows[k].group||"")===old;k++)q.rows[k].group=g}
 function toLine(q,g){var i=-1;q.rows.forEach(function(r,k){if(i<0&&(r.group||"")===g)i=k});
   var prev=i>0?(q.rows[i-1].group||""):"",hd=((q.pay||{})[g]||{heads:[]}).heads[0];
@@ -5656,7 +5697,7 @@ $("tbl").addEventListener("click",function(e){var d=e.target.getAttribute("data-
   if(A("data-down")!=null){moveRow(q,+A("data-down"),1);render();return}
   if(A("data-below")!=null){addBelow(q,+A("data-below"));render();return}
   if(A("data-useown")!=null){useOwn(q,+A("data-useown"));render();return}
-  if(d!=null){q.rows.splice(+d,1);render()}
+  if(d!=null){dropRow(q,+d);render()}
   else if(th!=null){q.learned=fixLearn(q,"head",q.rows[+th]&&q.rows[+th].desc);toHead(q,+th);render()}
   else if(tl!=null){q.learned=fixLearn(q,"line",tl);toLine(q,tl);render()}});
 $("flags").addEventListener("click",function(e){if(e.target.id==="twoSwitch"){var qq=quotes[cur];if(qq&&qq.twoWays){applyTwo(qq.rows,qq.twoWays,!qq.twoWays.both);render()}return}
@@ -5921,6 +5962,8 @@ $("c_logo_prev").addEventListener("click",function(e){if(e.target.id==="c_logo_x
 /* what goes in the PCS and UNITS cells of the printed bid */
 /* Which columns the printed bid carries. A column with nothing in it is left off; she can also hide the optional ones.
    When no line has a piece count, the quantity goes under the first quantity column and its unit under the second. */
+/* A reinforcing steel bid is the same table every time: CODE stays, with empty cells when the supplier gives no item numbers (the estimator, 12/16). Unticking CODE in Step 4 still takes it off. */
+function isRebar(q){return!q.mix&&!/^(Steel piling quote|Lump sum proposal)$/.test(q.layout||"")&&(/\brebar\b|reinforcing (?:steel|bar)/i.test(q.text||"")||(q.rows||[]).some(function(r){return/\brebar\b|reinforc|headed bar|bar terminator|\btie bars?\b|bar splicer/i.test(r.desc||"")}))}
 function bidCols(q){
   var live=q.rows.filter(function(r){return!r.opt||r.show}),cells=live.map(qtyCells),pay=q.pay||{};
   Object.keys(pay).forEach(function(g){pay[g].heads.forEach(function(hd){if(hd.qty!=null)cells.push(["",plain(hd.qty,2)+" "+(hd.um||"")])})});
@@ -5929,7 +5972,7 @@ function bidCols(q){
   var split=!cells.some(function(c){return c[0]!==""&&c[1]!==""}),all={show:{qty:true,lgth:true},split:split};
   var pairs=cells.map(function(c){return qtyPair(c,all)}); /* emptiness is judged on what would actually print */
   var anyA=pairs.some(function(x){return x[0]!==""}),anyB=pairs.some(function(x){return x[1]!==""}),anyWt=live.some(function(r){return r.wt&&!byWt(r)});
-  var show={code:(Object.keys(pay).some(function(g){return pay[g].heads.some(function(hd){return!!hd.code})})||live.some(function(r){return r.code}))&&!hid.code,qty:anyA&&!hid.qty,lgth:anyB&&!hid.lgth,wgt:anyWt&&!hid.wgt,loads:live.some(function(r){return typeof r.loads==="number"})&&!hid.loads,optc:live.some(function(r){return r.opt})&&!hid.optc};
+  var show={code:(Object.keys(pay).some(function(g){return pay[g].heads.some(function(hd){return!!hd.code})})||live.some(function(r){return r.code})||isRebar(q))&&!hid.code,qty:anyA&&!hid.qty,lgth:anyB&&!hid.lgth,wgt:anyWt&&!hid.wgt,loads:live.some(function(r){return typeof r.loads==="number"})&&!hid.loads,optc:live.some(function(r){return r.opt})&&!hid.optc};
   if(!show.qty&&!show.lgth&&(anyA||anyB))show[anyA?"qty":"lgth"]=true; /* a bid never prints without its quantities */
   var n=1+2+(show.code?1:0)+(show.qty?1:0)+(show.lgth?1:0)+(show.wgt?1:0)+(show.loads?1:0)+(show.optc?1:0);
   return{show:show,split:split,n:n,pre:n-2-(show.wgt?1:0)-(show.loads?1:0)-(show.optc?1:0)}}
@@ -6057,7 +6100,7 @@ function buildPrint(){
   var U4=needs4(q,m),C=bidCols(q),OC=function(x){return C.show.optc?'<td class="c">'+(x||"")+"</td>":""},optExt=function(i){var O=B.opt[i];return O?"$ "+plain(O.extC/100,2):""},TH=function(k){return C.show[k]?"<th>"+esc(colHead(k,C))+"</th>":""},TD=function(k,html,cls){return C.show[k]?"<td"+(cls?' class="'+cls+'"':"")+">"+html+"</td>":""};
   var head=imgs.lh?'<img class="lh" src="'+imgs.lh+'" alt="">':'<div class="ph"><div>'+(logo?'<img src="'+logo+'" alt="" style="max-height:70px;max-width:240px;display:block">':"")+'</div><h1>PROPOSAL</h1></div>';
   var co=[has("c_contact")?"<b>"+v("c_contact")+"</b>":"",has("c_name")&&!imgs.lh?v("c_name"):"",v("c_phone"),v("c_email"),v("c_web"),v("c_addr")].filter(Boolean).join("<br>");
-  var right=[["Date:",v("p_date")],["Project #:",v("p_pno")],["Contract #:",v("p_cno")],["Notes:",v("p_note")],["Valid until:",v("p_valid")],["Bid date:",v("p_bid")],["Addenda:",v("p_add")],["Revision:",RV.rev>1?"rev "+RV.rev:""],["Estimated yardage:",q.mix?esc(q.yardage||""):""],["Prices firm through:",q.mix?esc(q.firmUS||normDate(q.firm)||""):""],["Prepared for:",v("p_to")]].filter(function(x,k){return k<4||x[1]}).map(function(x){return"<span>"+x[0]+"</span><b>"+x[1]+"</b>"}).join("");
+  var right=[["Date:",v("p_date")],["Project #:",v("p_pno")],["Contract #:",v("p_cno")],["Notes:",v("p_note")],["Valid until:",v("p_valid")],["Bid date:",v("p_bid")],["Addenda:",v("p_add")],["Revision:",revLine(RV)],["Estimated yardage:",q.mix?esc(q.yardage||""):""],["Prices firm through:",q.mix?esc(q.firmUS||normDate(q.firm)||""):""],["Prepared for:",v("p_to")]].filter(function(x,k){return k<4||x[1]}).map(function(x){return"<span>"+x[0]+"</span><b>"+x[1]+"</b>"}).join("");
   var h=(imgs.lh?"":head)+'<div class="meta"><div class="co">'+co+'</div><div class="rt2">'+right+"</div></div>"+
     '<div class="proj"><span>PROJECT:</span><b>'+v("p_project")+(has("p_item")?"<br>"+v("p_item"):"")+"</b></div>"+
     (q.mix?"":'<table class="bid"><tr>'+TH("code")+"<th>"+esc(ph("desc"))+"</th>"+TH("qty")+TH("lgth")+TH("wgt")+TH("loads")+"<th>"+esc(ph("price"))+"</th><th>"+esc(ph("total"))+"</th>"+TH("optc")+"</tr>");
@@ -6082,7 +6125,8 @@ function buildPrint(){
     h+="<tr>"+TD("code",esc(r.code||""),"c")+'<td class="d"><b>'+esc(r.desc)+"</b>"+rowNote(r,m)+"</td>"+TD("qty",c[0],"c")+TD("lgth",c[1],"c")+TD("wgt",r.wt&&!byWt(r)?plain(r.wt,2):"","num")+TD("loads",typeof r.loads==="number"?String(r.loads):"","num")+'<td class="num">$ '+unitTxtB(r,m,U4,B,i)+'<span class="u">'+UL(unitLabel(r),c[1])+'</span></td><td class="num">$ '+plain(B.lines[i].extC/100,2)+"</td>"+OC("")+"</tr>";
   };
   /* v83, the estimator 11/23: a line ticked "Start a new page here" begins the next printed page (its heading moves with it) */
-  q.rows.forEach(function(r,i){var st=h.length;row1(r,i);if(r.brk&&h.length>st)h=h.slice(0,st)+h.slice(st).replace("<tr",'<tr data-brk="1"')});
+  q.rows.forEach(function(r,i){var st=h.length;row1(r,i);if(r.brk&&h.length>st)h=h.slice(0,st)+h.slice(st).replace("<tr",'<tr data-brk="1"');
+    if(r.below&&!q.mix)h+='<tr class="nt">'+(C.show.code?"<td></td>":"")+'<td class="d" colspan="'+(C.show.code?C.n-1:C.n)+'">'+esc(r.below)+"</td></tr>"});
   /* the job's own notes: in a NOTES box of their own under the prices, or first inside the conditions; one text, one place */
   var JBH=JB?(noteMk?noteMoney(esc(JB).replace(/\n/g,"<br>"),m,noteSkip[q.vendor||""]).html:esc(JB).replace(/\n/g,"<br>")):"",NB=!!(q.notesBox&&JBH),JBC=NB?"":JBH;
   var noTotal=q.rows.some(function(r){return!r.opt})&&q.rows.filter(function(r){return!r.opt}).every(function(r){return r.priceOnly});
@@ -6152,7 +6196,14 @@ var pageTitle=document.title;
 var printTitle=null;
 /* v94: every Print button asks here. On an iPhone or iPad Safari can ignore the request without a word, so the way that always works is written beside the button. */
 var IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-function askPrint(btn){window.print();if(!IOS||!btn||!btn.parentNode)return;
+/* v95: closing the iPhone print page leaves the screen far up the page. This puts it back once, and lets go at the first touch. */
+function holdPlace(){var y=window.scrollY,moved=false,n=0,t=setInterval(function(){
+    if(Math.abs(window.scrollY-y)>2){moved=true;window.scrollTo({top:y,left:0,behavior:"instant"})}
+    else if(moved)stop();
+    if(++n>3000)stop()},200);
+  function stop(){clearInterval(t);window.removeEventListener("touchstart",stop,true);window.removeEventListener("keydown",stop,true)}
+  window.addEventListener("touchstart",stop,true);window.addEventListener("keydown",stop,true)}
+function askPrint(btn){if(IOS)holdPlace();window.print();if(!IOS||!btn||!btn.parentNode)return;
   var h=document.getElementById("iosPrint");if(!h){h=document.createElement("div");h.id="iosPrint";h.className="flag";h.style.marginTop="12px";h.setAttribute("role","status");
     h.innerHTML="<b>Your bid is ready.</b> If the print page did not open: tap Safari's Share button (on newer iPhones it is in the menu beside the web address), then View More, then Print."}
   btn.parentNode.insertAdjacentElement("afterend",h)}
@@ -6198,6 +6249,11 @@ function revDiff(a,b){
   if(moved&&a.pct===b.pct)ch.push(moved+" line"+(moved>1?"s":"")+" repriced");
   return ch;
 }
+/* Whether the bid says "Revision: rev 2" is the estimator's choice (12/16): any edit before a bid goes out counts as a revision here. Counting goes on either way; only the printed line is switched. */
+var showRev=true;try{showRev=LS.getItem("cb_showrev")!=="0"}catch(e){}
+function revLine(RV){return showRev&&RV.rev>1?"rev "+RV.rev:""}
+$("revOn").checked=showRev;
+$("revOn").addEventListener("change",function(){showRev=this.checked;try{LS.setItem("cb_showrev",showRev?"1":"0")}catch(x){}revNote()});
 function revFor(q,to,pct){
   var hist=revs[revKey(q,to)]||[],last=hist[hist.length-1],now=snap(q,pct);
   if(!last)return{rev:1,changes:[],fresh:true,now:now};
@@ -6214,7 +6270,7 @@ function revNote(){
   var el=$("revNote");if(!el)return;if(!quotes.length){el.textContent="";return}
   var q=quotes[cur],v=parseFloat(q.mk);if(isNaN(v)){el.textContent="";return}
   var R=revFor(q,$("p_to").value.trim(),v),when=R.last?new Date(R.last.at).toLocaleString("en-US",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"}):"";
-  el.innerHTML=R.fresh?"":R.changes.length?"<b>This will print as revision "+R.rev+".</b> Changed since revision "+R.last.rev+" (printed "+esc(when)+"): "+esc(R.changes.join("; "))+".":"Same as revision "+R.rev+", printed "+esc(when)+". Printing again keeps it revision "+R.rev+".";
+  el.innerHTML=R.fresh?"":R.changes.length?"<b>"+(showRev?"This will print as revision "+R.rev+".":"This counts as revision "+R.rev+". The revision line is off, so it does not print.")+"</b> Changed since revision "+R.last.rev+" (printed "+esc(when)+"): "+esc(R.changes.join("; "))+".":"Same as revision "+R.rev+", printed "+esc(when)+". Printing again keeps it revision "+R.rev+".";
 }
 /* ---------- BID DAY CHECKLIST: who got what, and whether it was sent ---------- */
 var sent=[];try{sent=JSON.parse(LS.getItem("cb_sent")||"[]")}catch(e){}
@@ -6406,6 +6462,7 @@ function xlSpec(q,pct,info,tab){
       else if(g&&!row.qn){txt("B"+n,g);n++}}
     if(!(g in gid))gid[g]=++gn;
     ins.push(xlInputs(row));at.push({n:n,i:i,g:gid[g]});if(row.opt&&!row.show)rowsHidden[n]=1;n++;
+    if(row.below){txt("B"+n,row.below);n++}
   });
   var a=hr+1,b=Math.max(a,n-1),C=xlCalc(ins,M),U4=needs4(q,pct),R=function(c){return"$"+c+"$"+a+":$"+c+"$"+b};
   var anyWt=false,anyCode=false,anyOpt=false,anyPcs=false,nHid=0;
@@ -6454,7 +6511,7 @@ function xlSpec(q,pct,info,tab){
    "Add a line: copy a line's whole row, then insert the copied row inside the table.",
    nHid?nHid+" line"+(nHid>1?"s":"")+" left out of the bid "+(nHid>1?"are":"is")+" hidden: select the rows around them and Unhide.":""].forEach(function(s,k){txt("K"+(5+k),s)});
   var after=xlTail(info,t+2,txt,merges);
-  return{name:tab,cells:cells,last:after,hiddenRows:rowsHidden,merges:merges,hideCols:{A:!anyCode,C:!anyPcs,F:!anyWt,I:!anyOpt},calc:C,first:a,lastLine:b,totalRow:t,rows:at};
+  return{name:tab,cells:cells,last:after,hiddenRows:rowsHidden,merges:merges,hideCols:{A:!anyCode&&!(isRebar(q)&&!hid.code),C:!anyPcs,F:!anyWt,I:!anyOpt},calc:C,first:a,lastLine:b,totalRow:t,rows:at};
 }
 /* notes, conditions and the signature block, the way the printed bid ends */
 function xlTail(info,r,txt,merges){
@@ -6486,7 +6543,7 @@ function xlSpecMix(q,pct,info,tab,top,cells,put,txt,nm,fx,merges,rowsHidden){
 function xlInfo(q,pct){
   var v=function(id){var e=$(id);return e?String(e.value||"").trim():""};
   var RV=revFor(q,v("p_to"),pct);
-  var right=[["Date:",v("p_date")],["Project #:",v("p_pno")],["Contract #:",v("p_cno")],["Notes:",v("p_note")],["Valid until:",v("p_valid")],["Bid date:",v("p_bid")],["Addenda:",v("p_add")],["Revision:",RV.rev>1?"rev "+RV.rev:""],["Estimated yardage:",q.mix?q.yardage||"":""],["Prices firm through:",q.mix?q.firmUS||normDate(q.firm)||"":""],["Prepared for:",v("p_to")]].filter(function(x){return x[1]});
+  var right=[["Date:",v("p_date")],["Project #:",v("p_pno")],["Contract #:",v("p_cno")],["Notes:",v("p_note")],["Valid until:",v("p_valid")],["Bid date:",v("p_bid")],["Addenda:",v("p_add")],["Revision:",revLine(RV)],["Estimated yardage:",q.mix?q.yardage||"":""],["Prices firm through:",q.mix?q.firmUS||normDate(q.firm)||"":""],["Prepared for:",v("p_to")]].filter(function(x){return x[1]});
   var blocks=[];var pr=$("print");if(pr&&pr.querySelectorAll)Array.prototype.forEach.call(pr.querySelectorAll(".terms"),function(el){var t=htmlText(el.innerHTML);if(t)blocks.push(t)});
   return{company:v("c_name")||HOUSE.short||"",contact:[v("c_contact"),v("c_phone"),v("c_email"),v("c_web"),v("c_addr")].filter(Boolean),right:right,project:v("p_project"),item:v("p_item"),blocks:blocks};
 }
