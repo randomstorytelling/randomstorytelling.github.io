@@ -275,8 +275,10 @@
     <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn" id="doprint">Print my bid</button>
       <button class="btn ghost" id="csv">Download as Excel (change anything)</button>
+      <button class="btn ghost" id="xlopen">Open in Google Sheets or Excel</button>
     </p>
-    <div class="sub" style="font-size:13px;margin-top:10px">One Excel file for this quote. Change a quantity, the markup, a price or which lines are in, and every total redoes itself the same way this page prices it. Contractors ticked in the plan holders list each get their own tab at their own markup.</div>
+    <div id="xlNote" class="flag hide" style="margin-top:10px"></div>
+    <div class="sub" style="font-size:13px;margin-top:10px">No Excel? "Open in Google Sheets or Excel" hands the same file to whichever spreadsheet app this phone or computer has: Google Sheets, Excel or Numbers. One Excel file for this quote. Change a quantity, the markup, a price or which lines are in, and every total redoes itself the same way this page prices it. Contractors ticked in the plan holders list each get their own tab at their own markup.</div>
 
     <h2>Bid day checklist<small>Every bid you print lands here. Tick it once it is sent, so nobody gets missed.</small></h2>
     <div class="big" id="sentSum" style="font-size:18px;margin-bottom:10px"></div>
@@ -305,7 +307,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 96, December 16, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 98, December 19, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -4742,7 +4744,76 @@ function accHead(t){return t.replace(/\s*:?\s*\b(?:QTY|QUANTITY|UOM)\b.*$/i,"").
 /* A page's running footer ("... www.supplier.com Page 1 of 6") is never part of a line, a heading or a note: printed under the last line it put the supplier's own web address on the bid (12/16). */
 function isPageFoot(t){return t.length<90&&/\bpage\s+\d+(?:\s*(?:of|\/)\s*\d+)?\s*$/i.test(t)&&t.indexOf("$")<0&&!/\d\.\d{2}\b/.test(t)||/^(?:https?:\/\/)?www\.\S+$/i.test(t)||t.length<200&&/\d{3}\)?[\s.-]*\d{3}-\d{4}\b.*\bwww\.\S+$/i.test(t)}
 function isSubHead(g){return/\baccessories\b|^accessory pricing\b/i.test(g||"")&&!/ \u00b7 /.test(g)} /* a heading inside one bid, never a bid of its own */
+/* ---------- staggered tables (v97) ----------
+   Some quotes name their columns ("Product | Total Units | Unit of Measure | Price Per UoM") but print each row's cells at different heights:
+   the unit sits a line above, the description a line below, a two-line description straddles its neighbours. Read line by line, a row's
+   quantity, unit and price land on three different lines and the row is lost (IDOT 70D62 #107: 7 of 12 rows, $26,014.00 before markup).
+   Here the table is read by COLUMN instead: the header gives each column's place; the quantity, unit and price cells are taken in order
+   from top to bottom (one of each per row, or the table is left alone); each row is then given its description by an order-keeping match
+   on height, and every description line no row takes (an "Accessories for ..." heading, a note) stays a line of its own.
+   Anything that does not add up returns null and the lines are read exactly as before. */
+var RE_STAG_HEAD=/\bTotal Units\b.*\bUnit of Measure\b.*\bPrice Per (?:UoM|Unit)\b/i,RE_STAG_STOP=/\bTotal Tons\b.*\bPrice Per\b|^Alternate Pricing:?$|^Unit Price:?$/i;
+function restagger(L){
+  if(!L||!L.length)return L;var out=[],i=0,any=false;
+  while(i<L.length){var l=L[i];out.push(l);
+    if(l.cells&&RE_STAG_HEAD.test(l.text)){var r=null;try{r=restagTable(L,i)}catch(e){r=null}
+      if(r){r.lines.forEach(function(x){out.push(x)});i=r.end;any=true;continue}}
+    i++}
+  if(!any)return L;for(var k in L)if(isNaN(k)&&!(k in out))out[k]=L[k];return out}
+function restagTable(L,hi){
+  var H=L[hi],cx=function(re){var c=H.cells.filter(function(c){return re.test(c.s)})[0];return c?c.x:null},
+      xQ=cx(/^Total\b/i),xU=cx(/^Unit(?!s)\b/i),xP=cx(/^Price\b/i),x0=H.cells[0].x;
+  if(xQ==null||xU==null||xP==null||!(x0<xQ&&xQ<xU&&xU<xP))return null;
+  var b1=(x0+xQ)/2,b2=(xQ+xU)/2,b3=(xU+xP)/2,col=function(c){return c.x<b1?0:c.x<b2?(/^[\d,.]+$/.test(c.s.trim())?1:0):c.x<b3?2:3}; /* only a number is a quantity: a dash or word just past the description column's edge is the description's */
+  var furn={};L.forEach(function(l,k){if(k<hi&&l.page===H.page)furn[l.text]=1});
+  var isQ=function(s){return/^[\d,]+(?:\.\d+)?$/.test(s)},isU=function(s){return/^[A-Za-z]{1,6}$/.test(s)},isP=function(s){return/^\$\s?(?:[\d,]+)?\.\d{2,4}$/.test(s)};
+  var rows=[],j=hi+1,lastPage=H.page,seenOnPage=true;
+  for(;j<L.length;j++){var l=L[j],t=l.text.trim();
+    if(!l.cells)break;
+    if(l.page!==lastPage){lastPage=l.page;seenOnPage=false}
+    if(isPageFoot(t)||furn[t])continue;
+    if(RE_STAG_STOP.test(t)||RE_STAG_HEAD.test(t))break;
+    var parts=[[],[],[],[]];l.cells.forEach(function(c){parts[col(c)].push(c)});
+    var txt=parts.map(function(p){return p.length?lineText(p).replace(/\$\s+/,"$"):""});
+    var ok=(!txt[1]||isQ(txt[1]))&&(!txt[2]||isU(txt[2]))&&(!txt[3]||isP(txt[3]))&&!parts[0].some(function(c){return c.x+(c.w||0)>b2});
+    if(!ok){if(!seenOnPage&&!parts[0].length)continue; /* the page's own heading block at the top of a new page */
+      break}
+    seenOnPage=true;rows.push({l:l,idx:j,v:l.page*100000-l.yy,txt:txt,h:Math.max.apply(null,l.cells.map(function(c){return c.h||0}))})}
+  var Q=rows.filter(function(r){return r.txt[1]}),U=rows.filter(function(r){return r.txt[2]}),P=rows.filter(function(r){return r.txt[3]});
+  if(!P.length||Q.length!==P.length||U.length!==P.length)return null;
+  var hs=rows.map(function(r){return r.h}).filter(Boolean).sort(function(a,b){return a-b}),h=hs[Math.floor(hs.length/2)]||10;
+  var A=P.map(function(p,k){return{v:(p.v+Q[k].v)/2,q:Q[k],u:U[k],p:p}});
+  for(var k=0;k<A.length;k++)if(Math.abs(A[k].q.v-A[k].p.v)>2.5*h||Math.abs(A[k].u.v-A[k].p.v)>2.5*h)return null; /* a quantity or unit a whole row away from its price: not this kind of table */
+  var lastV=A[A.length-1].v;rows=rows.filter(function(r){return r.v<=lastV+2.5*h}); /* what follows the last row is not the table's */
+  var end=rows[rows.length-1].idx+1;
+  /* description lines into blocks: a line carries on the one above when that one ends on a joining mark or word, leaves a bracket open,
+     or this one starts in lower case or with a dash; a heading that ends one page on "and" carries on at the top of the next */
+  var D=rows.filter(function(r){return r.txt[0]}),B=[];
+  D.forEach(function(r,k){var b=B[B.length-1],prev=k?D[k-1]:null,s=r.txt[0],gapOk=prev&&(r.l.page===prev.l.page?r.v-prev.v<=1.6*h:r.l.page===prev.l.page+1);
+    var joins=b&&gapOk&&(/[-–(,&\/]$|\b(?:and|or|with|for|of|to|the|w\/)$/i.test(b.t)||(b.t.split("(").length>b.t.split(")").length)||/^[a-z–\-)]/.test(s));
+    if(joins){b.t+=" "+s;b.r.push(r)}else B.push({t:s,v:r.v,r:[r]})});
+  B.forEach(function(b){b.head=RE_ACC.test(b.t)});
+  var C=B.filter(function(b){return!b.head}),n=A.length,m=C.length,pen=2*h,INF=1e15;
+  if(m<n)return null;
+  var dp=[],bk=[];for(var a=0;a<=n;a++){dp.push([]);bk.push([]);for(var c=0;c<=m;c++){dp[a].push(INF);bk[a].push(0)}}
+  dp[0][0]=0;
+  for(a=0;a<=n;a++)for(c=0;c<m;c++){if(dp[a][c]>=INF)continue;
+    if(dp[a][c]+pen<dp[a][c+1]){dp[a][c+1]=dp[a][c]+pen;bk[a][c+1]=1}
+    if(a<n){var d=dp[a][c]+Math.abs(A[a].v-C[c].v);if(d<dp[a+1][c+1]){dp[a+1][c+1]=d;bk[a+1][c+1]=2}}}
+  if(dp[n][m]>=INF)return null;
+  for(a=n,c=m;c>0;){if(bk[a][c]===2){if(Math.abs(A[a-1].v-C[c-1].v)>2.5*h)return null;A[a-1].d=C[c-1];C[c-1].used=true;a--;c--}else c--}
+  if(a!==0)return null;
+  var items=[];
+  A.forEach(function(r){var c0=r.d.r[0].l.cells[0];items.push({v:r.v,l:{page:r.p.l.page,x:c0.x,yy:r.p.l.yy,restag:true,
+    cells:[{x:c0.x,s:r.d.t,w:0,h:h},{x:xQ,s:r.q.txt[1],w:0,h:h},{x:xU,s:r.u.txt[2],w:0,h:h},{x:xP,s:r.p.txt[3],w:0,h:h}],
+    text:r.d.t+" "+r.q.txt[1]+" "+r.u.txt[2].toUpperCase()+" "+r.p.txt[3]}})});
+  B.forEach(function(b){if(b.used)return;
+    if(b.head){var r0=b.r[0].l;items.push({v:b.v,l:{page:r0.page,x:r0.cells[0].x,yy:r0.yy,cells:[{x:r0.cells[0].x,s:b.t,w:0,h:h}],text:b.t}})}
+    else b.r.forEach(function(r){items.push({v:r.v,l:{page:r.l.page,x:r.l.cells[0].x,yy:r.l.yy,cells:r.l.cells.filter(function(c){return col(c)===0}),text:r.txt[0]}})})});
+  items.sort(function(a,b){return a.v-b.v});
+  return{lines:items.map(function(x){return x.l}),end:end}}
 function tableLines(L){
+  L=restagger(L); /* v97: a table whose cells sit at different heights is first put back into rows */
   var out=[],mk=function(l,t,k){var o={};for(var x in l)o[x]=l[x];o.text=t;if(k)o[k]=true;return o};
   for(var i=0;i<L.length;i++){var l=L[i],m=l.text.match(RE_SCOPE);
     if(!m){out.push(isPageFoot(l.text.trim())?mk(l,l.text,"foot"):l);continue}
@@ -6611,7 +6682,7 @@ $("clock").addEventListener("click",function(e){var a=e.target.getAttribute&&e.t
 setInterval(function(){clockTick(Date.now());var t=$("clockT"),q=quotes[cur];if(t&&q)t.textContent=clockTxt(tMs(q));if(Date.now()-clkSaved>10000&&quotes.length)clockSave()},1000);
 window.addEventListener("pagehide",function(){if(quotes.length){clockTick(Date.now());clockSave()}});
 
-$("csv").addEventListener("click",async function(){
+async function makeXl(open){
   if(!quotes.length||needMarkup())return;
   var q=quotes[cur],mkv=parseFloat($("mk").value),msg=$("msg");if(moneyStop(mkv))return;
   var Tc=totals(q,0);
@@ -6628,8 +6699,25 @@ $("csv").addEventListener("click",async function(){
   /* the workbook's own arithmetic must give the priced bid, cent for cent, before the file leaves */
   var bad=[];specs.forEach(function(sp,k){bad=bad.concat(xlAgree(q,jobs[k].pct,sp))});
   if(bad.length){msg.innerHTML="<b>Stopped. The Excel file was not made.</b> Its arithmetic did not match the bid: "+esc(bad.slice(0,5).join("; "))+". Please send this message to the person who set this tool up for you.";msg.classList.remove("hide");return}
-  XLSX.writeFile(xlBook(specs),fileTitle(q).replace(/\s*-\s*$/,"")+".xlsx");
-});
+  var wb=xlBook(specs),nm=fileTitle(q).replace(/\s*-\s*$/,"")+".xlsx";
+  if(!open){XLSX.writeFile(wb,nm);return}
+  await xlOpen(wb,nm,msg);
+}
+$("csv").addEventListener("click",function(){makeXl(false)});
+$("xlopen").addEventListener("click",function(){makeXl(true)});
+/* v98: a web page cannot see which apps are installed, so the file goes to the device's own share sheet, which lists the spreadsheet apps it has.
+   On a computer (or where there is no share sheet for files), the file is saved and the person gets a link to Google Sheets with the two steps to open it. */
+async function xlOpen(wb,nm,msg){
+  var f=null;try{f=new File([XLSX.write(wb,{bookType:"xlsx",type:"array"})],nm,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}catch(e){}
+  /* phones and tablets only: a computer's share sheet offers AirDrop and Mail, not Google Sheets, which there is a website */
+  var touch=window.matchMedia&&matchMedia("(pointer:coarse)").matches;
+  if(touch&&f&&navigator.canShare&&navigator.share&&navigator.canShare({files:[f]})){
+    try{await navigator.share({files:[f],title:nm});return}catch(e){if(e&&e.name==="AbortError")return}
+  }
+  XLSX.writeFile(wb,nm);msg=$("xlNote");
+  msg.innerHTML="<b>Saved "+esc(nm)+" to your Downloads.</b> Excel: just open it. Google Sheets: <a href=\"https://docs.google.com/spreadsheets/u/0/\" target=\"_blank\" rel=\"noopener\">open Google Sheets</a>, press the folder icon (Open a file), choose Upload, and pick the file. Every total still redoes itself there.";
+  msg.classList.remove("hide");
+}
 /* the workbook against priceBid, line by line: every Yes line, every optional amount, the total and the supplier's price. Empty = they agree. */
 function xlAgree(q,pct,sp){
   if(sp.mix)return[];var bad=[],B=priceBid(q,pct);
