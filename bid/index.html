@@ -134,6 +134,7 @@
     #print div.wk.lay2 .pg2{break-before:page;page-break-before:always} #print div.wk.lay2 .terms{font-size:12px;line-height:1.55;margin-top:0} #print div.wk.lay2 .sig,#print div.wk.sigbig .sig{margin-top:72px}
     #print table.pg>tbody>tr>td.pgc{padding:0 14mm;border:none;vertical-align:top}
   }
+.verdict>div{min-width:0;flex:1}.loBox input{max-width:100%}
 </style>
 </head>
 <body>
@@ -307,7 +308,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 98, December 19, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 99, December 20, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -574,8 +575,8 @@ function parseSteel(L){
     }
   }
   rows.forEach(function(r){if(r.tail){r.desc+=r.tail;delete r.tail}});
-  if(printed==null&&subs.length)printed=r2(subs.reduce(function(a,b){return a+b},0));
-  var sres={layout:"Steel piling quote",rows:rows,printed:printed,project:project,flags:[]};
+  var printedSum=printed==null&&subs.length>1;if(printed==null&&subs.length)printed=r2(subs.reduce(function(a,b){return a+b},0));
+  var sres={layout:"Steel piling quote",rows:rows,printed:printed,printedSum:printedSum,project:project,flags:[]};
   /* the job's notes travel on their own (jobNotes); the standing conditions are read from the page WITHOUT those lines, so nothing is read twice or glued onto the sentence before it */
   if(snotes.length){sres.jobNotes=snotes;sres.terms=grabTerms(L.filter(function(l){return sused.indexOf(l)<0}))}
   return sres;
@@ -727,10 +728,10 @@ function parseQtyList(L){
     if(last){if(!last.alt&&last.note.length<140)addNote(last,t)}
     else if(afterSub&&rows.length&&/^[A-Za-z]/.test(t)&&t.length<60&&!/FAX|TEL|Suite|Ave|Paving Solutions|Fabricators/i.test(t)){group=gAt===i-1?group+" "+t:t;gAt=i} /* a heading the supplier prints over two lines is one heading */
   }
-  var printed=subs.length?r2(subs.reduce(function(a,b){return a+b},0)):null,alts=rows.filter(function(r){return r.alt}).length;
+  var printed=subs.length?r2(subs.reduce(function(a,b){return a+b},0)):null,printedSum=subs.length>1,alts=rows.filter(function(r){return r.alt}).length;
   if(subs.length>1)flags.push("The supplier prints "+subs.length+" subtotals and no grand total. The printed total shown here is their sum.");
   if(alts)flags.push(alts+" line"+(alts>1?"s are":" is")+" priced by the supplier without a total (an optional alternative). "+(alts>1?"They are":"It is")+" listed and left out. Untick Leave out if you want "+(alts>1?"them":"it")+" in the bid.");
-  return{layout:"Quantity list",rows:rows,printed:printed,project:project,flags:flags,secs:secs};
+  return{layout:"Quantity list",rows:rows,printed:printed,printedSum:printedSum,project:project,flags:flags,secs:secs};
 }
 
 /* ---------- any layout: rows found by their arithmetic, not their position ---------- */
@@ -1227,12 +1228,12 @@ function parsePasted(text){
     else if(k==="TOTAL"){var tv=val(f[1]);if(tv!=null&&!isNaN(tv))total=tv}
     else if(k==="EXTRA"&&f[1])flags.push('The supplier states a charge that is not in the lines: "'+f[1]+'". Add a line for it if it applies to this bid.');
   });
-  var printed=total!=null?total:subs.length?r2(subs.reduce(function(a,b){return a+b},0)):null;
+  var printed=total!=null?total:subs.length?r2(subs.reduce(function(a,b){return a+b},0)):null,printedSum=total==null&&subs.length>1;
   flags.unshift("These lines were read by your own AI, not by this page. Every line was recomputed and the lines were added up against the supplier's totals. Still check each number against the original before you send.");
   if(total==null&&subs.length>1)flags.push("The supplier prints "+subs.length+" subtotals and no grand total. The printed total shown here is their sum.");
   if(unsure)flags.push(unsure+" line"+(unsure>1?"s":"")+" had something your AI could not read. "+(unsure>1?"They are":"It is")+" listed and left out until you type the numbers.");
   if(printed==null&&rows.length)flags.push("Your AI did not give a subtotal or total, so the lines cannot be added up against the supplier's own number. Check the total yourself.");
-  return{layout:"Read by your AI",rows:rows,printed:printed,project:project,flags:flags,secs:secs,vendor:vendor,bidDate:bidDate};
+  return{layout:"Read by your AI",rows:rows,printed:printed,printedSum:printedSum,project:project,flags:flags,secs:secs,vendor:vendor,bidDate:bidDate};
 }
 function fromLines(L,name,t0){
   L.blank=L.blank||[];L.ocr=L.ocr||[];
@@ -1267,7 +1268,7 @@ function fromLines(L,name,t0){
   /* one section, or no section at all: the same reading, so a single quote and a combined file treat the job's notes alike */
   var ownJN=!!(c.jobNotes&&c.jobNotes.length),SP1=!c.mix&&typeof c.terms!=="string"&&!ownJN&&SK.length<=1?secParts(SK.length===1?SC.secs[SK[0]].lines:L):null;if(SP1&&!(SP1.split&&SP1.notes.length))SP1=null;
   var JN=ownJN?c.jobNotes:SK.length>1?(nBy[SK[0]]||[]):SP1?SP1.notes:[];
-  var q={bidDate:MT.bidDate,addenda:MT.addenda,metaBy:MT.by,termsBy:SK.length>1?tBy:null,jobNotesBy:SK.length>1&&!ownJN?nBy:null,notesBox:!ownJN&&JN.length>0,notQuote:c.notQuote?(typeof c.notQuote==="string"?c.notQuote:(c.flags&&c.flags[0])||"This does not look like a price quote."):"",reader:c.readerName||"",firmUS:c.firmUS||"",groupNote:c.groupNote||"",jobNotes:JN,mixNotes:c.notes||[],mixNotesScale:c.notesScale||null,yardage:c.yardage||"",firm:c.firm||"",mix:!!c.mix,mixKind:c.mixKind||"",lettCols:c.lettCols||null,projBy:pBy,pageKey:SC.pageKey,attBy:aBy,att:SK.length===1&&aBy[SK[0]]?aBy[SK[0]]:[],attOn:true,terms:c.mix&&c.mixKind!=="lett"?"":c.mixKind==="lett"?c.terms||"":typeof c.terms==="string"?c.terms:SK.length>1?tBy[SK[0]]:SP1?SP1.terms:SK.length===1&&aBy[SK[0]]?secTerms(SC.secs[SK[0]].lines):grabTerms(L),text:L.map(function(l){return l.text}).join(" ").toLowerCase().slice(0,20000),pay:c.secs||{},twoWays:c.twoWays||null,nQuotes:c.nQuotes||0,name:name,layout:c.rows.length?c.layout:"Not recognised",rows:c.rows,printed:c.printed,project:c.projectBlank?"":(rpj||c.project||(function(){var fb=name.replace(/\.[a-z0-9]+$/i,""),f2=fb.replace(/^[A-Za-z0-9&.' ]{2,28}\s+[-–]\s+(?=\S)/,"");return f2.length>=6?f2:fb})()).replace(/(\s*,)+\s*,/g,",").replace(/,\s*$/,"").replace(/\s*[-–—]\s*$/,""),flags:c.flags.slice(),secs:(performance.now()-t0)/1000,lines:L.length};
+  var q={bidDate:MT.bidDate,addenda:MT.addenda,metaBy:MT.by,termsBy:SK.length>1?tBy:null,jobNotesBy:SK.length>1&&!ownJN?nBy:null,notesBox:!ownJN&&JN.length>0,notQuote:c.notQuote?(typeof c.notQuote==="string"?c.notQuote:(c.flags&&c.flags[0])||"This does not look like a price quote."):"",reader:c.readerName||"",firmUS:c.firmUS||"",groupNote:c.groupNote||"",jobNotes:JN,mixNotes:c.notes||[],mixNotesScale:c.notesScale||null,yardage:c.yardage||"",firm:c.firm||"",mix:!!c.mix,mixKind:c.mixKind||"",lettCols:c.lettCols||null,projBy:pBy,pageKey:SC.pageKey,attBy:aBy,att:SK.length===1&&aBy[SK[0]]?aBy[SK[0]]:[],attOn:true,terms:c.mix&&c.mixKind!=="lett"?"":c.mixKind==="lett"?c.terms||"":typeof c.terms==="string"?c.terms:SK.length>1?tBy[SK[0]]:SP1?SP1.terms:SK.length===1&&aBy[SK[0]]?secTerms(SC.secs[SK[0]].lines):grabTerms(L),text:L.map(function(l){return l.text}).join(" ").toLowerCase().slice(0,20000),pay:c.secs||{},twoWays:c.twoWays||null,nQuotes:c.nQuotes||0,name:name,layout:c.rows.length?c.layout:"Not recognised",rows:c.rows,printed:c.printed,printedSum:!!c.printedSum,project:c.projectBlank?"":(rpj||c.project||(function(){var fb=name.replace(/\.[a-z0-9]+$/i,""),f2=fb.replace(/^[A-Za-z0-9&.' ]{2,28}\s+[-–]\s+(?=\S)/,"");return f2.length>=6?f2:fb})()).replace(/(\s*,)+\s*,/g,",").replace(/,\s*$/,"").replace(/\s*[-–—]\s*$/,""),flags:c.flags.slice(),secs:(performance.now()-t0)/1000,lines:L.length};
   if(rnq&&!q.notQuote&&!q.rows.some(function(r){return!r.opt}))q.notQuote=rnq;
   if(!fam&&!c.mix){var zl=L.filter(function(l){return/[A-Za-z]{3}/.test(l.text)&&/(?:^|\s)\$?\s?0?\.00\s+\$?\s?0?\.00\s*$/.test(l.text)&&!q.rows.some(function(r){return l.text.toLowerCase().indexOf(String(r.desc||"").toLowerCase().slice(0,14))>=0&&String(r.desc||"").length>=6})}).slice(0,3);
     if(zl.length)q.flags.push("A line priced $0.00 is not on this bid: "+zl.map(function(l){return'"'+l.text.slice(0,70)+'"'}).join("; ")+". Add it by hand if it belongs.")}
@@ -1289,8 +1290,24 @@ function totals(q,pct){
   var off=0,n=0,B=priceBid(q,pct),cost=B.costC/100,mineC=0,mineN=0;
   q.rows.forEach(function(r){if(Math.abs(calcExt(r)-(r.ext||0))>=0.005)off++;if(!r.opt){n++;if(r.mine){mineN++;mineC+=cents(r.ext)}}});
   var supC=B.costC-mineC; /* the supplier's own lines: only these are held against the supplier's printed total */
-  return{cost:cost,sell:B.sellC/100,off:off,n:n,mineN:mineN,mine:mineC/100,sup:supC/100,match:q.printed==null?null:cents(q.printed)===supC,diff:q.printed==null?null:(supC-cents(q.printed))/100};
+  /* v99 (must 1, 12/20): only a grand total read off the supplier's quote is checked against. A total the tool added up from subtotals is not. */
+  var pC=q.printed==null||q.printedSum?null:cents(q.printed),gapC=pC==null?0:pC-supC,loC=0;
+  /* rule (b), 12/20: a gap to the supplier total prints only when the owner names every left-out dollar */
+  leftOutList(q).forEach(function(x){loC+=x.c});
+  return{cost:cost,sell:B.sellC/100,off:off,n:n,mineN:mineN,mine:mineC/100,sup:supC/100,match:pC==null?null:pC===supC,diff:pC==null?null:(supC-pC)/100,
+    sumOnly:!!(q.printedSum&&q.printed!=null),gap:gapC/100,named:loC/100,namedOK:pC!=null&&gapC>0&&loC===gapC};
 }
+function leftOutList(q){return(q.leftOut||[]).map(function(x){return{what:String(x.what||"").trim(),c:cents(parseFloat(String(x.amt||"").replace(/[$,\s]/g,""))||0)}}).filter(function(x){return x.what&&x.c>0})}
+function gapOpen(T){return T.match===false&&!T.namedOK}
+/* 12/20, rule (b) part 2: a supplier's own rounding. The lines add to 1 to 10 cents MORE than the printed total and no checked line equals the gap, so there is no line to leave out.
+   The owner names it "rounding": it goes in as a credit line, so the bid total is still the sum of its printed lines (must 1) and the supplier's printed total is what gets marked up. */
+function roundOK(q,T){var g=cents(T.diff||0);return T.match===false&&g>0&&g<=10&&!q.rows.some(function(r){return!r.opt&&cents(r.ext)===g})}
+function loStat(T){var r=Math.round((T.gap-T.named)*100)/100;return T.namedOK?"All "+money(T.gap)+" named. Print is open.":r>0?"Named "+money(T.named)+" of "+money(T.gap)+". "+money(r)+" still to name. Print stays locked until it is all named.":"Named "+money(T.named)+", "+money(-r)+" more than the "+money(T.gap)+" gap. Fix an amount."}
+function loForm(q,T){var L=q.leftOut||[],r=Math.round((T.gap-T.named)*100)/100,inp="font:inherit;font-size:16px;padding:8px;border:2px solid var(--ink);border-radius:8px;min-width:0";
+  return'<div class="loBox" style="margin-top:12px;font-size:15px;font-weight:400;line-height:1.4;letter-spacing:0"><strong>Left out on purpose?</strong> Name each amount, for example freight 7500.'+L.map(function(x,k){return'<div style="display:flex;gap:6px;margin-top:6px"><input data-lo="'+k+'" data-f="what" value="'+esc(x.what||"")+'" placeholder="what it is" style="flex:2;'+inp+'"><input data-lo="'+k+'" data-f="amt" inputmode="decimal" value="'+esc(x.amt||"")+'" placeholder="$" style="flex:1;text-align:right;'+inp+'"><button class="btn ghost sm" type="button" data-lodel="'+k+'" aria-label="Remove">✕</button></div>'}).join("")+
+  '<p style="margin-top:8px"><button class="btn ghost sm" type="button" data-loadd="1">+ Name an amount'+(r>0?" ("+money(r)+" left)":"")+'</button></p><div class="loStat" style="font-size:13px;margin-top:4px">'+loStat(T)+"</div></div>"}
+function loPrint(q,m){if(!totals(q,0).namedOK)return"";
+  return'<div class="terms"><b>NOT INCLUDED IN THIS BID:</b><br>'+leftOutList(q).map(function(x){return esc(x.what)+": "+money(Math.round(x.c*(100+m))/10000)}).join("<br>")+"</div>"}
 
 /* ---------- screen ---------- */
 function pctNow(){var v=parseFloat($("mk").value);return isNaN(v)?0:v}
@@ -1312,6 +1329,7 @@ function moneyCheck(q,pct){
         if(O.extC!==Math.round(Number((oq*Number(r.own)*100).toFixed(6))))bad.push("left-out line "+(i+1)+" does not equal its quantity times the price typed for it")}
       else{if(Math.abs(O.extC-oc*(1+pct/100))>0.5001)bad.push("left-out line "+(i+1)+" is not its own "+pct+"%");if(pct>=0&&O.extC<oc)bad.push("left-out line "+(i+1)+" is priced below the supplier's cost")}
       return}
+    if(r.rounding&&!(cents(r.ext)<0&&cents(r.ext)>=-10))bad.push("line "+(i+1)+" is a rounding line of more than 10 cents"); /* inline on purpose, see the gap check below */
     n++;cost+=(r.ext||0);var L=B.lines[i];
     if(!L){bad.push("a line has no price");return}
     sumC+=L.extC;
@@ -1332,10 +1350,13 @@ function moneyCheck(q,pct){
   if(sumC!==B.sellC)bad.push("the bid lines add to "+money(sumC/100)+" but the bid total says "+money(B.sellC/100));
   if(cents(T.sell)!==B.sellC||cents(T.cost)!==B.costC)bad.push("the totals on screen do not match the priced bid");
   if(!(pct>=0&&pct<=200))bad.push("the markup "+pct+"% is outside 0 to 200");
+  if(T.match===false&&!T.namedOK)bad.push("the lines do not add up to the supplier's total"); /* inline on purpose: the money test rebuilds this guard with only priceBid, totals, cents and money in scope */
   return bad;
 }
+var GAPMSG="the lines do not add up to the supplier's total";
 function moneyStop(pct){
   var bad=moneyCheck(quotes[cur],pct);if(!bad.length)return false;
+  if(bad.length===1&&bad[0]===GAPMSG){var T=totals(quotes[cur],0),mg=$("msg");mg.innerHTML="<b>Not printed yet.</b> The supplier's total is "+money(quotes[cur].printed)+" and your lines add to "+money(T.sup)+". "+(T.diff<0?"Add the missing line, or name what the "+money(T.gap-T.named)+" is (freight, certs, a section you are not bidding) in Step 2. Named amounts print under your bid total.":"The lines add to more than the supplier's total. Leave out the extra line in Step 2.");mg.classList.remove("hide");$("verdict").scrollIntoView({behavior:"smooth",block:"center"});return true}
   if(bad.length===1&&bad[0]==="there are no lines in this bid"){var m0=$("msg"),none=!quotes[cur].rows.length;m0.innerHTML=none?"<b>Nothing to print.</b> No lines were read from this file. Tap <b>+ Add a line</b> and type them in.":"<b>Nothing to print.</b> Every line is left out. Tap <b>Include all</b>, or untick Leave out on the lines you are bidding.";m0.classList.remove("hide");m0.scrollIntoView({behavior:"smooth",block:"center"});return true}
   var m=$("msg");m.innerHTML="<b>Stopped. Do not send this bid.</b> The money did not reconcile: "+esc(bad.join("; "))+". Nothing was printed. Please send this message to the person who set this tool up for you.";m.classList.remove("hide");m.scrollIntoView({behavior:"smooth",block:"center"});return true;
 }
@@ -1380,7 +1401,9 @@ function render(){
   else if(q.mix)v='<div class="verdict ok"><span class="ic">✅</span><div>'+(q.mixKind==="pump"?"Pump rate sheet: ":q.mixKind==="lett"?"Piling letting rate sheet: ":"Ready-mix price list: ")+q.rows.filter(function(r){return!r.opt}).length+' prices read<small>A price list has no quantities and no total, so there is nothing to add up. Each price is marked up on its own'+(q.rows.some(function(r){return r.opt})?". Lines marked Leave out stay off the bid.":", and every charge is on the bid by default: untick Leave out on any that do not apply to this job.")+' Check each price against the supplier\'s quote.</small></div></div>';
   else if(T.match===true&&!T.off)v='<div class="verdict ok"><span class="ic">✅</span><div>All '+(T.n-T.mineN)+" lines add up to your supplier's total, "+money(q.printed)+"<small>"+(T.mineN?"Plus "+T.mineN+" line"+(T.mineN>1?"s":"")+" you added, "+money(T.mine)+" before markup. ":"")+"Give the lines a quick look, then go to Step 3.</small></div></div>";
   else if(T.match===true)v='<div class="verdict ok"><span class="ic">✅</span><div>The lines add up to your supplier\'s total, '+money(q.printed)+"<small>"+T.off+" line"+(T.off>1?"s are":" is")+" off by a few cents inside the supplier's own quote. Marked in red below.</small></div></div>";
-  else if(T.match===false)v='<div class="verdict bad"><span class="ic">⚠️</span><div>The lines do not add up to the supplier\'s total<small>Supplier says '+money(q.printed)+". The lines add to "+money(T.sup)+". That is "+money(Math.abs(T.diff))+(T.diff>0?" too much":" short")+". Look for a missed line or a line that should be left out.</small></div></div>";
+  else if(T.match===false&&T.namedOK)v='<div class="verdict ok"><span class="ic">✅</span><div>Your lines plus what you named add up to the supplier\'s total, '+money(q.printed)+"<small>Left out on purpose: "+leftOutList(q).map(function(x){return esc(x.what)+" "+money(x.c/100)}).join(", ")+". These print under your bid total, at this bid's markup.</small>"+loForm(q,T)+"</div></div>";
+  else if(T.match===false)v='<div class="verdict bad"><span class="ic">⚠️</span><div>The lines do not add up to the supplier\'s total<small>Supplier says '+money(q.printed)+". The lines add to "+money(T.sup)+". That is "+money(Math.abs(T.diff))+(T.diff>0?(roundOK(q,T)?" too much, and no line is that amount. A few cents like this is usually the supplier's own rounding.":" too much. Leave out the line that is not in the supplier's total."):" short. Add the missed line, or name what you are leaving out on purpose below. Print stays locked until it adds up.")+"</small>"+(T.diff<0?loForm(q,T):roundOK(q,T)?'<p style="margin-top:10px"><button class="btn ghost sm" type="button" data-round="1">It is the supplier\'s rounding: '+money(-T.diff)+'</button></p><div style="font-size:13px;font-weight:400">This adds a rounding line of '+money(-T.diff)+' so the bid is built on the supplier\'s printed total. It prints on the bid.</div>':"")+"</div></div>";
+  else if(T.sumOnly)v='<div class="verdict na"><span class="ic">👀</span><div>'+T.n+" lines read, adding to "+money(T.cost)+"<small>The supplier prints section subtotals and no grand total. If a whole section was missed, its subtotal was missed too, so nothing here can prove the bid is complete. Check every section against the PDF.</small></div></div>";
   else v='<div class="verdict na"><span class="ic">👀</span><div>'+T.n+" lines read, adding to "+money(T.cost)+"<small>This quote has no printed total to check against, so compare it to the PDF yourself.</small></div></div>";
   /* Green = the lines add up to a printed total. Anything else says what to look at, by the money at risk. */
   var lookAt="";
@@ -1494,7 +1517,7 @@ function splitQuote(i){
     rows.forEach(function(r){if(!r.opt)costC+=cents(r.ext)});
     var c={};for(var k in q)c[k]=q[k];if(q.s4)c.s4=JSON.parse(JSON.stringify(q.s4));
     c.name=q.name+" · "+g;var pj=q.projBy&&q.projBy[g]?q.projBy[g]:(q.projBy&&Object.keys(q.projBy).length?"":q.project); /* a project name read off one section's attached pages is that section's, not the whole file's */
-    c.project=(pj&&pj!==q.name.replace(/\.[a-z0-9]+$/i,"")?pj+" · ":"")+g;c.rows=rows;c.printed=costC/100;c.skip=false;
+    c.project=(pj&&pj!==q.name.replace(/\.[a-z0-9]+$/i,"")?pj+" · ":"")+g;c.rows=rows;c.printed=costC/100;c.printedSum=true;c.skip=false; /* v99: a section's own sum is not a supplier total to check against */
     c.nQuotes=1;
     if(q.termsBy&&q.termsBy[g]!=null){c.terms=q.termsBy[g];c.sec=true;c.termsEdit=null}
     if(q.jobNotesBy){c.jobNotes=q.jobNotesBy[g]||[];c.jobNotesEdit=null;c.notesBox=c.jobNotes.length>0} /* each project carries its own notes */
@@ -1525,7 +1548,7 @@ $("day").addEventListener("click",function(e){
   if(t.id==="dayClear"){if(confirm("Clear all "+quotes.length+" quotes from this page? Your saved terms, markup table and chart stay.")){quotes.length=0;cur=0;saveQuotes();render();$("day").innerHTML=""}return}
   if(t.id==="dayPrint"||t.id==="dayEach"){
     var list=[],msg=$("msg");quotes.forEach(function(q,i){if(!q.skip)list.push(i)});
-    var bad=list.filter(function(i){return qPct(quotes[i])==null}),off=list.filter(function(i){return totals(quotes[i],0).match===false||!quotes[i].rows.length});
+    var bad=list.filter(function(i){return qPct(quotes[i])==null}),off=list.filter(function(i){return gapOpen(totals(quotes[i],0))||!quotes[i].rows.length});
     if(!list.length)return;
     if(bad.length||off.length){msg.textContent=(bad.length?bad.length+" quote"+(bad.length>1?"s":"")+" still need a markup. ":"")+(off.length?off.length+" quote"+(off.length>1?"s do":" does")+" not add up to the supplier's total, or could not be read. Fix or untick "+(off.length>1?"them":"it")+" first. ":"")+"Nothing was printed.";msg.classList.remove("hide");msg.scrollIntoView({behavior:"smooth",block:"center"});return}
     var keep=cur,stopped=false,pages=[];
@@ -2053,7 +2076,7 @@ function buildPrint(){
   /* the job's own notes: in a NOTES box of their own under the prices, or first inside the conditions; one text, one place */
   var JBH=JB?(noteMk?noteMoney(esc(JB).replace(/\n/g,"<br>"),m,noteSkip[q.vendor||""]).html:esc(JB).replace(/\n/g,"<br>")):"",NB=!!(q.notesBox&&JBH),JBC=NB?"":JBH;
   var noTotal=q.rows.some(function(r){return!r.opt})&&q.rows.filter(function(r){return!r.opt}).every(function(r){return r.priceOnly});
-  h+=(q.mix?mixHtml(q,m,B):noTotal?"</table>":'<tr class="tot">'+(C.show.wgt?'<td colspan="'+C.pre+'" class="num">'+(tw?"TOTAL WEIGHT:":"")+'</td><td class="num">'+(tw?plain(tw,2):"")+"</td>":'<td colspan="'+C.pre+'"></td>')+(C.show.loads?"<td></td>":"")+'<td class="num">TOTAL:</td><td class="num box">'+money(T.sell)+"</td>"+(C.show.optc?"<td></td>":"")+"</tr></table>")+
+  h+=(q.mix?mixHtml(q,m,B):noTotal?"</table>":'<tr class="tot">'+(C.show.wgt?'<td colspan="'+C.pre+'" class="num">'+(tw?"TOTAL WEIGHT:":"")+'</td><td class="num">'+(tw?plain(tw,2):"")+"</td>":'<td colspan="'+C.pre+'"></td>')+(C.show.loads?"<td></td>":"")+'<td class="num">TOTAL:</td><td class="num box">'+money(T.sell)+"</td>"+(C.show.optc?"<td></td>":"")+"</tr></table>")+loPrint(q,m)+
     (NB?'<div class="terms nb"><b>NOTES:</b><br>'+JBH+"</div>":"")+
     '<div class="pg2">'+(JBC||$("v_terms").value||$("c_terms").value?'<div class="terms"><b>QUOTE CONDITIONS:</b><br>'+[[JBC,noteMk?noteMoney(rtHtml($("v_terms").value),m,noteSkip[q.vendor||""]).html:rtHtml($("v_terms").value)].filter(Boolean).join("<br>"),rtHtml($("c_terms").value)].filter(Boolean).join("<br><br>")+"</div>":"")+
     '<div class="keep"><p style="margin-top:'+(q.mix?"3px":"11px")+'">Please confirm acceptance of this quote:</p><div class="sig'+(q.mix?" mx":"")+'"><div>Signature over Printed Name</div><div>Date Signed</div></div></div></div>';
@@ -2280,11 +2303,15 @@ $("byHand").value=byHand;
 $("byHand").addEventListener("input",function(){byHand=this.value;try{LS.setItem("cb_byhand",byHand)}catch(e){}renderTime()});
 renderTime();
 $("sentClear").addEventListener("click",function(){if(confirm("Clear the whole checklist? The revision history of each bid is kept. This cannot be undone.")){sent=[];try{LS.removeItem("cb_sent")}catch(e){}renderSent()}});
-$("verdict").addEventListener("click",function(e){if(e.target.id==="splitHere"&&quotes.length)splitQuote(cur)});
+$("verdict").addEventListener("input",function(e){var tg=e.target,k=tg.getAttribute&&tg.getAttribute("data-lo");if(k==null)return;var q0=quotes[cur];q0.leftOut[+k][tg.getAttribute("data-f")]=tg.value;saveQuotes();var T1=totals(q0,0),st=$("verdict").querySelector(".loStat"),ad=$("verdict").querySelector("[data-loadd]"),rm=Math.round((T1.gap-T1.named)*100)/100;if(st)st.textContent=loStat(T1);if(ad)ad.textContent="+ Name an amount"+(rm>0?" ("+money(rm)+" left)":"")});
+$("verdict").addEventListener("focusout",function(e){var v=$("verdict");if(e.relatedTarget&&v.contains(e.relatedTarget))return;if(e.target.getAttribute&&e.target.getAttribute("data-lo")!=null)render()}); /* redraw only when the finger leaves the boxes, so moving from name to amount keeps focus */
+$("verdict").addEventListener("click",function(e){var q0=quotes[cur],tg=e.target;
+  if(tg.getAttribute&&tg.getAttribute("data-loadd")){var T0=totals(q0,0),rm=Math.round((T0.gap-T0.named)*100)/100;(q0.leftOut=q0.leftOut||[]).push({what:"",amt:rm>0?rm.toFixed(2):""});saveQuotes();render();var ins=$("verdict").querySelectorAll('input[data-f="what"]');if(ins.length)ins[ins.length-1].focus();return}
+  if(tg.getAttribute&&tg.getAttribute("data-round")){var T2=totals(q0,0);if(!roundOK(q0,T2))return;var d=-cents(T2.diff)/100,l2=q0.rows[q0.rows.length-1];q0.rows.push({opt:false,group:l2?l2.group:"",desc:"Supplier rounding (their printed total is "+money(q0.printed)+")",note:"",pcs:1,len:null,wt:null,price:d,basis:"ea",ext:d,auto:true,rounding:true});saveQuotes();render();return}
+  if(tg.getAttribute&&tg.getAttribute("data-lodel")!=null){q0.leftOut.splice(+tg.getAttribute("data-lodel"),1);saveQuotes();render();return}
+if(e.target.id==="splitHere"&&quotes.length)splitQuote(cur)});
 $("doprint").addEventListener("click",function(){$("msg").classList.add("hide");if(needMarkup())return;if(isNaN(parseFloat($("mk").value))){var mk0=$("msg");mk0.textContent="Type a markup percent in Step 3 first (0 prints at the supplier's price).";mk0.classList.remove("hide");$("mk").focus();return}var mkv=parseFloat($("mk").value);if(mkv<0||mkv>200){var mk1=$("msg");mk1.textContent="A markup is a percent from 0 to 200. Check the number in Step 3.";mk1.classList.remove("hide");$("mk").focus();return}if(moneyStop(parseFloat($("mk").value)))return;
-  var qc=quotes[cur],Tc=totals(qc,0);
-  if(Tc.match===false&&!qc.checked&&!confirm("The lines on this quote do not add up to the supplier's printed total (off by "+money(Math.abs(Tc.diff))+").\n\nPress OK only if you have checked the lines against the PDF and the bid is right."))return;
-  if(Tc.match===false)qc.checked=true;buildPrint();logSent($("p_to").value.trim());askPrint($("doprint"))});
+  buildPrint();logSent($("p_to").value.trim());askPrint($("doprint"))});
 var cmk={};try{cmk=JSON.parse(LS.getItem("cb_cmk")||"{}")}catch(e){}
 function hMk(h){var v=h.mk!=null?h.mk:cmk[h.company];return v===""||v==null||isNaN(parseFloat(v))?null:parseFloat(v)}
 function hTotal(h){if(!quotes.length)return"";var m=hMk(h),base=parseFloat($("mk").value)||0;return money(totals(quotes[cur],m==null?base:m).sell)}
@@ -2537,9 +2564,7 @@ window.addEventListener("pagehide",function(){if(quotes.length){clockTick(Date.n
 async function makeXl(open){
   if(!quotes.length||needMarkup())return;
   var q=quotes[cur],mkv=parseFloat($("mk").value),msg=$("msg");if(moneyStop(mkv))return;
-  var Tc=totals(q,0);
-  if(Tc.match===false&&!q.checked&&!confirm("The lines on this quote do not add up to the supplier's printed total (off by "+money(Math.abs(Tc.diff))+").\n\nPress OK only if you have checked the lines against the PDF and the bid is right."))return;
-  if(Tc.match===false)q.checked=true;
+
   /* one tab per contractor ticked in the plan holders list, each at its own markup; otherwise one tab for this bid */
   var picks=holders?holders.list.filter(function(h){return h.gc&&h.on}):[],keepTo=$("p_to").value,keepMk=$("mk").value;
   var jobs=picks.length?picks.map(function(h){var m=hMk(h);return{pct:m==null?mkv:m,to:h.company+(h.contact?", attn. "+h.contact:""),tab:h.company}}):[{pct:mkv,to:keepTo.trim(),tab:keepTo.trim().split(", attn.")[0]||"Bid"}];
@@ -2637,7 +2662,7 @@ $("h_out").addEventListener("click",function(e){
     if(t.length){if(t[0].over!==0)t[0].over=0;tiers=t;renderTiers();if(quotes.length)render();$("h_say").textContent="Filled into the markup table in Step 3. Press Save there to keep it."}}
   if(e.target.id==="h_csv"&&hLast){var c=function(x){return'"'+String(x).replace(/"/g,'""')+'"'},csv=["Your bid,Supplier quote,Supplier,Supplier total,Your bid total,Markup %"].concat(hLast.map(function(p){return[c(p.bid),c(p.sup),c(p.vendor),p.cost,p.total,p.pct].join(",")})).join("\n");
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="my-bid-history.csv";document.body.appendChild(a);a.click();a.remove()}});
-window.CB={xlAgree:xlAgree,xlCalc:xlCalc,xlSpec:xlSpec,xlInputs:xlInputs,xlRound:xlRound,xlBook:xlBook,tMs:tMs,clockDo:clockDo,clockTick:clockTick,clockFix:clockFix,clockRestore:clockRestore,renderClock:renderClock,setCur:function(i){cur=i},getSent:function(){return sent},splitQuote:splitQuote,bidSecs:bidSecs,pdfLines:pdfLines,secParts:secParts,attView:attView,attNames:attNames,attTable:attTable,fromLines:fromLines,grabTerms:grabTerms,secTerms:secTerms,grabSections:grabSections,dropTcRefs:dropTcRefs,noteMoney:noteMoney,hPair:hPair,hRead:hRead,scrubTerms:scrubTerms,moveRow:moveRow,addBelow:addBelow,useOwn:useOwn,firmId:firmId,HOUSE:HOUSE,parsePasted:parsePasted,AI_PROMPT:AI_PROMPT,ownCents:ownCents,hasOwn:hasOwn,bidCols:bidCols,qtyPair:qtyPair,hid:hid,fixKey:fixKey,fixApply:fixApply,fixLearn:fixLearn,fixes:fixes,toHead:toHead,toLine:toLine,secInfo:secInfo,grabMeta:grabMeta,renderWins:renderWins,setHolders2:function(h){holders=h;renderHolders();renderSent()},revFor:revFor,renderSent:renderSent,saveQuotes:saveQuotes,fileTitle:fileTitle,renderDay:renderDay,splitQuote:splitQuote,moneyCheck:moneyCheck,priceBid:priceBid,unitTxt:unitTxt,cents:cents,setTiers:function(t){tiers=t;saveTiers();renderTiers();if(quotes.length)render()},scrubTerms:scrubTerms,setHolders:function(h){holders=h;renderHolders()},grabTerms:grabTerms,parsePlanHolders:parsePlanHolders,pdfLines:pdfLines,fromLines:fromLines,wordsToLines:wordsToLines,sheetToLines:sheetToLines,imageLines:imageLines,parseBuffer:parseBuffer,totals:totals,quotes:quotes,render:render,buildPrint:buildPrint,feedback:feedback};
+window.CB={xlAgree:xlAgree,xlCalc:xlCalc,xlSpec:xlSpec,xlInputs:xlInputs,xlRound:xlRound,xlBook:xlBook,tMs:tMs,clockDo:clockDo,clockTick:clockTick,clockFix:clockFix,clockRestore:clockRestore,renderClock:renderClock,setCur:function(i){cur=i},getSent:function(){return sent},splitQuote:splitQuote,bidSecs:bidSecs,pdfLines:pdfLines,secParts:secParts,attView:attView,attNames:attNames,attTable:attTable,fromLines:fromLines,grabTerms:grabTerms,secTerms:secTerms,grabSections:grabSections,dropTcRefs:dropTcRefs,noteMoney:noteMoney,hPair:hPair,hRead:hRead,scrubTerms:scrubTerms,moveRow:moveRow,addBelow:addBelow,useOwn:useOwn,firmId:firmId,HOUSE:HOUSE,parsePasted:parsePasted,AI_PROMPT:AI_PROMPT,ownCents:ownCents,hasOwn:hasOwn,bidCols:bidCols,qtyPair:qtyPair,hid:hid,fixKey:fixKey,fixApply:fixApply,fixLearn:fixLearn,fixes:fixes,toHead:toHead,toLine:toLine,secInfo:secInfo,grabMeta:grabMeta,renderWins:renderWins,setHolders2:function(h){holders=h;renderHolders();renderSent()},revFor:revFor,renderSent:renderSent,saveQuotes:saveQuotes,fileTitle:fileTitle,renderDay:renderDay,splitQuote:splitQuote,moneyCheck:moneyCheck,totals:totals,leftOutList:leftOutList,roundOK:roundOK,priceBid:priceBid,unitTxt:unitTxt,cents:cents,setTiers:function(t){tiers=t;saveTiers();renderTiers();if(quotes.length)render()},scrubTerms:scrubTerms,setHolders:function(h){holders=h;renderHolders()},grabTerms:grabTerms,parsePlanHolders:parsePlanHolders,pdfLines:pdfLines,fromLines:fromLines,wordsToLines:wordsToLines,sheetToLines:sheetToLines,imageLines:imageLines,parseBuffer:parseBuffer,totals:totals,quotes:quotes,render:render,buildPrint:buildPrint,feedback:feedback};
 })();
 </script>
 </body>
