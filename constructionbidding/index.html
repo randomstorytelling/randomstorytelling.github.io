@@ -308,7 +308,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 100, December 20, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 101, December 20, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -4906,11 +4906,13 @@ function applyTwo(rows,tw,both){rows.forEach(function(r){if(!r.twoOff)return; /*
 function parseGeneric(L){
   L=tableLines(L);
   function hadTbl(){return rows.some(function(r){return r.tbl})} /* a rebar proposal with a ton table or a unit table: every price on it is a line */
-  var qnums={},twoWays=null,altSec=false,missed=[],hdr="",hdrAt=0,prevText="",rows=[],subs=[],grand=[],lumps=[],itemTotals=[],group="",page=0,flags=[],project="",priceOnly=[],qtyOnly=[],last=null,multi=false;
+  var qnums={},twoWays=null,altSec=false,missed=[],hdr="",hdrAt=0,prevText="",rows=[],subs=[],grand=[],lumps=[],itemTotals=[],group="",page=0,flags=[],project="",priceOnly=[],qtyOnly=[],last=null,multi=false,bare=[],gAt=-1;
   for(var i=0;i<L.length;i++){
     var t=L[i].text,m;
     if(L[i].page!==page){page=L[i].page;last=null}
     if(L[i].foot)continue;
+    /* 12/20: some suppliers print the grand total beside only a tax or freight note, with no word Total (for example "(Price Excludes Tax) $ 4,105,897.52"). A bare amount alone is NOT taken: across 2,186 quotes those were section subtotals. Used only if no labeled total exists and it is larger than every line. */
+    if(m=t.trim().match(/^\(?\s*(?:prices?|pricing)?\s*(?:excludes?|includes?|excluding|including|plus|no)\s+(?:sales\s+)?(?:tax|taxes|freight)\s*\)?\s*\$?\s*([\d,]+\.\d{2})\s*\$?$/i))bare.push({v:num(m[1]),n:rows.length});
     if(L[i].scope){if(rows.length)rows[rows.length-1].below=t;last=null;prevText="";continue}
     if(L[i].head){group=t;last=null;prevText="";continue} /* altSec stays: a heading inside the supplier's Alternate Pricing is still alternate */
     if(m=t.match(/(?:Quote Number|Quotation No\.?|Quote No\.?|Quote #)\s*:?\s*(\S.*)$/i)){if(!/^(Date|Good)/i.test(m[1])){group=m[1].trim().slice(0,60);qnums[group]=1}}
@@ -4918,7 +4920,7 @@ function parseGeneric(L){
     if(m=t.match(/^(Item\s+\S+)\s*[–—-]\s*Total\b.*?\$\s*([\d,]+\.\d{2})\s*$/i)){itemTotals.push({d:t.replace(/\s*\$\s*[\d,]+\.\d{2}\s*$/,""),v:num(m[2])});last=null;continue}
     if(/\b(sub\s?total|total)\b/i.test(t)&&(m=t.match(/\$?\s*([\d,]+\.\d{2})\s*\$?\s*$/))&&!/\d\s*(?:LF|EA|SF)\s+\$/i.test(t)){
       if(/\btotal\s*(net\s*)?(weight|wt|lbs?|tons?|pieces|pcs|qty|quantity|feet|footage|length)\b|\b(weight|wt|lbs?|tons?|pieces|pcs|footage)\s*total\b/i.test(t)&&t.indexOf("$")<0){last=null;continue} /* "Total Weight 24,468.64" is pounds, not dollars */
-      var tv0=num(m[1]);subs.push(tv0);if(!/sub\s?total/i.test(t))grand.push(tv0);last=null;continue}
+      var tv0=num(m[1]);subs.push(tv0);if(!/sub\s?total/i.test(t)){grand.push(tv0);gAt=i}last=null;continue}
     if(/^(notes?|terms|conditions|page \d|contr?actor add options|quote validity)/i.test(t)){last=null;continue} /* the terms under a table never run on into its last line */
     /* A mill's order form: "Order Qty  Description  Length  Weight  Price  UM  Extension".
        "38 14 x 89 HR H Pile 109' 0" 368,638.00 $100.31 C $369,780.78 E" = 38 pieces, 109 ft, 368,638 lb, $100.31 per hundredweight.
@@ -5062,6 +5064,18 @@ function parseGeneric(L){
   if(rows.some(function(r){return r.auto&&r.ext>0}))flags.push("The supplier prints unit prices without line totals. Line totals here are quantity times price, computed.");
   /* which printed number the lines are held against: the supplier's Total if the lines reach it; else a Subtotal the lines reach
      (the Total then carries tax or freight, and we say so); else the Total; else, with only subtotals, their sum */
+  /* 12/20 v101: a priced table BELOW the grand total is an add-on the total leaves out (for example: Total Cost $562,192.53 for the piles, then "Pile Points Supplied & Attached 14 252 $145.00 $36,540").
+     A line there is taken only when its quantity x unit price equals its amount to the cent. It becomes a line, and the total checked is the printed total plus it. */
+  if(gAt>=0&&grand.length){var addOn=0,addD=[],head="";
+    for(var j=gAt+1;j<L.length;j++){var tj=L[j].text,mj;if(L[j].foot)continue;if(/^(terms|conditions|notes?\b|accepted by|material quoted)/i.test(tj))break;
+      mj=tj.match(/^(.*?)\b(\d[\d,]*)\s+\$\s?([\d,]+\.\d{2})\s+\$\s?([\d,]+(?:\.\d{2})?)\s*$/);
+      if(!mj){if(!/\d|\$/.test(tj)&&!/\b(qty|price|each|ea)\b/i.test(tj))head=tj.trim();continue}
+      var qj=num(mj[2]),uj=num(mj[3]),aj=num(mj[4]);if(!(qj>0)||Math.abs(qj*uj-aj)>=0.005||rows.some(function(r){return Math.abs((r.ext||0)-aj)<0.005&&Math.abs((r.price||0)-uj)<0.005}))continue;
+      rows.push({opt:false,group:"",desc:(head||"Priced below the total")+(mj[1].trim()?", "+mj[1].trim():""),note:"",pcs:qj,len:null,wt:null,price:uj,basis:"ea",ext:aj});addOn=r2(addOn+aj);addD.push((head||"a line")+" "+money(aj))}
+    if(addOn){var gOld=grand[grand.length-1],gNew=r2(gOld+addOn);grand[grand.length-1]=gNew;subs[subs.lastIndexOf(gOld)]=gNew;
+      flags.push("Below its total of "+money(gOld)+" the supplier prices "+addD.join(" and ")+", which that total leaves out. It is added as a line, and the lines are checked against "+money(gNew)+".")}}
+  if(!subs.length&&rows.length>=2){var maxX=rows.reduce(function(a,r){return Math.max(a,Math.abs(r.ext||0))},0),bt=bare.filter(function(b){return b.n>=2&&b.v>maxX+0.005}).pop();
+    if(bt){subs.push(bt.v);grand.push(bt.v);flags.push("The supplier prints its total, "+money(bt.v)+", with no word Total beside it. The lines are checked against it.")}}
   var printed=null,addedUp=false,lineSum=r2(rows.reduce(function(a,r){return a+(r.opt?0:(r.ext||0))},0)),eq=function(v){return Math.abs(v-lineSum)<0.005};
   if(subs.length){
     var gT=grand.length?grand[grand.length-1]:null,uniq=subs.filter(function(v,k){return subs.indexOf(v)===k}),add=function(a){return r2(a.reduce(function(x,y){return x+y},0))},sumG=add(grand),sumAll=add(subs);
@@ -5096,7 +5110,8 @@ function ownCents(r){var p=+r.own,f=r.basis==="ft"?(r.pcs||0)*(r.len||0):(r.basi
 function priceBid(q,pct){
   var bp=Math.round(Number(((pct||0)*10000).toFixed(2))),lines={},idx=[],costC=0,poolC=0,ownC=0; /* bp = markup in millionths, an integer */
   q.rows.forEach(function(r,i){if(r.opt)return;var c=cents(r.ext);costC+=c;
-    if(c<0){ownC+=c;lines[i]={extC:c,credit:true};return} /* a credit is passed on as the supplier gives it, never marked up */
+    if(c<0&&!r.rounding){ownC+=c;lines[i]={extC:c,credit:true};return} /* a credit is passed on as the supplier gives it, never marked up */
+    /* 12/20 v101: a supplier-rounding line is not a credit. It goes in the marked-up pool, so TOTAL is exactly the supplier's printed total marked up, and the line prints whatever makes the lines add to it. */
     if(hasOwn(r)){var o=ownCents(r);ownC+=o;lines[i]={extC:o,own:true};return}
     poolC+=c;idx.push({i:i,c:c})});
   var num=function(c){return c*(1000000+bp)}, /* exact integer: cents x millionths */
@@ -5472,7 +5487,7 @@ function moneyCheck(q,pct){
     n++;cost+=(r.ext||0);var L=B.lines[i];
     if(!L){bad.push("a line has no price");return}
     sumC+=L.extC;
-    if(cents(r.ext)<0){if(L.extC!==cents(r.ext))bad.push("line "+(i+1)+" is a credit and must stay as the supplier gives it");ownSum+=cents(r.ext);ownCost+=(r.ext||0);return}
+    if(cents(r.ext)<0&&!r.rounding){if(L.extC!==cents(r.ext))bad.push("line "+(i+1)+" is a credit and must stay as the supplier gives it");ownSum+=cents(r.ext);ownCost+=(r.ext||0);return}
     if(r.own!=null&&r.own!==""){ /* her own price: must be exactly quantity x what she typed, nothing else */
       var qf=r.basis==="ft"?(r.pcs||0)*(r.len||0):(r.basis==="ea"||r.basis==="ls")?(r.pcs||0):r.basis==="cwt"?(r.wt||0)/100:(r.len||0),wantOwn=Math.round(Number((qf*Number(r.own)*100).toFixed(6)));
       if(!(Number(r.own)>=0)||!isFinite(Number(r.own)))bad.push("line "+(i+1)+" has an own price that is not a number");
@@ -5480,7 +5495,7 @@ function moneyCheck(q,pct){
       ownSum+=wantOwn;ownCost+=(r.ext||0);return}
     var exact=(r.ext||0)*(1+pct/100)*100;
     if(Math.abs(L.extC-exact)>1.0001)bad.push("line "+(i+1)+" is more than a cent away from its own "+pct+"%");
-    if(pct>=0&&L.extC<cents(r.ext)-0)bad.push("line "+(i+1)+" is priced below the supplier's cost");
+    if(pct>=0&&!r.rounding&&L.extC<cents(r.ext)-0)bad.push("line "+(i+1)+" is priced below the supplier's cost"); /* a rounding line is marked up like the rest (v101), so it grows more negative */
   });
   var costC=Math.round(Number((cost*100).toFixed(4))),poolC=costC-Math.round(Number((ownCost*100).toFixed(4))),wantC=Math.round(Number((poolC*(1+pct/100)).toFixed(6)))+ownSum;
   if(!n)bad.push("there are no lines in this bid");
@@ -5491,6 +5506,7 @@ function moneyCheck(q,pct){
   if(!(pct>=0&&pct<=200))bad.push("the markup "+pct+"% is outside 0 to 200");
   if(T.match===false&&!T.namedOK)bad.push("the lines do not add up to the supplier's total");
   if(T.sumOnly)bad.push("no supplier total has been typed for this quote");
+  if(T.pT!=null&&!ownSum&&q.rows.some(function(r){return!r.opt&&r.rounding})&&B.sellC!==Math.round(Number((cents(T.pT)*(1+pct/100)).toFixed(6))))bad.push("with a rounding line, the bid must be the supplier's printed total marked up"); /* v101, inline on purpose */
   if(T.ownPending)bad.push("the typed total equals the lines and is not confirmed as the total being bid"); /* inline on purpose, same reason */ /* inline on purpose: the money test rebuilds this guard with only priceBid, totals, cents and money in scope */
   return bad;
 }
@@ -5549,6 +5565,7 @@ function render(){
   else if(T.sumOnly)v='<div class="verdict na"><span class="ic">👀</span><div>'+T.n+" lines read, adding to "+money(T.cost)+"<small>The supplier prints section subtotals and no grand total. If a whole section was missed, its subtotal was missed too, so nothing here can prove the bid is complete. Print stays locked until you type the total.</small>"+cfForm(q,T)+"</div></div>";
   else v='<div class="verdict na"><span class="ic">👀</span><div>'+T.n+" lines read, adding to "+money(T.cost)+"<small>This quote has no printed total to check against, so compare it to the PDF yourself.</small></div></div>";
   if(T.ownPending)v='<div class="verdict na"><span class="ic">👀</span><div>The total you typed is exactly what the lines add to, '+money(T.pT)+'<small>The tool did not read a grand total from the supplier, so this number cannot show a missed line. Print stays locked until you confirm it is the total you are bidding.</small><label style="display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:15px;font-weight:600;line-height:1.4"><input type="checkbox" data-own="1" style="width:22px;height:22px;flex:none;margin-top:1px"> '+money(T.pT)+' is the total I am bidding. The tool did not read a grand total from the supplier.</label></div></div>';
+  if(q.printedSum&&T.typed&&q.confOwn&&T.match===true)v=v.replace("up to your supplier's total","up to the total you are bidding"); /* a ticked own-bid total is not the supplier's */
   if(q.printedSum&&T.typed)v=v.replace(/<\/div><\/div>$/,cfForm(q,T)+"</div></div>"); /* the typed total stays editable */
   /* Green = the lines add up to a printed total. Anything else says what to look at, by the money at risk. */
   var lookAt="";
@@ -5562,7 +5579,7 @@ function render(){
   $("verdict").innerHTML=v+lookAt;
   $("stats").textContent=q.name+" · read in "+q.secs.toFixed(1)+" seconds"+(nOpt?" · "+nOpt+" line"+(nOpt>1?"s":"")+" left out":"");
   var fk=fixKey(q),fN=fixes[fk]?fixes[fk].head.length+fixes[fk].line.length:0;
-  $("flags").innerHTML=q.flags.map(function(f){return'<div class="flag"><b>Heads up.</b> '+esc(f)+"</div>"}).join("")+
+  $("flags").innerHTML=q.flags.filter(function(f){return!(T.typed&&/Type the supplier's real total in Step 2/.test(f))}).map(function(f){return'<div class="flag"><b>Heads up.</b> '+esc(f)+"</div>"}).join("")+
     (q.rows.some(function(r){return!r.opt&&hasOwn(r)})?'<div class="flag"><b>Your own price.</b> '+q.rows.filter(function(r){return!r.opt&&hasOwn(r)}).length+" line(s) carry a price you typed. The markup is applied to every other line and not to "+(q.rows.filter(function(r){return!r.opt&&hasOwn(r)}).length>1?"those":"that one")+". Clear the box to go back to the markup.</div>":"")+
     ((function(){var vn=String(q.vendor||guessVendor(q)||"").trim();return vn.length>2&&String(q.project||"").toLowerCase().indexOf(vn.toLowerCase())>=0?'<div class="flag"><b>Check the project name.</b> It contains your supplier\'s name ('+esc(vn)+"). Change it in Step 3 so it does not print on your bid.</div>":""})())+
     (q.twoWays?'<div class="flag"><b>This supplier prices the same steel two ways.</b> '+(q.twoWays.both?"Your total counts both sections: "+money(r2((q.twoWays.u+q.twoWays.a)*1))+" before markup.":"Your total counts it once.")+" The summary is "+money(q.twoWays.u)+" and the itemized list is "+money(q.twoWays.a)+". <button type=\"button\" class=\"lk\" id=\"twoSwitch\">"+(q.twoWays.both?"Count it once":"Add both sections")+"</button></div>":"")+
