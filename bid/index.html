@@ -308,7 +308,7 @@
     </p>
     <p class="sub" style="font-size:12px">Your notes include the file name and whether the numbers added up. No prices are included.</p>
   </div>
-  <p class="foot">Test version 103, December 23, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
+  <p class="foot">Test version 104, December 23, 2026. Reads PDFs, photos, scans and Excel files by finding the lines where quantity times price equals the total. <span id="footkind">Internal test tool.</span></p>
 </div>
 <div id="print"></div>
 
@@ -702,15 +702,19 @@ function tableLines(L){
   return out}
 function parseQtyList(L){
   L=tableLines(L);
-  var rows=[],subs=[],secs={},flags=[],project="",group="",last=null,afterSub=true,optNext=false,headOpen=false,gAt=-2,noted=false,docId=L.length?L[0].text:"";
+  var rows=[],subs=[],secs={},flags=[],project="",group="",last=null,afterSub=true,optNext=false,headOpen=false,gAt=-2,docId=L.length?L[0].text:"";
+  /* v104: an amount printed in parentheses is negative: "$ (4.21) lb $ (4,639.42)", and a section total of "$ (1,345.42)" */
+  var CR=/\$\s*\(\s*([\d,]+\.\d{2,4})\s*\)/g,isCr=function(x){CR.lastIndex=0;return CR.test(x)};
+  /* lines that start "Approx." are read as lines on a quote whose list runs on past a "NOTES:" heading, or that prints a credit; elsewhere another reader takes them */
+  var noted=L.some(function(x,k){return isCr(x.text)||/^Notes:/i.test(x.text)&&L.slice(k+1).some(function(y){var z=y.text.match(RE_C);return z&&z[6]})});
   for(var i=0;i<L.length;i++){
-    var t=L[i].text,m;
+    var t=L[i].text,m,neg=isCr(t);if(neg)t=t.replace(CR,"$$ $1");
     if(L[i].page>1&&!rows.length)break;
     if(!project&&(m=t.match(/^Project Name\s+(.+?)(?:\s*Bid Date.*)?$/)))project=m[1].trim();
     if(t===docId||/^Page \d+$/i.test(t))continue; /* running page header and footer are never headings */
     if(/^Notes:/i.test(t)){ /* the closing notes end the list; a "NOTES:" that priced lines still follow is only a heading (v103: a six-page paving quote stopped at its first page and printed $32,375.60 of $90,540.87) */
       if(!L.slice(i+1).some(function(x){var z=x.text.match(RE_C);return z&&z[6]}))break;
-      group=t.replace(/^Notes:\s*/i,"");gAt=i;last=null;afterSub=true;headOpen=false;noted=true;continue}
+      group=t.replace(/^Notes:\s*/i,"");gAt=i;last=null;afterSub=true;headOpen=false;continue}
     if(/^TERMS:/i.test(t)){last=null;continue}
     if(noted&&/^Approx\.?\s+[\d,]+\.\d{2}\s*[A-Za-z]/i.test(t))t=t.replace(/^Approx\.?\s+/i,"");
     if(L[i].foot)continue;
@@ -720,7 +724,7 @@ function parseQtyList(L){
     if(/^Total\s+[\d,]+\.\d{2}\s+[A-Za-z]+$/i.test(t))continue; /* a quantity total for the pay items above, not money */
     if(/freight/i.test(t)&&/\$\s*[\d,]+\.\d{2}/.test(t)&&!RE_C.test(t)){flags.push('The supplier adds a freight charge that is not in the lines: "'+t+'". Add a line for it if it applies to this bid.');last=null;continue}
     if(m=t.match(RE_HEAD)){
-      var hd={code:m[1],qty:num(m[2]),um:m[3],desc:m[4].trim(),rate:m[5]?num(m[5]):null};
+      var hd={code:m[1],qty:num(m[2]),um:m[3],desc:m[4].trim(),rate:m[5]?(neg?-1:1)*num(m[5]):null};
       if(headOpen&&secs[group])secs[group].heads.push(hd); /* two pay items in a row share the lines below them */
       else{group=hd.code+" · "+hd.desc;secs[group]={heads:[hd]}}
       headOpen=true;last=null;afterSub=false;continue;
@@ -728,14 +732,14 @@ function parseQtyList(L){
     m=t.match(RE_C);
     if(m){
       headOpen=false;
-      var ext=m[6]?num(m[6]):null,qy=num(m[1]),pr=num(m[4]);
+      var ext=m[6]?(neg?-1:1)*num(m[6]):null,qy=num(m[1]),pr=(neg?-1:1)*num(m[4]);
       last={opt:false,group:group,desc:m[3].trim(),note:"",pcs:1,len:qy,wt:null,price:pr,basis:"qty",ext:ext,um:m[2]};
       if(ext==null){last.opt=true;last.auto=true;last.alt=true;last.ext=r2(qy*pr);
         if(optNext)last.optWord="OR OPTIONAL";
         last.hint=optNext?"OR OPTIONAL on the supplier's quote: offered instead of the line above. It is not in the supplier's total, so it is left out.":"The supplier gives a price and no total for this line, so it is left out. Untick Leave out to include it."}
       optNext=false;rows.push(last);afterSub=false;continue;
     }
-    if(/^\$?\s*[\d,]+\.\d{2}\s*\$?$/.test(t)&&rows.length){subs.push(num(t));last=null;afterSub=true;headOpen=false;continue}
+    if(/^\$?\s*[\d,]+\.\d{2}\s*\$?$/.test(t)&&rows.length){subs.push((neg?-1:1)*num(t));last=null;afterSub=true;headOpen=false;continue}
     if(last){if(!last.alt&&last.note.length<140)addNote(last,t)}
     else if(afterSub&&rows.length&&/^[A-Za-z]/.test(t)&&t.length<60&&!/FAX|TEL|Suite|Ave|Paving Solutions|Fabricators/i.test(t)){group=gAt===i-1?group+" "+t:t;gAt=i} /* a heading the supplier prints over two lines is one heading */
   }
@@ -956,18 +960,18 @@ function parseGeneric(L){
       flags.push("Below its total of "+money(gOld)+" the supplier prices "+addD.join(" and ")+", which that total leaves out. It is added as a line, and the lines are checked against "+money(gNew)+".")}}
   if(!subs.length&&rows.length>=2){var maxX=rows.reduce(function(a,r){return Math.max(a,Math.abs(r.ext||0))},0),bt=bare.filter(function(b){return b.n>=2&&b.v>maxX+0.005}).pop();
     if(bt){subs.push(bt.v);grand.push(bt.v);flags.push("The supplier prints its total, "+money(bt.v)+", with no word Total beside it. The lines are checked against it.")}}
-  var printed=null,addedUp=false,lineSum=r2(rows.reduce(function(a,r){return a+(r.opt?0:(r.ext||0))},0)),eq=function(v){return Math.abs(v-lineSum)<0.005};
+  var printed=null,addedUp=false,partTotal=false,lineSum=r2(rows.reduce(function(a,r){return a+(r.opt?0:(r.ext||0))},0)),eq=function(v){return Math.abs(v-lineSum)<0.005};
   if(subs.length){
     var gT=grand.length?grand[grand.length-1]:null,uniq=subs.filter(function(v,k){return subs.indexOf(v)===k}),add=function(a){return r2(a.reduce(function(x,y){return x+y},0))},sumG=add(grand),sumAll=add(subs);
     if(gT!=null&&eq(gT))printed=gT;
     else if(grand.length>1&&eq(sumG))printed=sumG; /* several quotes in one file, one Total each */
-    else if(subs.some(eq)){printed=lineSum;if(gT!=null&&gT>lineSum)flags.push("The supplier's Total is "+money(gT)+", which is "+money(r2(gT-lineSum))+" more than the lines. That is usually tax or freight. Add a line for it if it belongs in your bid.")}
+    else if(subs.some(eq)){printed=lineSum;partTotal=gT!=null; /* the lines reach one section, not the Total the supplier prints: not proof (see sumOK) */if(gT!=null&&gT>lineSum)flags.push("The supplier's Total is "+money(gT)+", which is "+money(r2(gT-lineSum))+" more than the lines. That is usually tax or freight. Add a line for it if it belongs in your bid.")}
     else if(eq(sumAll))printed=sumAll;
     else if(grand.length>1){printed=sumG;flags.push("This file prints "+grand.length+" totals. The printed total shown here is their sum.")}
     else if(gT!=null)printed=gT;
     else{printed=add(uniq);if(uniq.length>1){addedUp=true;flags.push("The supplier prints "+uniq.length+" subtotals and no grand total. Type the supplier's real total in Step 2 before you print.")}}
   }
-  return{layout:mode,rows:rows,printed:printed,printedSum:addedUp,project:project,flags:flags,twoWays:twoWays,nQuotes:Object.keys(qnums).filter(function(k){return rows.some(function(r){return r.group===k})}).length||Object.keys(qnums).length}; /* a number on a page with no priced lines (an attached sub-quote) is not another quote */
+  return{layout:mode,rows:rows,printed:printed,printedSum:addedUp,partTotal:partTotal,project:project,flags:flags,twoWays:twoWays,nQuotes:Object.keys(qnums).filter(function(k){return rows.some(function(r){return r.group===k})}).length||Object.keys(qnums).length}; /* a number on a page with no priced lines (an attached sub-quote) is not another quote */
 }
 function calcExt(r){
   var p=r.price||0;
@@ -984,7 +988,7 @@ function calcExt(r){
    nothing else multiplies money. */
 function cents(x){return Math.round(Number(((x||0)*100).toFixed(4)))}
 /* Her own price on a line (freight is the usual one): quantity x the unit price she typed, in cents. The markup never touches it. */
-function hasOwn(r){return r.own!=null&&r.own!==""&&isFinite(+r.own)&&+r.own>=0}
+function hasOwn(r){return r.own!=null&&r.own!==""&&isFinite(+r.own)&&+r.own>=0&&!isCredit(r)} /* a credit never takes an own price (v104): priceBid passes it on as given, so a price typed there would show and not count */
 function ownCents(r){var p=+r.own,f=r.basis==="ft"?(r.pcs||0)*(r.len||0):(r.basis==="ea"||r.basis==="ls")?(r.pcs||0):r.basis==="cwt"?(r.wt||0)/100:(r.len||0);
   return Math.round(Number((f*p*100).toFixed(6)))}
 function priceBid(q,pct){
@@ -1018,8 +1022,10 @@ function secInfo(q,B,g){
   return{heads:sc.heads,um:um,qty:qty,costRate:qty?(costC/100/qty):null,sellRate:qty&&B?(sellC/100/qty):null};
 }
 /* the unit price printed beside a line: display only, never used to compute a total */
-function needs4(q,pct){var m=1+(pct||0)/100;return q.rows.some(function(r){if(r.opt||r.priceOnly||hasOwn(r)||r.basis==="cwt"||r.basis==="ls")return false;var v=(r.price||0)*m*100;return Math.abs(v-Math.round(v))>1e-6})}
-function unitTxt(r,pct,four){if(hasOwn(r))return r.basis==="cwt"?r4(+r.own/100).toFixed(4):plain(r2(+r.own),2);var m=1+(pct||0)/100;if(four&&r.basis!=="cwt"&&r.basis!=="ls")return plain(r4((r.price||0)*m),4);return r.basis==="cwt"?r4((r.price||0)/100*m).toFixed(4):plain(r2((r.price||0)*m),2)}
+/* a credit is passed on as the supplier gives it: no markup and no own price, on its amount and on the unit price beside it (v104: 1,102 lb at -4.21 printed as -4.4626 beside -4,639.42) */
+function isCredit(r){return cents(r.ext)<0&&!r.rounding}
+function needs4(q,pct){var m=1+(pct||0)/100;return q.rows.some(function(r){if(r.opt||r.priceOnly||hasOwn(r)||r.basis==="cwt"||r.basis==="ls")return false;var v=(r.price||0)*(isCredit(r)?1:m)*100;return Math.abs(v-Math.round(v))>1e-6})}
+function unitTxt(r,pct,four){var cr=isCredit(r);if(hasOwn(r))return r.basis==="cwt"?r4(+r.own/100).toFixed(4):plain(r2(+r.own),2);var m=cr?1:1+(pct||0)/100;if(four&&r.basis!=="cwt"&&r.basis!=="ls")return plain(r4((r.price||0)*m),4);return r.basis==="cwt"?r4((r.price||0)/100*m).toFixed(4):plain(r2((r.price||0)*m),2)}
 async function parseBuffer(buf,name){return fromLines(await pdfLines(buf),name,performance.now())}
 function grabTerms(L,bullets,startOn){
   var out=[],on=!!startOn,n=0,prop=false,pricing=false;
@@ -1269,17 +1275,18 @@ function parsePasted(text){
    250 ft at $29.17 a foot came out as 10,500 pounds at $29.17, $306,285 for a $7,292.50 line, and it printed). So these LOCK the print until the estimator
    has compared the lines with the PDF and says so. rowDoubt reads the row as it stands now, so fixing the line clears it; q.doubt0 is what was seen on the page. */
 var UNITW={LF:"ft",FT:"ft",FEET:"ft",EA:"ea",EACH:"ea",PCS:"ea",PC:"ea",SF:"sf",LB:"lb",LBS:"lb",TON:"ton",TONS:"ton",SY:"sy",CY:"cy"};
-function rowDoubt(r){
+function rowDoubt(r,sure){ /* sure: the lines add up to the total the supplier prints, so the price of a line is the supplier's own, however high, and only its words are in doubt */
   if(r.mine||r.src||r.priceOnly&&!r.auto)return"";
   var d=String(r.desc||"").trim(),um=UNITW[String(r.um||"").toUpperCase()]||"",m;
   if(!r.opt&&(!d||/^\(no description read\)$/.test(d)||/^[\d.,\s$]+$/.test(d)))return"has no description that could be read";
   if(!r.opt&&!/[A-Za-z]{2}/.test(d))return"has its columns run together in the description";
   if(/\$\s*[\d,]*\.\d{2}/.test(d)||/[\d)]\s*\$$/.test(d))return"has a price sitting inside its description";
-  if((m=d.match(/(?:^|\s)([\d,]{1,9}(?:\.\d+)?)\s*(FT|LF|EA|SF|PCS|LBS?|TONS?)\s+\S/i))&&String(r.um||"").trim()&&UNITW[m[2].toUpperCase()]!==um)return"is priced by the "+String(r.um).toLowerCase()+", and its description gives a quantity in "+m[2].toLowerCase();
+  if(!(sure&&r.opt)&&(m=d.match(/(?:^|\s)([\d,]{1,9}(?:\.\d+)?)\s*(FT|LF|EA|SF|PCS|LBS?|TONS?)\s+\S/i))&&String(r.um||"").trim()&&UNITW[m[2].toUpperCase()]!==um)return"is priced by the "+String(r.um).toLowerCase()+", and its description gives a quantity in "+m[2].toLowerCase();
   /* the same misreading with the quantity cut off or at the end: "FT HP12x53", "... 795.00 ft"; or the supplier's own price says per foot while the line multiplies pounds */
-  if(um&&um!=="ft"&&(/(?:^|\s)(?:FT|LF)\s+[A-Z]{1,3}\d/.test(d)||/\s[\d,]+\.\d{2}\s*(?:ft|lf)$/i.test(d)))return"is priced by the "+String(r.um).toLowerCase()+", and its description is measured in feet";
+  if(r.neg||!r.opt&&r.price<0&&r.ext<0)return"has a price printed in parentheses, a negative amount. Ask the supplier if it is a real credit";
+  if(!sure&&um&&um!=="ft"&&(/(?:^|\s)(?:FT|LF)\s+[A-Z]{1,3}\d/.test(d)||/\s[\d,]+\.\d{2}\s*(?:ft|lf)$/i.test(d)))return"is priced by the "+String(r.um).toLowerCase()+", and its description is measured in feet";
   if(r.pu&&um&&UNITW[r.pu]&&UNITW[r.pu]!==um)return"multiplies a quantity in "+String(r.um).toLowerCase()+" by a price the supplier gives per "+r.pu.toLowerCase();
-  if(r.cx&&r.basis==="qty"&&(um==="lb"&&r.price>12||um==="ton"&&r.price>6000))return"comes to "+money(r.price)+" per "+um+", far above any steel price, and the supplier prints no line total to check it against";
+  if(!sure&&r.cx&&r.basis==="qty"&&(um==="lb"&&r.price>12||um==="ton"&&r.price>6000))return"comes to "+money(r.price)+" per "+um+", far above any steel price, and the supplier prints no line total to check it against";
   if(r.cx&&r.basis==="qty"&&/lump\s*sum/i.test(d)&&r.len>0&&r.len!==1)return"is a lump sum multiplied by a quantity";
   return"";
 }
@@ -1289,7 +1296,9 @@ function sourceMarks(L,q){
   var amt={},H=L.some(function(l){return/approx\.?\s+quantity\s+unit\s+total amount/i.test(l.text)});
   L.forEach(function(l){(l.text.match(/[\d,]+\.\d{2}(?!\d)/g)||[]).forEach(function(a){amt[cents(num(a))]=1})});
   q.rows.forEach(function(r,i){
-    if(r.src||r.mine||!(r.price>0))return;var key=String(r.desc||"").trim().split(/\s+/).slice(0,2).join(" ").toLowerCase();
+    if(r.src||r.mine||!(r.price>0))return;
+    if(!r.opt&&r.ext>0&&L.some(function(l){var m,re=/\$\s*\(\s*([\d,]+\.\d{2})\s*\)|\(\s*\$\s*([\d,]+\.\d{2})\s*\)/g;while((m=re.exec(l.text)))if(cents(num(m[1]||m[2]))===cents(r.ext))return true;return false}))r.neg=1; /* read as a charge, printed as a credit */
+    var key=String(r.desc||"").trim().split(/\s+/).slice(0,2).join(" ").toLowerCase();
     L.some(function(l){var re=/\$\s*([\d,]*\.?\d+)\s*\/\s*([A-Za-z]{2,4})\b/g,m;if(key&&l.text.toLowerCase().indexOf(key)<0)return false;while((m=re.exec(l.text)))if(Math.abs(num(m[1])-r.price)<1e-6){r.pu=m[2].toUpperCase();return true}return false});
     if(r.basis!=="qty"||!(r.len>0)||!(r.ext>0)||cents(r.len*r.price)!==cents(r.ext)||amt[cents(r.ext)]&&cents(r.ext)!==cents(r.price))return;
     r.cx=1;var w=UNITW[String(r.um||"").toUpperCase()];
@@ -1304,7 +1313,7 @@ function sourceMarks(L,q){
 function doubtsOf(q){
   if(q.reader||q.byAI||q.mix)return[];
   var out=(q.doubt0||[]).slice();
-  q.rows.forEach(function(r,i){var w=rowDoubt(r);if(w)out.push("Line "+(i+1)+(String(r.desc||"").trim()?" (\""+String(r.desc).trim().slice(0,60)+"\")":"")+" "+w+".")});
+  q.rows.forEach(function(r,i){var w=rowDoubt(r,q.sumOK);if(w)out.push("Line "+(i+1)+(String(r.desc||"").trim()?" (\""+String(r.desc).trim().slice(0,60)+"\")":"")+" "+w+".")});
   return out;
 }
 function doubtsSeen(L,q){ /* amounts the supplier prints that this bid never used */
@@ -1367,7 +1376,7 @@ function fromLines(L,name,t0){
   if(!c.project){ /* a project name taken from the file name: take off the supplier's quote number and an estimator_date tag */
     var pj0=q.project.replace(/^\s*(?:Q-?)?\d{6,}\s*[-–_ ]+\s*/,"").replace(/\b[A-Za-z]+_\d{1,2}\.\d{1,2}\.\d{2,4}\b\s*/,"").trim();if(pj0)q.project=pj0}
   fixApply(q);
-  if(!fam&&!L.cand&&!c.mix){sourceMarks(L,q);q.doubt0=doubtsSeen(L,q)}
+  if(!fam&&!L.cand&&!c.mix){sourceMarks(L,q);q.sumOK=q.printed!=null&&!q.printedSum&&!c.partTotal&&cents(q.printed)===q.rows.reduce(function(a,r){return a+(r.opt?0:cents(r.ext))},0);q.doubt0=doubtsSeen(L,q)}
   return q;
 }
 function totals(q,pct){
@@ -1547,7 +1556,7 @@ function render(){
       '<td class="adv">'+inp("pcs","n",r.pcs)+'</td><td class="adv">'+inp("len","n",r.len)+'</td><td class="adv">'+inp("wt","n",r.wt)+"</td><td>"+inp("price","n",r.price)+"</td>"+
       '<td class="adv"><select data-i="'+i+'" data-k="basis">'+["ft","ea","cwt","sqft","qty","ls"].map(function(b){return"<option"+(b===r.basis?" selected":"")+">"+b+"</option>"}).join("")+"</select></td>"+
       "<td>"+inp("ext","n",r.ext==null?"":r.ext.toFixed(2))+'</td><td class="chk">'+(ok?"✓":"should be "+money(calc))+(!ok&&r.mine&&!hasOwn(r)&&!r.opt?'<div style="font-weight:400;white-space:normal;max-width:190px">Is '+money(r.ext)+' the price YOU are charging for this line? <button type="button" class="lk" data-useown="'+i+'">Use it as my price, no markup</button></div>':"")+"</td>"+
-      '<td class="num ro adv">'+s.txt+'</td><td class="num ro"><b>'+(r.opt?"left out":money(s.ext))+'</b>'+(r.opt?"":'<div style="margin-top:4px"><input class="n" data-i="'+i+'" data-k="own" inputmode="decimal" value="'+(hasOwn(r)?esc(r.own):"")+'" placeholder="own price" title="Type your own unit price for this line (for example freight). The markup is not applied to it." aria-label="Your own unit price for this line" style="width:104px;min-width:0;font-size:13px;padding:5px 7px'+(hasOwn(r)?";border-color:var(--ink);font-weight:700":"")+'">'+(hasOwn(r)?'<div style="font-size:11px;font-weight:400">your price per unit, no markup'+(B.lines[i]&&B.lines[i].extC<cents(r.ext)?' · <b>below the supplier\'s cost</b>':"")+"</div>":"")+"</div>")+'</td><td class="adv"><button class="x" data-del="'+i+'" title="Remove line">×</button></td></tr>';
+      '<td class="num ro adv">'+s.txt+'</td><td class="num ro"><b>'+(r.opt?"left out":money(s.ext))+'</b>'+(r.opt?"":isCredit(r)?'<div style="font-size:11px;font-weight:400;white-space:normal;max-width:170px">A credit goes on the bid as the supplier gives it, with no markup. To charge for this line, change its price and amount.</div>':'<div style="margin-top:4px"><input class="n" data-i="'+i+'" data-k="own" inputmode="decimal" value="'+(hasOwn(r)?esc(r.own):"")+'" placeholder="own price" title="Type your own unit price for this line (for example freight). The markup is not applied to it." aria-label="Your own unit price for this line" style="width:104px;min-width:0;font-size:13px;padding:5px 7px'+(hasOwn(r)?";border-color:var(--ink);font-weight:700":"")+'">'+(hasOwn(r)?'<div style="font-size:11px;font-weight:400">your price per unit, no markup'+(B.lines[i]&&B.lines[i].extC<cents(r.ext)?' · <b>below the supplier\'s cost</b>':"")+"</div>":"")+"</div>")+'</td><td class="adv"><button class="x" data-del="'+i+'" title="Remove line">×</button></td></tr>';
     if(r.below)h+='<tr class="grp"><td></td><td colspan="12"><textarea class="d" data-i="'+i+'" data-k="below" rows="2" aria-label="Note printed on its own row under this line" style="font-size:13px;width:100%;box-sizing:border-box">'+esc(r.below)+'</textarea><div style="font-weight:400;font-size:12px">Prints on its own row. Clear it to take it off the bid.</div></td></tr>';
   });
   $("tbl").innerHTML=h;$("tbl").className=showAll?"":"simple";
@@ -2553,9 +2562,9 @@ function xlSpec(q,pct,info,tab){
     fx(cel("H"),'IF(K'+m+'="Yes",'+(o.zb?'IF('+hx+'=0,"",'+hx+')':hx)+',"")',x.H,z$);
     if(!o.zb)fx(cel("I"),'IF(K'+m+'="Optional",IF(N'+m+'<0,N'+m+',IF(O'+m+'<>"",ROUND(Y'+m+'*O'+m+',2),IF(N'+m+'>0,(ROUND(N'+m+'*100,0)+ROUND(ROUND(N'+m+'*100,0)*$Z$1/1000000,0))/100,""))),"")',x.I,z$);
     /* the unit price beside a line is for reading: the line total is never worked out from it (that is how a rounded unit price once cost a bid $30) */
-    var own=o.basis==="cwt"?"ROUND(O"+m+"/100,4)":"ROUND(O"+m+",2)",mk=o.basis==="ls"?'IF(H'+m+'<>"",H'+m+',ROUND(L'+m+'*(1+$L$2),2))':o.basis==="cwt"?"ROUND(L"+m+"/100*(1+$L$2),4)":row.opt&&cents(row.ext)<0?"L"+m:"ROUND(L"+m+"*(1+$L$2),"+(U4?4:2)+")";
-    var gv=o.O!==""?(o.basis==="cwt"?xlRound(o.O/100,4):xlRound(o.O,2)):o.basis==="ls"?(x.H!==""?x.H:xlRound(+o.L*(1+M),2)):o.basis==="cwt"?xlRound(+o.L/100*(1+M),4):row.opt&&cents(row.ext)<0?+o.L:xlRound(+o.L*(1+M),U4?4:2);
-    if(o.L!==""||o.O!=="")fx(cel("G"),'IF(O'+m+'<>"",'+own+","+mk+")",gv,o.basis==="cwt"||U4?z4:z$);
+    var own=o.basis==="cwt"?"ROUND(O"+m+"/100,4)":"ROUND(O"+m+",2)",cr=isCredit(row),mk=o.basis==="ls"?'IF(H'+m+'<>"",H'+m+','+(cr?"L"+m:'ROUND(L'+m+'*(1+$L$2),2)')+')':o.basis==="cwt"?"ROUND(L"+m+"/100"+(cr?"":"*(1+$L$2)")+",4)":cr?"L"+m:"ROUND(L"+m+"*(1+$L$2),"+(U4?4:2)+")";
+    var gv=o.O!==""&&!cr?(o.basis==="cwt"?xlRound(o.O/100,4):xlRound(o.O,2)):o.basis==="ls"?(x.H!==""?x.H:cr?+o.L:xlRound(+o.L*(1+M),2)):o.basis==="cwt"?xlRound(+o.L/100*(cr?1:1+M),4):cr?+o.L:xlRound(+o.L*(1+M),U4?4:2);
+    if(o.L!==""||o.O!=="")fx(cel("G"),cr?mk:'IF(O'+m+'<>"",'+own+","+mk+")",gv,o.basis==="cwt"||U4?z4:z$);
     if(!byWt(row)&&!o.zb)fx(cel("AA"),'IF(K'+m+'="Yes",F'+m+',0)',o.K==="Yes"&&o.F!==""?o.F:0);
   });
   /* a pay-item heading's rate: its lines' bid total over its quantity, as the printed bid shows it */
@@ -2891,7 +2900,7 @@ $("h_out").addEventListener("click",function(e){
     if(t.length){if(t[0].over!==0)t[0].over=0;tiers=t;renderTiers();if(quotes.length)render();$("h_say").textContent="Filled into the markup table in Step 3. Press Save there to keep it."}}
   if(e.target.id==="h_csv"&&hLast){var c=function(x){return'"'+String(x).replace(/"/g,'""')+'"'},csv=["Your bid,Supplier quote,Supplier,Supplier total,Your bid total,Markup %"].concat(hLast.map(function(p){return[c(p.bid),c(p.sup),c(p.vendor),p.cost,p.total,p.pct].join(",")})).join("\n");
     var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="my-bid-history.csv";document.body.appendChild(a);a.click();a.remove()}});
-window.CB={doubtsOf:doubtsOf,xlAgree:xlAgree,xlCalc:xlCalc,xlSpec:xlSpec,xlInputs:xlInputs,xlRound:xlRound,xlBook:xlBook,tMs:tMs,clockDo:clockDo,clockTick:clockTick,clockFix:clockFix,clockRestore:clockRestore,renderClock:renderClock,setCur:function(i){cur=i},getSent:function(){return sent},splitQuote:splitQuote,bidSecs:bidSecs,pdfLines:pdfLines,secParts:secParts,attView:attView,attNames:attNames,attTable:attTable,fromLines:fromLines,grabTerms:grabTerms,secTerms:secTerms,grabSections:grabSections,dropTcRefs:dropTcRefs,noteMoney:noteMoney,hPair:hPair,hRead:hRead,scrubTerms:scrubTerms,moveRow:moveRow,addBelow:addBelow,useOwn:useOwn,firmId:firmId,HOUSE:HOUSE,parsePasted:parsePasted,AI_PROMPT:AI_PROMPT,ownCents:ownCents,hasOwn:hasOwn,bidCols:bidCols,qtyPair:qtyPair,hid:hid,fixKey:fixKey,fixApply:fixApply,fixLearn:fixLearn,fixes:fixes,toHead:toHead,toLine:toLine,secInfo:secInfo,grabMeta:grabMeta,renderWins:renderWins,setHolders2:function(h){holders=h;renderHolders();renderSent()},revFor:revFor,renderSent:renderSent,saveQuotes:saveQuotes,fileTitle:fileTitle,renderDay:renderDay,splitQuote:splitQuote,moneyCheck:moneyCheck,totals:totals,leftOutList:leftOutList,roundOK:roundOK,gapOpen:gapOpen,priceBid:priceBid,unitTxt:unitTxt,cents:cents,setTiers:function(t){tiers=t;saveTiers();renderTiers();if(quotes.length)render()},scrubTerms:scrubTerms,setHolders:function(h){holders=h;renderHolders()},grabTerms:grabTerms,parsePlanHolders:parsePlanHolders,pdfLines:pdfLines,fromLines:fromLines,wordsToLines:wordsToLines,sheetToLines:sheetToLines,imageLines:imageLines,parseBuffer:parseBuffer,totals:totals,quotes:quotes,render:render,buildPrint:buildPrint,feedback:feedback};
+window.CB={unitTxt:unitTxt,isCredit:isCredit,doubtsOf:doubtsOf,xlAgree:xlAgree,xlCalc:xlCalc,xlSpec:xlSpec,xlInputs:xlInputs,xlRound:xlRound,xlBook:xlBook,tMs:tMs,clockDo:clockDo,clockTick:clockTick,clockFix:clockFix,clockRestore:clockRestore,renderClock:renderClock,setCur:function(i){cur=i},getSent:function(){return sent},splitQuote:splitQuote,bidSecs:bidSecs,pdfLines:pdfLines,secParts:secParts,attView:attView,attNames:attNames,attTable:attTable,fromLines:fromLines,grabTerms:grabTerms,secTerms:secTerms,grabSections:grabSections,dropTcRefs:dropTcRefs,noteMoney:noteMoney,hPair:hPair,hRead:hRead,scrubTerms:scrubTerms,moveRow:moveRow,addBelow:addBelow,useOwn:useOwn,firmId:firmId,HOUSE:HOUSE,parsePasted:parsePasted,AI_PROMPT:AI_PROMPT,ownCents:ownCents,hasOwn:hasOwn,bidCols:bidCols,qtyPair:qtyPair,hid:hid,fixKey:fixKey,fixApply:fixApply,fixLearn:fixLearn,fixes:fixes,toHead:toHead,toLine:toLine,secInfo:secInfo,grabMeta:grabMeta,renderWins:renderWins,setHolders2:function(h){holders=h;renderHolders();renderSent()},revFor:revFor,renderSent:renderSent,saveQuotes:saveQuotes,fileTitle:fileTitle,renderDay:renderDay,splitQuote:splitQuote,moneyCheck:moneyCheck,totals:totals,leftOutList:leftOutList,roundOK:roundOK,gapOpen:gapOpen,priceBid:priceBid,unitTxt:unitTxt,cents:cents,setTiers:function(t){tiers=t;saveTiers();renderTiers();if(quotes.length)render()},scrubTerms:scrubTerms,setHolders:function(h){holders=h;renderHolders()},grabTerms:grabTerms,parsePlanHolders:parsePlanHolders,pdfLines:pdfLines,fromLines:fromLines,wordsToLines:wordsToLines,sheetToLines:sheetToLines,imageLines:imageLines,parseBuffer:parseBuffer,totals:totals,quotes:quotes,render:render,buildPrint:buildPrint,feedback:feedback};
 })();
 </script>
 </body>
