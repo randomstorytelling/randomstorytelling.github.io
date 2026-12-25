@@ -206,7 +206,7 @@
   .st .who{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
   .st .who i{font-style:normal;font-weight:400;color:var(--mute)}
   .st .line{display:block;font-weight:700;font-size:clamp(30px,4.3vw,54px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
-  .st .ticks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:6px;margin-top:20px;align-items:center}
+  .st .ticks{display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) auto;gap:6px;margin-top:20px;align-items:center}
   .st .ticks button{width:100%;height:44px;background:none;border:0;padding:0;color:inherit;font:500 13px/1 inherit;font-family:inherit;cursor:pointer}
   .st .ticks i{display:block;height:3px;background:currentColor;opacity:.22;transition:opacity .25s}
   .st .ticks [aria-current] i{opacity:1}
@@ -215,8 +215,6 @@
   /* films: only the current story's film shows */
   .st .hvid:not(.is-cur){display:none}
   .st .hvid::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,.35) 40%,rgba(0,0,0,.72))}
-  /* the two films of light screens (the bid tool, Dr. Cheryl's site) get deeper shade so the white words stay easy to read */
-  .st .hvid.light::after{background:linear-gradient(to bottom,rgba(0,0,0,.84),rgba(0,0,0,.76) 40%,rgba(0,0,0,.9))}
   [data-film-mode] .st.is-on > .n,[data-film-mode] .st.is-on > .main{opacity:1!important}
   [data-film-mode=hover] .st > .n,[data-film-mode=hover] .st > .main{position:relative;z-index:1;transition:color .35s ease}
   [data-film-mode=hover] .st.is-on > .n,[data-film-mode=hover] .st.is-on > .main{--ink:#fff;--mute:rgba(255,255,255,.85);--red:#fff;color:#fff}
@@ -225,19 +223,17 @@
   /* the story is the block's main link here, so the first call to action keeps to itself */
   [data-film-mode] .row.hv.st .cta:first-of-type::after{content:none}
   [data-film-mode] .row.hv.st.is-on .cta:first-of-type{background:none;box-shadow:none}
-  /* narrow windows with a mouse: the film would be a thin strip, so the words stay black and the film stays off */
-  @media(max-width:860px){
-    [data-film-mode=hover] .st .hvid{display:none}
-    [data-film-mode=hover] .st.is-on > .n,[data-film-mode=hover] .st.is-on > .main{--ink:#000;--mute:#6E6E6E;--red:#000;color:#000}
-    [data-film-mode=hover] .st.is-on > .n{padding-left:0}
-  }
   @media(max-width:860px){
     .st .main{grid-column:2;gap:30px;padding:0!important}
     .st .pr{margin-top:22px}
-    /* phones: the links sit on a dark band while a film plays behind them */
-    [data-film-mode=touch] .st.is-on .pr{background:rgba(0,0,0,.78);box-shadow:0 0 0 12px rgba(0,0,0,.78)}
   }
   @media(prefers-reduced-motion:reduce){.st .tale,.st .tale.is-cur{transition:none}}
+  /* phones: twelve stories, so the bars run in two rows of six with Pause under them */
+  @media(max-width:480px){.st .ticks{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:0}.st .ticks button:not(.hold){height:32px}.st .ticks .hold{grid-column:1/-1;text-align:left}}
+  /* opening: the same type as the studio stories and the closing paragraph */
+  .hero .iam{margin-top:56px;font-weight:700;font-size:clamp(30px,4.3vw,54px);line-height:1.1;letter-spacing:-.02em}
+  .hero .through{margin-top:20px;max-width:900px;font-size:clamp(19px,2.6vw,27px);font-weight:300;line-height:1.36;letter-spacing:-.02em}
+  .hero .through b{font-weight:500}
 </style>
 </head>
 <body>
@@ -256,16 +252,13 @@
     <h1 class="sr">Random Storytelling</h1>
     <!-- Name and title line taken off the top on Lawrence's order 2026-09-29; both live in the foot. -->
     <p class="pmark">Lawrence Whitaker III</p>
+    <!-- 2026-12-25: the start of the closing paragraph moved up here, so the page opens on the storyteller (Lawrence). -->
+    <p class="iam">I am a storyteller.</p>
+    <p class="through"><b>RANDOM STORYTELLING</b> started in 2017 with stories embroidered on denim jackets, and storytelling is still the through line.</p>
   </div>
 
   <div id="index">
-    <div class="row hv st">
-      <div class="hvid is-cur" data-film="/brand/films/a-day-of-vybrance.mp4"><img src="/brand/films/a-day-of-vybrance.jpg" alt="" decoding="async"></div>
-      <div class="hvid" data-film="/brand/films/experiments/dj.mp4"><img src="/brand/films/experiments/dj.jpg" alt="" decoding="async"></div>
-      <div class="hvid light" data-film="/brand/films/experiments/bid.mp4"><img src="/brand/films/experiments/bid.jpg" alt="" decoding="async"></div>
-      <div class="hvid" data-film=""><img src="/brand/stories/radio.jpg" alt="" decoding="async"></div>
-      <div class="hvid" data-film=""><img src="/brand/stories/lante.jpg" alt="" decoding="async"></div>
-      <div class="hvid light" data-film="/brand/films/experiments/drcherylruckerwhitaker.mp4"><img src="/brand/films/experiments/drcherylruckerwhitaker.jpg" alt="" decoding="async"></div>
+    <div class="row st">
       <div class="n">01</div>
       <div class="main"><div><div class="nm"><a href="/hire/">Random Storytelling Studio</a></div><div class="for">We are a multidisciplinary studio.</div></div>
         <div class="tales" role="group" aria-label="Stories">
@@ -276,15 +269,29 @@
           <a class="tale" href="https://www.youtube.com/playlist?list=PLBtmPnvkrVSM" target="_blank" rel="noopener"><span class="who">Let The Music Play Radio<i>Music</i></span><span class="line">Press play.</span> <span class="line">Go make something.</span></a>
           <a class="tale" href="https://www.lantestudio.com/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_lante" target="_blank" rel="noopener"><span class="who">LANTE Studio<i>Websites</i></span><span class="line">A new studio needed</span> <span class="line">a front door.</span></a>
           <a class="tale" href="https://drcherylruckerwhitaker.com/" target="_blank" rel="noopener"><span class="who">Dr. Cheryl Rucker-Whitaker<i>Websites</i></span><span class="line">The call came at ten.</span> <span class="line">She is still answering it.</span></a>
+          <a class="tale" href="/denim/"><span class="who">Cranes Eye View<i>Denim</i></span><span class="line">That jacket had a whole life</span> <span class="line">before it got to you.</span></a>
+          <a class="tale" href="/basecamp/"><span class="who">Base Camp<i>Newsletter</i></span><span class="line">Where creatives &amp; crew</span> <span class="line">find their people.</span></a>
+          <a class="tale" href="/swish/"><span class="who">Swish<i>Software</i></span><span class="line">Ten shots on film.</span> <span class="line">One number to work from.</span></a>
+          <a class="tale" href="https://gata-e2e81.web.app/" target="_blank" rel="noopener"><span class="who">Gata<i>Software</i></span><span class="line">Know your cycle.</span> <span class="line">Keep your calm.</span></a>
+          <a class="tale" href="https://www.vybrancelabs.co/pages/scan-to-win?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_bagit" target="_blank" rel="noopener"><span class="who">Bag It<i>Video Games</i></span><span class="line">Scan the bag.</span> <span class="line">Play the game.</span></a>
+          <a class="tale" href="https://protagonist-db3fd.web.app/" target="_blank" rel="noopener"><span class="who">Protagonist<i>Video Games</i></span><span class="line">Your life is the game.</span> <span class="line">You&#x27;re the lead.</span></a>
         </div>
-        <div class="ticks"><button type="button" aria-label="Vybrance Labs" aria-current=true><i></i></button><button type="button" aria-label="First Blend"><i></i></button><button type="button" aria-label="Construction Bidding"><i></i></button><button type="button" aria-label="Let The Music Play Radio"><i></i></button><button type="button" aria-label="LANTE Studio"><i></i></button><button type="button" aria-label="Dr. Cheryl Rucker-Whitaker"><i></i></button><button type="button" class="hold">Pause</button></div>
+        <div class="ticks"><button type="button" aria-label="Vybrance Labs" aria-current=true><i></i></button><button type="button" aria-label="First Blend"><i></i></button><button type="button" aria-label="Construction Bidding"><i></i></button><button type="button" aria-label="Let The Music Play Radio"><i></i></button><button type="button" aria-label="LANTE Studio"><i></i></button><button type="button" aria-label="Dr. Cheryl Rucker-Whitaker"><i></i></button><button type="button" aria-label="Cranes Eye View"><i></i></button><button type="button" aria-label="Base Camp"><i></i></button><button type="button" aria-label="Swish"><i></i></button><button type="button" aria-label="Gata"><i></i></button><button type="button" aria-label="Bag It"><i></i></button><button type="button" aria-label="Protagonist"><i></i></button><button type="button" class="hold">Pause</button></div>
         </div></div>
-      <div class="pr"><span class="kv"><em>Product</em>Websites · Video Games · Software · Music</span><span class="kv"><em>Industry</em>Industry agnostic</span><span class="kv"><em>Role</em>Project lead · Designer · Engineer</span>
+      <div class="pr"><span class="kv"><em>Product</em>Websites · Video Games · Software · Music · Denim · Newsletter</span><span class="kv"><em>Industry</em>Industry agnostic</span><span class="kv"><em>Role</em>Creator · Developer</span>
         <a class="cta" href="/experiments/">Experiments &rarr;</a>
         <a class="cta" href="https://vybrancelabs.co/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_vybrance" target="_blank" rel="noopener">Vybrance Labs &rarr;</a>
+        <a class="cta" href="/dj/">First Blend &rarr;</a>
+        <a class="cta" href="/bid/">Construction Bidding &rarr;</a>
         <a class="cta" href="https://www.lantestudio.com/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_lante" target="_blank" rel="noopener">LANTE Studio &rarr;</a>
         <a class="cta" href="https://drcherylruckerwhitaker.com/" target="_blank" rel="noopener">Dr. Cheryl Rucker-Whitaker &rarr;</a>
         <a class="cta" href="https://www.youtube.com/playlist?list=PLBtmPnvkrVSM" target="_blank" rel="noopener">Let The Music Play Radio &rarr;</a>
+        <a class="cta" href="/denim/">Cranes Eye View &rarr;</a>
+        <a class="cta" href="/basecamp/">Base Camp &rarr;</a>
+        <a class="cta" href="/swish/">Swish &rarr;</a>
+        <a class="cta" href="https://gata-e2e81.web.app/" target="_blank" rel="noopener">Gata &rarr;</a>
+        <a class="cta" href="https://www.vybrancelabs.co/pages/scan-to-win?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_bagit" target="_blank" rel="noopener">Bag It &rarr;</a>
+        <a class="cta" href="https://protagonist-db3fd.web.app/" target="_blank" rel="noopener">Protagonist &rarr;</a>
         <a class="cta" href="/hire/">How it works &rarr;</a></div>
     </div>
     <!-- 2026-12-25 Experiments row folded into the Studio row. /experiments/ stays live. -->
@@ -302,24 +309,10 @@
       <div class="pr"><span class="kv"><em>Product</em>Lifestyle Brand</span><span class="kv"><em>Industry</em>CPG</span><span class="kv"><em>Role</em>Cofounder · CEO</span>
         <a class="cta" href="https://vybrancelabs.co/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=cta" target="_blank" rel="noopener">Explore &rarr;</a></div>
     </div>
-    <div class="row">
-      <div class="n">04</div>
-      <div><div class="nm"><a href="/denim/">Cranes Eye View</a></div></div>
-      <div class="pr"><span class="kv"><em>Product</em>Made to order denim jacket</span><span class="kv"><em>Industry</em>Apparel</span><span class="kv"><em>Role</em>Founder · Designer</span><!-- price and sub-line held blank 2026-09-21; the ways in stay -->
-        <a class="cta" href="https://www.instagram.com/craneseyeview" target="_blank" rel="noopener">Portfolio &rarr;</a>
-        <a class="cta" href="https://calendly.com/randomstorytelling/free-intro-call?a2=Custom%20denim%20jacket" target="_blank" rel="noopener">Free 15 minute call &rarr;</a></div>
-    </div>
-    <div class="row">
-      <div class="n">05</div>
-      <div><div class="nm"><a href="/basecamp/" target="_blank" rel="noopener">Base Camp</a></div></div>
-      <div class="pr"><span class="kv"><em>Product</em>Newsletter</span><span class="kv"><em>Industry</em>Film &amp; TV</span><span class="kv"><em>Role</em>Creator · Writer</span>
-        <a class="cta" href="https://randomstorytelling.beehiiv.com/subscribe" target="_blank" rel="noopener">Free newsletter &rarr;</a>
-        <a class="cta" href="/basecamp/">Subscribe to calendar &rarr;</a></div>
-    </div>
     <!-- 2026-10-30 Wefunder row folded into the VYB LABS row on Lawrence's word ("keep the backlinks live for WeFunder, just put it elsewhere"). /wefunder/deck/ and /wefunder/example/ stay live. Removed row kept verbatim in index.html.bak-2026-10-30-pre-wefunder-move. -->
     <div class="row hv">
       <div class="hvid" data-film="/brand/films/founder-factory-visit.mp4" data-vimeo="1231034831"><img src="/brand/films/founder-factory-visit.jpg" alt="" decoding="async"></div>
-      <div class="n">06</div>
+      <div class="n">04</div>
       <div><div class="nm"><a href="https://vimeo.com/showcase/12426485" target="_blank" rel="noopener">VYB<br>Labs</a></div><div class="for"></div></div>
       <div class="pr"><span class="kv"><em>Product</em>Hero Film · Founder Film</span><span class="kv"><em>Industry</em>CPG</span><span class="kv"><em>Role</em>EP · Creative Director</span>
         <a class="cta" href="https://vimeo.com/showcase/12426485" target="_blank" rel="noopener">Watch &rarr;</a>
@@ -331,7 +324,7 @@
 
   
 
-  <p class="story">I am a storyteller. <b>RANDOM STORYTELLING</b> started in 2017 with stories embroidered on denim jackets, and storytelling is still the through line. Every brand is a world, so we build that world first, then everything that lives in it, from websites and films to video games and software that solves real problems. What we built for our own brand, we build for yours.</p>
+  <p class="story">Every brand is a world, so we build that world first, then everything that lives in it, from websites and films to video games and software that solves real problems. What we built for our own brand, we build for yours.</p>
 
   <div class="rule">
     <div class="lbl"><h2>Elsewhere</h2></div>
@@ -359,20 +352,20 @@
       <div class="fclock">
         <div class="fc"><span class="k">Founder + Artist</span>
         <span class="v">Lawrence Whitaker III</span></div>
-        <a class="fvyb fword" href="https://vybrancelabs.co/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=foot_wordmark" target="_blank" rel="noopener"><img src="brand/vybrance-labs-wordmark-black.png" alt="Vybrance Labs" width="900" height="124"></a></div>
+        <a class="fvyb fword" href="https://vybrancelabs.co/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=foot_wordmark" target="_blank" rel="noopener"><img src="/brand/vybrance-labs-wordmark-black.png" alt="Vybrance Labs" width="900" height="124"></a></div>
       <div class="fclock" data-localtime data-localtime-zone="America/Chicago" hidden>
         <div class="fc"><span class="k">Do you have the time?</span>
         <span class="v"><span class="t" data-localtime-clock></span><span class="c" data-localtime-city></span></span></div>
-        <a class="fvyb" href="https://vimeo.com/showcase/12426485" target="_blank" rel="noopener"><img src="brand/vyblabs-black.png" alt="VYB LABS" width="600" height="273"></a></div>
+        <a class="fvyb" href="https://vimeo.com/showcase/12426485" target="_blank" rel="noopener"><img src="/brand/vyblabs-black.png" alt="VYB LABS" width="600" height="273"></a></div>
       <div class="fclock">
         <div class="fc"><span class="k">Newsletter</span>
         <span class="v"><a href="https://randomstorytelling.beehiiv.com/subscribe" target="_blank" rel="noopener">Base Camp &rarr;</a></span></div>
-        <a class="fvyb fbc" href="https://randomstorytelling.beehiiv.com/subscribe" target="_blank" rel="noopener"><img src="brand/basecamp-mark-700.png" alt="Base Camp" width="700" height="71"></a></div>
+        <a class="fvyb fbc" href="https://randomstorytelling.beehiiv.com/subscribe" target="_blank" rel="noopener"><img src="/brand/basecamp-mark-700.png" alt="Base Camp" width="700" height="71"></a></div>
     </div>
   </footer>
 
 </div>
-<script src="brand/localtime.js" defer></script>
+<script src="/brand/localtime.js" defer></script>
 <script src="/brand/films.js" defer></script>
 <script src="/brand/stories.js" defer></script>
 </body>

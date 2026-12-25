@@ -4,7 +4,7 @@
   var b = document.querySelector('.st'); if (!b) return;
   var all = function (s) { return [].slice.call(b.querySelectorAll(s)); };
   var tales = all('.tale'), films = all('.hvid'), ticks = all('.ticks button:not(.hold)'), hold = b.querySelector('.hold');
-  var i = 0, paused = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = true, forced = false;
+  var i = 0, paused = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = true, forced = false, touched = false;
   function show(n) {
     i = (n + tales.length) % tales.length;
     tales.forEach(function (x, k) { x.classList.toggle('is-cur', k === i); });
@@ -17,6 +17,7 @@
   hold.addEventListener('click', function () { pause(!paused); forced = !paused; if (!paused) show(i + 1); });
   ticks.forEach(function (x, k) { x.addEventListener('click', function () { pause(true); forced = false; show(k); }); });
   b.addEventListener('focusin', function (e) { if (e.target !== hold && e.target.matches(':focus-visible')) pause(true); });
+  document.addEventListener('touchstart', function (e) { touched = b.contains(e.target); }, { passive: true });
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }).observe(b);
-  setInterval(function () { if (!paused && seen && !document.hidden && (forced || !b.classList.contains('is-on'))) show(i + 1); }, 5000);
+  setInterval(function () { if (!paused && seen && !document.hidden && (forced || !(touched || b.matches(':hover')))) show(i + 1); }, 5000);
 })();
