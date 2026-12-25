@@ -92,7 +92,16 @@ header p{order:3;margin-top:10px}
 @media(min-width:700px) and (orientation:landscape){#home{width:min(100%,1240px);display:grid;grid-template:1fr auto/1fr 1fr;column-gap:40px;align-content:center}#home>*{grid-column:2}#home #art{grid-area:1/1;height:100%;min-height:0}#home header{grid-area:2/1;padding:12px 0}#side{grid-area:1/2/3/3;display:flex;flex-direction:column;justify-content:center;gap:12px}}
 @media(min-width:700px) and (orientation:landscape) and (max-height:500px){:root{--f:16px}#side{gap:6px}#list button{min-height:32px}.go,.two button{min-height:44px}#home{min-height:0}}
 @media(max-height:700px){:root{--lap:calc(var(--f)*3.4)}header h1{font-size:min(13vw,calc(var(--f)*2.9),120px)}header p{display:block}}
-@media(prefers-reduced-motion:reduce){.hot,.coin{animation:none}#board{transition:none}}
+/* phones play sideways: the whole board shows, clear of the notch, and Read the room fits without scrolling */
+main,dialog{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+@media(max-height:500px) and (orientation:landscape){:root{--f:16px}#game{width:100%;grid-template-columns:minmax(170px,1fr) 3fr}#tabs{display:none}#board{--u:min(calc(100cqw/512),calc(100cqh/270));left:calc(50cqw - 256*var(--u))}
+#game>#go{min-height:48px}#game.wide:has(#go:not([hidden]))>#screen{display:none}#game:not(.wide){grid-template:auto auto 1fr auto/1fr 1fr;column-gap:16px}#game:not(.wide)>#field{grid-column:1!important;grid-row:3;height:100%;min-height:0}#game:not(.wide)>#go{grid-row:4}#game>#room{grid-column:2;grid-row:1/5;align-self:center}#recs{gap:6px}#recs button{min-height:0;padding:7px 14px}}
+#turn{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+#turn h2{outline:none;color:var(--go)}#turn .two{width:min(100%,420px);margin-top:16px}
+#phone{width:84px;height:148px;margin:0 32px 24px;background:var(--ink);clip-path:var(--pill);animation:turn 2.4s steps(6) infinite}
+#phone::before{content:"";position:absolute;inset:14px 8px;background:radial-gradient(circle at 50% 27%,var(--a) 0 9px,#3a3a3a 10px 25px,#0000 26px),radial-gradient(circle at 50% 73%,var(--b) 0 9px,#3a3a3a 10px 25px,#0000 26px),#101010}
+@keyframes turn{0%,15%{rotate:0deg}55%,100%{rotate:-90deg}}
+@media(prefers-reduced-motion:reduce){.hot,.coin{animation:none}#board{transition:none}#phone{animation:none;rotate:-90deg}}
 </style>
 </head>
 <body>
@@ -114,6 +123,7 @@ header p{order:3;margin-top:10px}
 <section id="room" hidden><div id="recs"></div><button id="mic" hidden style="width:100%;margin-top:8px">Grab the mic</button></section>
 <button class="go" id="go" hidden></button>
 </main>
+<section id="turn" aria-labelledby="tt" hidden><div id="phone" aria-hidden="true"></div><h2 id="tt" tabindex="-1">Turn your phone sideways</h2><p>The whole DJ board fits that way.</p><p>Screen not turning? Switch off rotation lock.</p><div class="two"><button class="low" id="upright">Play upright</button><button class="low" id="back">Menu</button></div></section>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Pick your DJ</h2><div id="cast"></div><canvas id="big" aria-hidden="true"></canvas><h2 id="cn"></h2><p id="about"></p><div class="end"><button class="go" id="start"></button></div></dialog>
 <dialog id="tracks" aria-labelledby="mt"><h2 id="mt">My music</h2><p>Load songs saved on this device: MP3, M4A or WAV. Spotify, Apple Music and YouTube Music songs are locked and will not load.</p><div id="slots" class="deck"></div><div class="end"><button class="go" id="done">Done</button></div></dialog>
 <script>
@@ -308,7 +318,7 @@ const rate=(k,v)=>{me.r[k]=Math.max(me.r[k]||40,clamp(v,40,99));keep()};
 // ---- screens
 function home(){
   if(ac)for(const d of DECKS)set(d,{on:false,touch:false,v:0});playing=false;step=-1;
-  room=null;$('game').hidden=true;$('home').hidden=false;
+  room=null;$('game').hidden=true;$('home').hidden=false;turn();
   $('play').textContent=me.fans?'Play level '+(me.u+1):'Start game';
   $('list').innerHTML=NAMES.map((n,i)=>`<li><button class="${i>me.u?'lock':i===me.u&&!me.r[STATS[i]]?'next':''}" aria-label="${n}${i>me.u?', locked':''}"><span>${i+1} ${n}</span><span>${i>me.u?'Lock':me.r[STATS[i]]?'Done':'New'}</span></button></li>`).join('');
   [...$('list').children].forEach((l,i)=>l.firstChild.onclick=()=>i>me.u?$('note').textContent=PASS[i]:launch(i));
@@ -317,10 +327,15 @@ function home(){
   $('who').setAttribute('aria-label','DJ: '+CAST[me.c][0]);
 }
 async function launch(s){
-  $('home').hidden=true;$('game').hidden=false;say('Loading','');
+  $('home').hidden=true;$('game').hidden=false;say('Loading','');turn();
   try{const r=boot();ac.resume();await r}catch(x){home();$('note').textContent='This browser is too old for the decks. Update it and try again.';return}
-  playing=true;begin(s);
+  playing=true;begin(s);awake();
 }
+// phones play sideways. Held upright, the game waits, sound and clock included, until the phone turns or the player says upright is fine.
+const tall=matchMedia('(orientation:portrait) and (max-width:699px) and (pointer:coarse)');let upright=false;
+function awake(){if(!ac||!playing)return;if(document.hidden||!$('turn').hidden){if(ac.state==='running')ac.suspend()}else if(ac.state!=='running')ac.resume()}
+function turn(){const ask=tall.matches&&!upright&&!$('game').hidden,was=!$('turn').hidden;$('turn').hidden=!ask;$('game').inert=ask;if(ask&&!was)$('tt').focus();awake()}
+tall.addEventListener('change',turn);$('upright').onclick=()=>{upright=true;turn()};$('back').onclick=()=>home();
 // how each mission sets the decks before your hands touch them: camera spot on a phone, crossfader, decks running
 const SETUP=[{cam:312,x:.5,a:1,b:1},{cam:312,x:.5,a:1,b:1},{cam:206,x:0,a:1,b:0},{cam:312,x:1,a:0,b:1},{cam:0,x:.5,a:0,b:0},{cam:156,x:.5,a:0,b:0},{cam:312,x:.5,a:1,b:1}];
 async function begin(s){
@@ -524,9 +539,7 @@ for(const [n,d] of [['A',A],['B',B]]){
   $('file'+n).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(d,n,f)};
   $('nudge'+n).onclick=()=>{const s=d.song;d.song=relen({...s,off:mod(s.off+15/s.nat,240/s.nat)})};
   $('eject'+n).onclick=()=>{d.song=null;reset();crate()}}
-document.addEventListener('visibilitychange',()=>{if(ac&&playing)document.hidden?ac.suspend():ac.resume()});
-setInterval(()=>{if(ac&&playing&&!document.hidden&&ac.state!=='running')ac.resume()},1000);
-document.addEventListener('pointerdown',()=>{if(ac&&playing&&ac.state!=='running')ac.resume()});
+document.addEventListener('visibilitychange',awake);setInterval(awake,1000);document.addEventListener('pointerdown',awake);
 
 // ---- pixels
 function dj(x,i,ox,oy,s){const [,skin,hair,top]=CAST[i],r=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(ox+a*s,oy+b*s,w*s,h*s)};
