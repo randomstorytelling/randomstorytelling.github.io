@@ -314,11 +314,11 @@ const CAST=[['Selector','#8a5230','#5e3620','#F0506E','Ear','Four records to pic
 let me={fans:0,r:{}};try{const x=JSON.parse(localStorage.getItem('firstblend'));if(x&&x.r)me=x}catch(x){}
 if(me.u==null){me.u=0;while(me.u<4&&me.r[STATS[me.u]])me.u++}
 if(!CAST[me.c])me.c=0;
-// ---- the price. With no checkout link the shop is closed and the whole game is free, so this file is safe to publish before the sale opens.
+// ---- the price. The sale is open while SHOP.url holds the Stripe link. Empty it and the whole game is free again.
 // The first three missions and Learn the gear are always free. Stripe takes the payment and sends the player back to /dj/?full=1, which unlocks this device.
 // There is no account and no server, so this is an honest-player lock: it asks, it does not police.
 const FREE=5,DRILL=6;
-const SHOP={price:'$4.99',url:''},FIRST=3;
+const SHOP={price:'$4.99',url:'https://buy.stripe.com/28E00d8T3bHX8zKean3ZK0d'},FIRST=3;
 // anyone who already had a saved game when the price arrived keeps everything
 if(SHOP.url&&!me.shop){me.shop=1;if(me.fans>0||me.g||Object.keys(me.r).length)me.full='early'}
 let thanks=false;if(new URLSearchParams(location.search).get('full')==='1'){me.full=me.full||'paid';me.shop=1;thanks=true;history.replaceState(null,'',location.pathname)}
@@ -342,7 +342,7 @@ function home(){
 }
 // the ask. It opens only when someone reaches for a part of the full game.
 function shop(){
-  const done=me.u>=FIRST;$('sw').textContent=(done?'You finished the free missions. ':'The first three missions are free. ')+'The full game is '+SHOP.price+', once. No subscription.';
+  const done=me.u>=FIRST;$('sw').textContent=(done?'You finished the free missions. ':'The first three missions are free. ')+'The full game is '+SHOP.price+' once, plus any sales tax. No subscription.';
   $('buy').textContent='Get it for '+SHOP.price;$('buy').href=SHOP.url;$('buy').hidden=false;$('sl').hidden=false;$('st').textContent='Unlock the full game';$('later').textContent='Not now';
   $('sf').textContent='You pay on Stripe\u2019s secure page, then come right back here.';$('shop').showModal()}
 function welcome(){$('st').textContent='You got the full game';$('sw').textContent='Every mission, Free play and My music are open on this device. Thank you.';$('sl').hidden=true;$('buy').hidden=true;
