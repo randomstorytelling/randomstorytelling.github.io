@@ -234,6 +234,8 @@
     .fbar .v a{white-space:nowrap}
     .fbar > div + div{border-left:0;border-top:1px solid var(--rule)}
   }
+  /* narrowest phones (320px): buttons keep the page margin, and the footer name and logo fit one line */
+  @media(max-width:359px){.btns{grid-template-columns:minmax(0,1fr)}.fbar > .fclock{gap:10px}.fword img{height:13px}.fbar .v{letter-spacing:.06em}}
   @media(max-width:700px){.cell{padding-right:0}}
   /* the lens: one name, one line, one action, three facts. Everything else folds. */
   .hero{padding:clamp(88px,13vw,168px) 0 clamp(56px,8vw,104px)}

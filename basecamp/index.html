@@ -1368,9 +1368,9 @@
   .lbl{display:flex;justify-content:space-between;align-items:baseline;padding:64px 0 10px;gap:16px;flex-wrap:wrap;border-top:1px solid var(--ink);margin-top:56px}
   .lbl h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:500}
   .lbl span{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
-  .faq{padding:10px 0 4px;display:grid;gap:26px;max-width:760px}
+  .faq{padding:10px 0 4px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px;max-width:760px}
   .qa h3{font-size:17px;font-weight:500;letter-spacing:-.02em}
-  .qa p{margin-top:7px;font-size:15.5px;color:var(--mute);line-height:1.55}
+  .qa p{margin-top:7px;font-size:15.5px;color:var(--mute);line-height:1.55;overflow-wrap:anywhere}
   .month{padding:26px 0 8px}
   .month h3{font-size:clamp(19px,2.2vw,25px);font-weight:700;text-transform:uppercase;letter-spacing:.03em;line-height:1.3;margin-bottom:6px}
   .ev{display:grid;grid-template-columns:64px 1fr;gap:10px 22px;padding:16px 0;border-top:1px solid var(--hair);align-items:baseline}
@@ -1417,6 +1417,8 @@
     .fbar .v a{white-space:nowrap}
     .fbar > div + div{border-left:0;border-top:1px solid var(--rule)}
   }
+  /* narrowest phones (320px): buttons keep the page margin, and the footer name and logo fit one line */
+  @media(max-width:359px){.btns{grid-template-columns:minmax(0,1fr)}.fbar > .fclock{gap:10px}.fword img{height:13px}}
   .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0;margin-top:0;border-top:1px solid var(--ink)}
   .cell{padding:20px 20px 22px 0;border-bottom:1px solid var(--hair)}
   .cell .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:500}
