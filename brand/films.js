@@ -28,11 +28,11 @@
   var lean = !!net.saveData || /(^|-)2g$/.test(net.effectiveType || '');
   var cleanup = [];
 
-  function film(b) { return b.querySelector('.hvid[data-film]'); }
+  function film(b) { return b.querySelector('.hvid.is-cur[data-film]') || b.querySelector('.hvid[data-film]'); }
   function block(h) { return h.closest('.hv'); }
 
   function load(h) {
-    if (!h || calmMQ.matches) return null;
+    if (!h || !h.dataset.film || calmMQ.matches) return null;
     var v = h.querySelector('video');
     if (v) return v;
     v = document.createElement('video');
@@ -82,11 +82,11 @@
       var rb = b.getBoundingClientRect(), pb = p.getBoundingClientRect();
       b.style.setProperty('--rowpad', getComputedStyle(b).paddingTop);
       b.style.setProperty('--filmh', Math.round((pb.left - 28 - rb.left) * 9 / 16) + 'px');
-      h.style.right = (rb.right - pb.left + 28) + 'px';
+      [].forEach.call(b.querySelectorAll('.hvid'), function (x) { x.style.right = (rb.right - pb.left + 28) + 'px'; });
     });
   }
   function clearRows() {
-    blocks.forEach(function (b) { b.style.removeProperty('--filmh'); b.style.removeProperty('--rowpad'); var h = film(b); if (h) h.style.right = ''; });
+    blocks.forEach(function (b) { b.style.removeProperty('--filmh'); b.style.removeProperty('--rowpad'); [].forEach.call(b.querySelectorAll('.hvid'), function (x) { x.style.right = ''; }); });
   }
 
   /* warm each film as its block comes within 400px of the screen; without IntersectionObserver, warm them all */
@@ -143,6 +143,12 @@
 
   [hoverMQ, calmMQ].forEach(function (mq) {
     mq.addEventListener ? mq.addEventListener('change', apply) : mq.addListener(apply);
+  });
+  /* a block with several stories says which film is current; the old one stops, the new one plays if the block is on */
+  document.addEventListener('storychange', function (e) {
+    var b = e.target, h = film(b);
+    [].forEach.call(b.querySelectorAll('.hvid video'), function (v) { if (v.parentNode !== h) { v.pause(); v.preload = 'metadata'; } });
+    if (b.classList.contains('is-on')) { var v = load(h); if (v) { v.preload = 'auto'; play(v); } }
   });
   apply();
 })();

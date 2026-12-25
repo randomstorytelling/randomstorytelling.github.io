@@ -198,6 +198,40 @@
   .intro{margin:18px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;font-weight:500;color:var(--mute)}
   .intro a{color:inherit;text-decoration:underline;text-underline-offset:3px}
   .intro .title{display:block;margin-top:10px}
+  /* row 01: one story at a time. Words stay on top of the film for the story that shows. */
+  .st .main{grid-column:2/4;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:56px;min-width:0}
+  .st .deck{display:grid}
+  .st .tale{grid-area:1/1;visibility:hidden;opacity:0;align-self:end;transition:opacity .35s ease,visibility 0s .35s}
+  .st .tale.is-cur{visibility:visible;opacity:1;transition:opacity .35s ease}
+  .st .who{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px}
+  .st .who i{font-style:normal;font-weight:400;color:var(--mute)}
+  .st .line{display:block;font-weight:700;font-size:clamp(30px,4.3vw,54px);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+  .st .ticks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:6px;margin-top:20px;align-items:center}
+  .st .ticks button{width:100%;height:44px;background:none;border:0;padding:0;color:inherit;font:500 13px/1 inherit;font-family:inherit;cursor:pointer}
+  .st .ticks i{display:block;height:3px;background:currentColor;opacity:.22;transition:opacity .25s}
+  .st .ticks [aria-current] i{opacity:1}
+  .st .ticks .hold{width:64px;text-align:right;text-transform:uppercase;letter-spacing:.06em}
+  .st a:focus-visible,.st button:focus-visible{outline:2px solid currentColor;outline-offset:5px}
+  /* films: only the current story's film shows */
+  .st .hvid:not(.is-cur){display:none}
+  .st .hvid::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.55),rgba(0,0,0,.35) 40%,rgba(0,0,0,.72))}
+  /* the two films of light screens (the bid tool, Dr. Cheryl's site) get deeper shade so the white words stay easy to read */
+  .st .hvid.light::after{background:linear-gradient(to bottom,rgba(0,0,0,.84),rgba(0,0,0,.76) 40%,rgba(0,0,0,.9))}
+  [data-film-mode] .st.is-on > .n,[data-film-mode] .st.is-on > .main{opacity:1!important}
+  [data-film-mode=hover] .st > .n,[data-film-mode=hover] .st > .main{position:relative;z-index:1;transition:color .35s ease}
+  [data-film-mode=hover] .st.is-on > .n,[data-film-mode=hover] .st.is-on > .main{--ink:#fff;--mute:rgba(255,255,255,.85);--red:#fff;color:#fff}
+  [data-film-mode=hover] .st.is-on > .n{padding-left:16px}
+  [data-film-mode=hover] .st > .main{padding:0 28px 0 0}
+  /* the story is the block's main link here, so the first call to action keeps to itself */
+  [data-film-mode] .row.hv.st .cta:first-of-type::after{content:none}
+  [data-film-mode] .row.hv.st.is-on .cta:first-of-type{background:none;box-shadow:none}
+  @media(max-width:860px){
+    .st .main{grid-column:2;gap:30px;padding:0!important}
+    .st .pr{margin-top:22px}
+    /* phones: the links sit on a dark band while a film plays behind them */
+    [data-film-mode=touch] .st.is-on .pr{background:rgba(0,0,0,.78);box-shadow:0 0 0 12px rgba(0,0,0,.78)}
+  }
+  @media(prefers-reduced-motion:reduce){.st .tale,.st .tale.is-cur{transition:none}}
 </style>
 </head>
 <body>
@@ -219,16 +253,33 @@
   </div>
 
   <div id="index">
-    <div class="row hv">
-      <div class="hvid" data-film="/brand/films/a-day-of-vybrance.mp4" data-vimeo="1214357528"><img src="/brand/films/a-day-of-vybrance.jpg" alt="" decoding="async"></div>
+    <div class="row hv st">
+      <div class="hvid is-cur" data-film="/brand/films/a-day-of-vybrance.mp4"><img src="/brand/films/a-day-of-vybrance.jpg" alt="" decoding="async"></div>
+      <div class="hvid" data-film="/brand/films/experiments/dj.mp4"><img src="/brand/films/experiments/dj.jpg" alt="" decoding="async"></div>
+      <div class="hvid light" data-film="/brand/films/experiments/bid.mp4"><img src="/brand/films/experiments/bid.jpg" alt="" decoding="async"></div>
+      <div class="hvid" data-film=""><img src="/brand/stories/radio.jpg" alt="" decoding="async"></div>
+      <div class="hvid" data-film=""><img src="/brand/stories/lante.jpg" alt="" decoding="async"></div>
+      <div class="hvid light" data-film="/brand/films/experiments/drcherylruckerwhitaker.mp4"><img src="/brand/films/experiments/drcherylruckerwhitaker.jpg" alt="" decoding="async"></div>
       <div class="n">01</div>
-      <div><div class="nm"><a href="/hire/">Random Storytelling Studio</a></div><div class="for">We are a multidisciplinary studio.</div></div>
-      <div class="pr"><span class="kv"><em>Product</em>Websites · Video Games · Software</span><span class="kv"><em>Industry</em>Industry agnostic</span><span class="kv"><em>Role</em>Project lead · Designer · Engineer</span>
+      <div class="main"><div><div class="nm"><a href="/hire/">Random Storytelling Studio</a></div><div class="for">We are a multidisciplinary studio.</div></div>
+        <div class="tales" role="group" aria-label="Stories">
+        <div class="deck">
+          <a class="tale is-cur" href="https://vybrancelabs.co/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_vybrance" target="_blank" rel="noopener"><span class="who">Vybrance Labs<i>Websites</i></span><span class="line">One gummy got</span> <span class="line">its own world.</span></a>
+          <a class="tale" href="/dj/"><span class="who">First Blend<i>Video Games</i></span><span class="line">Spin. Scratch. Blend.</span> <span class="line">Rock the crowd.</span></a>
+          <a class="tale" href="/bid/"><span class="who">Construction Bidding<i>Software</i></span><span class="line">Drop in the quote.</span> <span class="line">Print the bid.</span></a>
+          <a class="tale" href="https://www.youtube.com/playlist?list=PLBtmPnvkrVSM" target="_blank" rel="noopener"><span class="who">Let The Music Play Radio<i>Music</i></span><span class="line">Press play.</span> <span class="line">Go make something.</span></a>
+          <a class="tale" href="https://www.lantestudio.com/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_lante" target="_blank" rel="noopener"><span class="who">LANTE Studio<i>Websites</i></span><span class="line">A new studio needed</span> <span class="line">a front door.</span></a>
+          <a class="tale" href="https://drcherylruckerwhitaker.com/" target="_blank" rel="noopener"><span class="who">Dr. Cheryl Rucker-Whitaker<i>Websites</i></span><span class="line">The call came at ten.</span> <span class="line">She is still answering it.</span></a>
+        </div>
+        <div class="ticks"><button type="button" aria-label="Vybrance Labs" aria-current=true><i></i></button><button type="button" aria-label="First Blend"><i></i></button><button type="button" aria-label="Construction Bidding"><i></i></button><button type="button" aria-label="Let The Music Play Radio"><i></i></button><button type="button" aria-label="LANTE Studio"><i></i></button><button type="button" aria-label="Dr. Cheryl Rucker-Whitaker"><i></i></button><button type="button" class="hold">Pause</button></div>
+        </div></div>
+      <div class="pr"><span class="kv"><em>Product</em>Websites · Video Games · Software · Music</span><span class="kv"><em>Industry</em>Industry agnostic</span><span class="kv"><em>Role</em>Project lead · Designer · Engineer</span>
         <a class="cta" href="/experiments/">Experiments &rarr;</a>
-        <a class="cta" href="/hire/">How it works &rarr;</a>
         <a class="cta" href="https://vybrancelabs.co/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_vybrance" target="_blank" rel="noopener">Vybrance Labs &rarr;</a>
         <a class="cta" href="https://www.lantestudio.com/?utm_source=randomstorytelling&amp;utm_medium=site&amp;utm_campaign=studio_index&amp;utm_content=web_lante" target="_blank" rel="noopener">LANTE Studio &rarr;</a>
-        <a class="cta" href="https://drcherylruckerwhitaker.com/" target="_blank" rel="noopener">Dr. Cheryl Rucker-Whitaker &rarr;</a></div>
+        <a class="cta" href="https://drcherylruckerwhitaker.com/" target="_blank" rel="noopener">Dr. Cheryl Rucker-Whitaker &rarr;</a>
+        <a class="cta" href="https://www.youtube.com/playlist?list=PLBtmPnvkrVSM" target="_blank" rel="noopener">Let The Music Play Radio &rarr;</a>
+        <a class="cta" href="/hire/">How it works &rarr;</a></div>
     </div>
     <!-- 2026-12-25 Experiments row folded into the Studio row. /experiments/ stays live. -->
     <div class="row">
@@ -317,5 +368,6 @@
 </div>
 <script src="brand/localtime.js" defer></script>
 <script src="/brand/films.js" defer></script>
+<script src="/brand/stories.js" defer></script>
 </body>
 </html>
