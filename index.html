@@ -225,6 +225,12 @@
   /* the story is the block's main link here, so the first call to action keeps to itself */
   [data-film-mode] .row.hv.st .cta:first-of-type::after{content:none}
   [data-film-mode] .row.hv.st.is-on .cta:first-of-type{background:none;box-shadow:none}
+  /* narrow windows with a mouse: the film would be a thin strip, so the words stay black and the film stays off */
+  @media(max-width:860px){
+    [data-film-mode=hover] .st .hvid{display:none}
+    [data-film-mode=hover] .st.is-on > .n,[data-film-mode=hover] .st.is-on > .main{--ink:#000;--mute:#6E6E6E;--red:#000;color:#000}
+    [data-film-mode=hover] .st.is-on > .n{padding-left:0}
+  }
   @media(max-width:860px){
     .st .main{grid-column:2;gap:30px;padding:0!important}
     .st .pr{margin-top:22px}
