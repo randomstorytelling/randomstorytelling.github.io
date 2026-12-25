@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>First Blend: the DJ video game</title>
-<meta name="description" content="A free DJ video game. Spin records, scratch, blend songs and rock the crowd. Plays in your browser on phone, iPad or computer.">
-<meta property="og:title" content="First Blend: the DJ video game"><meta property="og:description" content="Spin records, scratch, blend songs and rock the crowd. Free, in your browser.">
+<meta name="description" content="A DJ video game. First three missions free. Spin records, scratch, blend songs and rock the crowd. Plays in your browser on phone, iPad or computer.">
+<meta property="og:title" content="First Blend: the DJ video game"><meta property="og:description" content="Spin records, scratch, blend songs and rock the crowd. Try it free, in your browser.">
 <meta name="claude:search" content="A retro pixel DJ video game on a black screen: a working two deck controller with jog wheels you can spin and scratch, tempo sliders, cue and play, pads, EQ knobs and a crossfader, laid out like real DJ gear. Five short missions teach beatmatching and blending, a quiz teaches each control with spaced repetition and a day streak, and free play opens the whole board. Works on phone and iPad, and can load your own audio files.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
@@ -64,6 +64,9 @@ dialog{border:0;background:#000;color:var(--ink);width:min(100%,620px);max-width
 dialog[open]{display:flex;flex-direction:column;gap:16px}
 #cast{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#cast button{background:#2a2a2a;padding:8px}#cast button[aria-pressed=true]{background:var(--go)}#cast .lock canvas{opacity:.25}
 .deck{display:grid;gap:8px}.file{display:grid;place-items:center;background:var(--k)}.file input{position:absolute;opacity:0;width:1px;height:1px}
+#sl{display:grid;gap:8px;padding-left:22px}#shop p:empty{display:none}
+a.go{display:grid;place-items:center;min-height:64px;padding:8px 14px;color:#000;text-align:center;text-decoration:none;clip-path:var(--pill);box-shadow:inset 0 0 0 3px #000,inset 0 -7px 0 #0000005c,inset 0 5px 0 #ffffff4a}a.go:focus-visible{outline:4px solid #000;outline-offset:-8px}
+@media(max-height:500px){#shop[open]{gap:8px;padding-top:12px;padding-bottom:12px}#sl{grid-template-columns:1fr 1fr;gap:4px 24px}#shop .end{grid-template-columns:2fr 1fr}#shop .end>*{min-height:52px}#buy[hidden]+#later{grid-column:1/-1}}
 dialog .end{margin-top:auto;display:grid;gap:12px}
 /* 2026-12-25 16-bit arcade look */
 :root{--lap:calc(var(--f)*5);--red:#E8433F;--sun:#FFD23F;--pill:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));--star:polygon(100.0% 50.0%,88.3% 57.6%,96.2% 69.1%,82.4% 71.7%,85.4% 85.4%,71.7% 82.4%,69.1% 96.2%,57.6% 88.3%,50.0% 100.0%,42.4% 88.3%,30.9% 96.2%,28.3% 82.4%,14.6% 85.4%,17.6% 71.7%,3.8% 69.1%,11.7% 57.6%,0.0% 50.0%,11.7% 42.4%,3.8% 30.9%,17.6% 28.3%,14.6% 14.6%,28.3% 17.6%,30.9% 3.8%,42.4% 11.7%,50.0% 0.0%,57.6% 11.7%,69.1% 3.8%,71.7% 17.6%,85.4% 14.6%,82.4% 28.3%,96.2% 30.9%,88.3% 42.4%)}
@@ -126,6 +129,7 @@ main,dialog{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(1
 <section id="turn" aria-labelledby="tt" hidden><div id="phone" aria-hidden="true"></div><h2 id="tt" tabindex="-1">Turn your phone sideways</h2><p>The whole DJ board fits that way.</p><p>Screen not turning? Switch off rotation lock.</p><div class="two"><button class="low" id="upright">Play upright</button><button class="low" id="back">Menu</button></div></section>
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Pick your DJ</h2><div id="cast"></div><canvas id="big" aria-hidden="true"></canvas><h2 id="cn"></h2><p id="about"></p><div class="end"><button class="go" id="start"></button></div></dialog>
 <dialog id="tracks" aria-labelledby="mt"><h2 id="mt">My music</h2><p>Load songs saved on this device: MP3, M4A or WAV. Spotify, Apple Music and YouTube Music songs are locked and will not load.</p><div id="slots" class="deck"></div><div class="end"><button class="go" id="done">Done</button></div></dialog>
+<dialog id="shop" aria-labelledby="st"><h2 id="st">Unlock the full game</h2><p id="sw"></p><ul id="sl"><li>Play the set: be the drummer</li><li>Read the room: rock a whole party</li><li>Free play on the full board</li><li>Mix your own music</li></ul><p id="sf"></p><div class="end"><a class="go px" id="buy" hidden></a><button class="low" id="later">Not now</button></div></dialog>
 <script>
 {
 // ---- sound engine. A deck plays a recording at whatever speed and direction it is told.
@@ -252,7 +256,7 @@ function reset(){BPM=A.song?A.song.nat:120}
 
 const say=(a,b)=>{if($('say').textContent!==a)$('say').textContent=a;if($('hint').textContent!==b)$('hint').textContent=b};
 let room=null,step=-1,playing=false,won=false,secs=0,hold=0,last=0,mix=null,news='',nextUp=0,notes=[],score=0,streak=0,bestRun=0,wild=0,call='',countIn=0,beeps=0;
-const FREE=5,DRILL=6;
+
 
 // ---- the controller. One copy, always wired. A mission only watches it and lights up what to touch.
 const PADS=[['Drum','#F0506E','#A32640'],['Clap','#F9A21B','#B0650A'],['Stab','#8CC63F','#4E7A1F'],['Horn','#F4F1E6','#B8B29A']],flash=[0,0,0,0],SPAN=.1;
@@ -310,23 +314,42 @@ const CAST=[['Selector','#8a5230','#5e3620','#F0506E','Ear','Four records to pic
 let me={fans:0,r:{}};try{const x=JSON.parse(localStorage.getItem('firstblend'));if(x&&x.r)me=x}catch(x){}
 if(me.u==null){me.u=0;while(me.u<4&&me.r[STATS[me.u]])me.u++}
 if(!CAST[me.c])me.c=0;
+// ---- the price. With no checkout link the shop is closed and the whole game is free, so this file is safe to publish before the sale opens.
+// The first three missions and Learn the gear are always free. Stripe takes the payment and sends the player back to /dj/?full=1, which unlocks this device.
+// There is no account and no server, so this is an honest-player lock: it asks, it does not police.
+const FREE=5,DRILL=6;
+const SHOP={price:'$4.99',url:''},FIRST=3;
+// anyone who already had a saved game when the price arrived keeps everything
+if(SHOP.url&&!me.shop){me.shop=1;if(me.fans>0||me.g||Object.keys(me.r).length)me.full='early'}
+let thanks=false;if(new URLSearchParams(location.search).get('full')==='1'){me.full=me.full||'paid';me.shop=1;thanks=true;history.replaceState(null,'',location.pathname)}
+const owned=()=>!SHOP.url||!!me.full,paid=s=>(s>=FIRST&&s<=FREE)&&!owned();
 const is=n=>CAST[me.c][0]===n,level=()=>VENUES.filter(v=>me.fans>=v[1]).length-1,shut=i=>level()<CAST[i][6]&&me.c!==i;
 const keep=()=>{try{localStorage.setItem('firstblend',JSON.stringify(me))}catch(x){}};
 const earn=n=>{const was=level();me.fans+=Math.round(n);keep();if(level()>was)news+=' You got booked: '+VENUES[level()][0]+'.';for(const c of CAST)if(c[6]>was&&c[6]<=level())news+=' New DJ: '+c[0]+'.'};
+if(SHOP.url||thanks)keep();
 const rate=(k,v)=>{me.r[k]=Math.max(me.r[k]||40,clamp(v,40,99));keep()};
 
 // ---- screens
 function home(){
   if(ac)for(const d of DECKS)set(d,{on:false,touch:false,v:0});playing=false;step=-1;
   room=null;$('game').hidden=true;$('home').hidden=false;turn();
-  $('play').textContent=me.fans?'Play level '+(me.u+1):'Start game';
-  $('list').innerHTML=NAMES.map((n,i)=>`<li><button class="${i>me.u?'lock':i===me.u&&!me.r[STATS[i]]?'next':''}" aria-label="${n}${i>me.u?', locked':''}"><span>${i+1} ${n}</span><span>${i>me.u?'Lock':me.r[STATS[i]]?'Done':'New'}</span></button></li>`).join('');
-  [...$('list').children].forEach((l,i)=>l.firstChild.onclick=()=>i>me.u?$('note').textContent=PASS[i]:launch(i));
+  $('play').textContent=paid(me.u)?'Unlock the full game':me.fans?'Play level '+(me.u+1):'Start game';
+  $('list').innerHTML=NAMES.map((n,i)=>`<li><button class="${i>me.u?'lock':i===me.u&&!me.r[STATS[i]]?'next':''}" aria-label="${n}${paid(i)?', in the full game':i>me.u?', locked':''}"><span>${i+1} ${n}</span><span>${paid(i)?SHOP.price:i>me.u?'Lock':me.r[STATS[i]]?'Done':'New'}</span></button></li>`).join('');
+  [...$('list').children].forEach((l,i)=>l.firstChild.onclick=()=>paid(i)?shop():i>me.u?$('note').textContent=PASS[i]:launch(i));
   const nx=VENUES[level()+1];const due=CARDS.filter(c=>!me.g||!me.g[c.k]||me.g[c.k][1]<=day()).length;$('learn').textContent='Learn the gear'+(due?' '+due:'');
   $('note').textContent=VENUES[level()][0]+': '+me.fans.toLocaleString()+(nx?'/'+nx[1].toLocaleString():'')+' fans'+(run()?'. '+run()+' day streak':'');
   $('who').setAttribute('aria-label','DJ: '+CAST[me.c][0]);
 }
+// the ask. It opens only when someone reaches for a part of the full game.
+function shop(){
+  const done=me.u>=FIRST;$('sw').textContent=(done?'You finished the free missions. ':'The first three missions are free. ')+'The full game is '+SHOP.price+', once. No subscription.';
+  $('buy').textContent='Get it for '+SHOP.price;$('buy').href=SHOP.url;$('buy').hidden=false;$('sl').hidden=false;$('st').textContent='Unlock the full game';$('later').textContent='Not now';
+  $('sf').textContent='You pay on Stripe\u2019s secure page, then come right back here.';$('shop').showModal()}
+function welcome(){$('st').textContent='You got the full game';$('sw').textContent='Every mission, Free play and My music are open on this device. Thank you.';$('sl').hidden=true;$('buy').hidden=true;
+  $('sf').textContent='Playing on another device too? Open this same link there: '+location.origin+location.pathname+'?full=1';$('later').textContent='Play';$('shop').showModal()}
+$('later').onclick=()=>$('shop').close();
 async function launch(s){
+  if(paid(s))return shop();
   $('home').hidden=true;$('game').hidden=false;say('Loading','');turn();
   try{const r=boot();ac.resume();await r}catch(x){home();$('note').textContent='This browser is too old for the decks. Update it and try again.';return}
   playing=true;begin(s);awake();
@@ -352,8 +375,8 @@ async function begin(s){
   if(s===DRILL)school();
   if(s===FREE)say('Your decks','Everything works. Scratch, blend, play the pads.');
 }
-function win(a,b,next,to=step+1,open=to){won=true;today();light();nextUp=to;if(open>me.u&&open<5){me.u=open;news=' Unlocked: '+NAMES[open]+'.'+news;keep()}say(a,b+news);$('go').textContent=next;$('go').hidden=false}
-$('play').onclick=()=>launch(me.u);$('free').onclick=()=>launch(FREE);$('learn').onclick=()=>launch(DRILL);$('go').onclick=()=>begin(nextUp);$('menu').onclick=home;
+function win(a,b,next,to=step+1,open=to){won=true;today();light();nextUp=to;if(open>me.u&&open<5){me.u=open;news=(paid(open)?' That was the last free mission.':' Unlocked: '+NAMES[open]+'.')+news;keep()}say(a,b+news);$('go').textContent=next;$('go').hidden=false}
+$('play').onclick=()=>launch(me.u);$('free').onclick=()=>launch(FREE);$('learn').onclick=()=>launch(DRILL);$('go').onclick=()=>{if(paid(nextUp)){home();return shop()}begin(nextUp)};$('menu').onclick=home;
 
 // ---- missions 1 to 3 watch the controller
 function judge(dt){
@@ -533,7 +556,7 @@ $('cast').innerHTML=CAST.map(x=>`<button aria-label="${x[0]}"><canvas width="36"
 [...$('cast').children].forEach((b,i)=>{b.onclick=()=>choose(i)});
 $('who').onclick=()=>{[...$('cast').children].forEach((b,i)=>{b.classList.toggle('lock',shut(i));const c=b.firstChild.getContext('2d');c.clearRect(0,0,36,38);c.drawImage(hero(i),0,0)});choose(me.c);$('dlg').showModal()};
 $('start').onclick=()=>{me.c=pickd;keep();$('dlg').close();home()};
-$('mine').onclick=()=>$('tracks').showModal();$('done').onclick=()=>$('tracks').close();
+$('mine').onclick=()=>owned()?$('tracks').showModal():shop();$('done').onclick=()=>$('tracks').close();
 $('slots').innerHTML=['A','B'].map(n=>`<label class="file px" style="--k:var(--${n.toLowerCase()});color:#000">Load deck ${n==='A'?1:2}<input type="file" id="file${n}" accept="audio/*,.mp3,.m4a,.wav,.aac"></label><p id="note${n}"></p><div class="two" id="fix${n}" hidden><button class="low" id="nudge${n}">Shift beat</button><button class="low" id="eject${n}">Remove</button></div>`).join('');
 for(const [n,d] of [['A',A],['B',B]]){
   $('file'+n).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)load(d,n,f)};
@@ -643,7 +666,7 @@ function frame(ms){
     for(const o of DIALS){const v=o.get().toFixed(3);if(o.v!==v){o.v=v;o.el.style.setProperty('--v',o.up?1-v:v);o.el.setAttribute('aria-valuenow',Math.round(v*100))}}}
   requestAnimationFrame(frame);
 }
-crate();home();requestAnimationFrame(frame);
+crate();home();requestAnimationFrame(frame);if(thanks)welcome();
 
 }
 </script>
