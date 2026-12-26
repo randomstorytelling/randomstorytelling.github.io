@@ -420,6 +420,8 @@
   @media(max-width:760px){.pcs{grid-template-columns:1fr 1fr;gap:10px}}
   /* each world tile takes the shape of its own photo, so nothing is cropped (Lawrence 11/11: "cut off image") */
   .doors .tile[style*="--ar"]{aspect-ratio:var(--ar)}
+  /* three worlds: the tall Lante tile holds the right side, the other two stack on the left */
+  @media(min-width:761px){.grp.g2 .doors{grid-template-rows:auto 1fr}.grp.g2 .tile:nth-child(2){grid-column:2;grid-row:1/span 2}.grp.g2 .tile:nth-child(3){grid-column:1;grid-row:2}}
   /* phone screens strip: six across on desktop, two across on a phone */
   .gal.ph{grid-template-columns:repeat(6,1fr);column-gap:18px;row-gap:24px}
   .gal.ph button{grid-column:auto!important;margin-top:0!important;padding:0!important}
@@ -465,6 +467,11 @@
         <img width="934" height="1400" src="/hire/img/lante-class.jpg" alt="A class at Lante Studio" loading="lazy">
         <span class="tile-go" aria-hidden="true">+</span><span class="tile-hint">Go in</span>
         <span class="tile-t"><span class="tile-n">02</span><span class="tile-name">Lante Studio</span></span>
+      </a>
+      <a class="tile rise" style="--ar:1400/1050" data-world="cheryl" href="#cheryl">
+        <img width="1400" height="1050" src="/hire/img/cheryl-cover.jpg" alt="Dr. Cheryl Rucker-Whitaker, smiling, in a black jacket and a pearl necklace" loading="lazy">
+        <span class="tile-go" aria-hidden="true">+</span><span class="tile-hint">Go in</span>
+        <span class="tile-t"><span class="tile-n">03</span><span class="tile-name">Dr. Cheryl Rucker-Whitaker</span></span>
       </a>
     </div></div>
   </section>
@@ -597,7 +604,47 @@
     </div>
   </section>
 
-
+  <!-- RS: DR. CHERYL -->
+  <section class="world dark" id="cheryl">
+    <div class="w">
+      <div class="wh rise">
+        <div class="wn">03</div>
+        <div>
+          <h2 class="wname">Dr. Cheryl Rucker-Whitaker</h2>
+          <p class="wrole cap"><span class="by by-r">random storytelling</span> <span class="mute" style="margin-left:8px">web design</span></p>
+        </div>
+        <div class="wcopy">
+          <p>An internist, healthcare executive and speaker. The whole site, designed and built.</p>
+        </div>
+      </div>
+      <div class="ps rise">
+        <div class="ps-c"><span class="cap">The problem</span><p>A career this long needed one place to live.</p></div>
+        <div class="ps-c"><span class="cap">The solution</span><p>Design it and build it, start to finish: her story, her writing, her talks, and a piano you can play.</p></div>
+      </div>
+      <div class="chapter cap"><span class="mute">The site</span></div>
+      <div class="gal" data-gal="cheryl">
+        <button class="c12 rise"><img width="1440" height="900" src="/hire/img/site-cheryl-d1.jpg" alt="drcherylruckerwhitaker.com home page, opening screen" loading="lazy"></button>
+        <button class="c6 rise"><img width="1440" height="900" src="/hire/img/site-cheryl-d2.jpg" alt="the story page, a doctor at ten" loading="lazy"></button>
+        <button class="c6 rise"><img width="1440" height="900" src="/hire/img/site-cheryl-d3.jpg" alt="the writing page, on trust and who gets care" loading="lazy"></button>
+      </div>
+      <div class="gal ph" data-gal="cheryl-m">
+        <button class="c2 rise"><img width="780" height="1688" src="/hire/img/site-cheryl-m1.jpg" alt="home page on a phone" loading="lazy"></button>
+        <button class="c2 rise"><img width="780" height="1688" src="/hire/img/site-cheryl-m2.jpg" alt="the story page on a phone" loading="lazy"></button>
+        <button class="c2 rise"><img width="780" height="1688" src="/hire/img/site-cheryl-m3.jpg" alt="the writing page on a phone" loading="lazy"></button>
+        <button class="c2 rise"><img width="780" height="1688" src="/hire/img/site-cheryl-m4.jpg" alt="the arts page on a phone" loading="lazy"></button>
+        <button class="c2 rise"><img width="780" height="1688" src="/hire/img/site-cheryl-m5.jpg" alt="the piano on a phone" loading="lazy"></button>
+        <button class="c2 rise"><img width="780" height="1688" src="/hire/img/site-cheryl-m6.jpg" alt="the contact page on a phone" loading="lazy"></button>
+      </div>
+      <div class="gal" data-gal="cheryl-2">
+        <button class="c6 rise"><img width="1440" height="900" src="/hire/img/site-cheryl-d4.jpg" alt="the arts page, Hyde Park Jazz Festival" loading="lazy"></button>
+        <button class="c6 rise"><img width="1440" height="900" src="/hire/img/site-cheryl-d5.jpg" alt="the piano at the foot of every page, each key a link" loading="lazy"></button>
+        <button class="c6 rise"><img width="1440" height="900" src="/hire/img/site-cheryl-d6.jpg" alt="the home page, podcasts and columns on the record" loading="lazy"></button>
+        <button class="c6 rise"><img width="1440" height="900" src="/hire/img/site-cheryl-d7.jpg" alt="the contact page, open to board, advisory and speaking roles" loading="lazy"></button>
+      </div>
+      <a class="opener lk-play" href="https://drcherylruckerwhitaker.com/" target="_blank" rel="noopener" style="margin-top:28px"><span>Visit the site</span> <i>↗</i></a>
+      <div class="exits"><a class="back" href="#worlds">← Other worlds</a><a class="back who" href="#hire">Work with me →</a></div>
+    </div>
+  </section>
 
 
   <section class="w" id="hire" style="padding-top:96px;padding-bottom:72px">
