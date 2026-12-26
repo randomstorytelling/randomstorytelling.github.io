@@ -147,7 +147,7 @@
           font-size:14px;padding:24px 42px;white-space:nowrap;border:1px solid var(--ink);transition:.25s}
   .bigbtn:hover{background:var(--red);border-color:var(--red);color:#FFFFFF}
   @media(max-width:760px){.sheet{grid-template-columns:1fr}.bigbtn{text-align:center}}
-  .blackrule{height:96px}
+  .blackrule{height:0}
 
   /* note + links */
   .note{padding:56px 0;max-width:760px;font-size:clamp(18px,2.3vw,23px);font-weight:300}
@@ -156,8 +156,8 @@
           padding:70px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.2em;
           font-weight:500;color:var(--mute)}
   .story{padding:70px 0 0;max-width:900px;font-size:clamp(19px,2.6vw,27px);font-weight:300;
-         line-height:1.36;letter-spacing:-.02em;text-indent:2.2em}
-  .story b{font-weight:400}
+         line-height:1.5;letter-spacing:-.005em;text-wrap:pretty}
+  @media(max-width:860px){.story{padding-top:44px}}
   .story .tm{font-size:.62em;vertical-align:super;font-weight:500;letter-spacing:0}
   .els{display:flex;flex-wrap:wrap;gap:0 34px;padding:22px 0 0}
   .els a{font-size:15px;font-weight:500;padding:11px 0;border-bottom:2px solid transparent}
@@ -347,7 +347,7 @@
 
   
 
-  <p class="story"><b>Random Storytelling</b> started in 2017 with stories embroidered on custom denim jackets, and storytelling is still the through line. Every brand is a world, so we build that world first, then everything that lives in it, from websites and films to video games and software that solves real problems. What we built for our own brand, we build for yours.</p>
+  <p class="story">Random Storytelling started in 2017 with stories embroidered on custom denim jackets, and storytelling is still the through line. Every brand is a world, so we build that world first, then everything that lives in it, from websites and films to video games and software that solves real problems. What we built for our own brand, we build for yours.</p>
 
   <div class="rule hv">
     <div class="hvid" data-film="/brand/films/a-day-of-vybrance.mp4"><img src="/brand/films/a-day-of-vybrance.jpg" alt="" decoding="async"></div>
