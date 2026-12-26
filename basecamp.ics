@@ -9384,4 +9384,24 @@ TRANSP:TRANSPARENT
 URL:https://www.motionmediaarts.org/classes/p/intro-to-lighting-for-film-a
  nd-video
 END:VEVENT
+BEGIN:VEVENT
+SUMMARY:First class: ATX Actor's School: Screenwriting for Actors with Ale
+ x
+DTSTART;TZID=America/Chicago:20270307T120000
+DTEND;TZID=America/Chicago:20270307T150000
+DTSTAMP:20261226T055941Z
+UID:atx-actor-s-school-screenwriting-for-actors-with-alex-2027-03-07@rando
+ mstorytelling.com
+SEQUENCE:1
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\nStarts Sunday\, March 7\, 12:00 PM to 3
+ :00 PM. 7 weeks\; later dates are on the page.\nSource: ATX Actor's Schoo
+ l ticket page\, read 2026-12-26\nhttps://tickets.cre8iveoutlet.org/events
+ /screenwriting-for-actors-with-alex-sundays-3-7-2027
+LAST-MODIFIED:20261226T055941Z
+LOCATION:The Sanctuary at Central Christian Church\, 1110 Guadalupe St\, A
+ ustin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/screenwriting-for-actors-with
+ -alex-sundays-3-7-2027
+END:VEVENT
 END:VCALENDAR
