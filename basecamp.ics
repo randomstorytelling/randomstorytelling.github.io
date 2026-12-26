@@ -9325,74 +9325,6 @@ LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
 URL:https://coldtownetheater.com/ucb/
 END:VEVENT
 BEGIN:VEVENT
-SUMMARY:First class: The Hideout Theatre: Level One improv\, Tuesdays
-DTSTART;TZID=America/Chicago:20270105T190000
-DTEND;TZID=America/Chicago:20270105T213000
-DTSTAMP:20261226T055941Z
-UID:the-hideout-theatre-level-one-improv-tuesdays-2027-01-05@randomstoryte
- lling.com
-SEQUENCE:1
-CATEGORIES:class
-DESCRIPTION:Price not listed.\nRuns Tuesdays\, 7:00 PM to 9:30 PM\, Januar
- y 5 to February 9. Six weeks. Ages 18 and up\, 16 students at most.\nSour
- ce: Hideout Level One page\, read 2026-12-26\nhttps://hideouttheatre.com/
- austin-improv-classes/level-one/
-LAST-MODIFIED:20261226T055941Z
-LOCATION:The Hideout Theatre\, 7620 Guadalupe St\, Austin\, TX
-URL:https://hideouttheatre.com/austin-improv-classes/level-one/
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:First class: The Hideout Theatre: Level One improv\, Mondays
-DTSTART;TZID=America/Chicago:20270111T190000
-DTEND;TZID=America/Chicago:20270111T213000
-DTSTAMP:20261226T055941Z
-UID:the-hideout-theatre-level-one-improv-mondays-2027-01-11@randomstorytel
- ling.com
-SEQUENCE:1
-CATEGORIES:class
-DESCRIPTION:Price not listed.\nRuns Mondays\, 7:00 PM to 9:30 PM\, January
-  11 to February 15. Six weeks. Ages 18 and up\, 16 students at most.\nSou
- rce: Hideout Level One page\, read 2026-12-26\nhttps://hideouttheatre.com
- /austin-improv-classes/level-one/
-LAST-MODIFIED:20261226T055941Z
-LOCATION:The Hideout Theatre\, 7620 Guadalupe St\, Austin\, TX
-URL:https://hideouttheatre.com/austin-improv-classes/level-one/
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:First class: The Hideout Theatre: Level One improv\, Wednesdays
-DTSTART;TZID=America/Chicago:20270120T190000
-DTEND;TZID=America/Chicago:20270120T213000
-DTSTAMP:20261226T055941Z
-UID:the-hideout-theatre-level-one-improv-wednesdays-2027-01-20@randomstory
- telling.com
-SEQUENCE:1
-CATEGORIES:class
-DESCRIPTION:Price not listed.\nRuns Wednesdays\, 7:00 PM to 9:30 PM\, Janu
- ary 20 to February 24. Six weeks. Ages 18 and up\, 16 students at most.\n
- Source: Hideout Level One page\, read 2026-12-26\nhttps://hideouttheatre.
- com/austin-improv-classes/level-one/
-LAST-MODIFIED:20261226T055941Z
-LOCATION:The Hideout Theatre\, 7620 Guadalupe St\, Austin\, TX
-URL:https://hideouttheatre.com/austin-improv-classes/level-one/
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:First class: The Hideout Theatre: Level One improv\, Saturdays
-DTSTART;TZID=America/Chicago:20270130T143000
-DTEND;TZID=America/Chicago:20270130T170000
-DTSTAMP:20261226T055941Z
-UID:the-hideout-theatre-level-one-improv-saturdays-2027-01-30@randomstoryt
- elling.com
-SEQUENCE:1
-CATEGORIES:class
-DESCRIPTION:Price not listed.\nRuns Saturdays\, 2:30 PM to 5:00 PM\, Janua
- ry 30 to March 6. Six weeks. Ages 18 and up\, 16 students at most.\nSourc
- e: Hideout Level One page\, read 2026-12-26\nhttps://hideouttheatre.com/a
- ustin-improv-classes/level-one/
-LAST-MODIFIED:20261226T055941Z
-LOCATION:The Hideout Theatre\, 5555 N Lamar Blvd B103\, Austin\, TX
-URL:https://hideouttheatre.com/austin-improv-classes/level-one/
-END:VEVENT
-BEGIN:VEVENT
 SUMMARY:First class: ATX Actor's School: Groundwork with Elena
 DTSTART;TZID=America/Chicago:20270112T183000
 DTEND;TZID=America/Chicago:20270112T213000
@@ -9427,24 +9359,6 @@ LAST-MODIFIED:20261226T055941Z
 LOCATION:Online
 URL:https://tickets.cre8iveoutlet.org/events/accent-modification-with-kati
  e-wednesdays-1-13-2027
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:First class: ATX Actor's School: Improv for Actors with Sims
-DTSTART;TZID=America/Chicago:20270113T190000
-DTEND;TZID=America/Chicago:20270113T210000
-DTSTAMP:20261226T055941Z
-UID:atx-actor-s-school-improv-for-actors-with-sims-2027-01-13@randomstoryt
- elling.com
-SEQUENCE:1
-CATEGORIES:class
-DESCRIPTION:$170\, fees included.\nStarts Wednesday\, January 13\, 7:00 PM
-  to 9:00 PM. 6 weeks\; later dates are on the page.\nSource: ATX Actor's 
- School ticket page\, read 2026-12-26\nhttps://tickets.cre8iveoutlet.org/e
- vents/improv-for-actors-with-sims-wednesdays-1-13-2027
-LAST-MODIFIED:20261226T055941Z
-LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
-URL:https://tickets.cre8iveoutlet.org/events/improv-for-actors-with-sims-w
- ednesdays-1-13-2027
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:First class: ATX Actor's School: On Camera I with Jacqui
@@ -9794,25 +9708,6 @@ LAST-MODIFIED:20261226T055941Z
 LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
 URL:https://tickets.cre8iveoutlet.org/events/acting-fundamentals-with-sims
  -fridays-3-12-2027
-END:VEVENT
-BEGIN:VEVENT
-SUMMARY:First class: ATX Actor's School: Improv for Actors with Kathryn
-DTSTART;TZID=America/Chicago:20270312T110000
-DTEND;TZID=America/Chicago:20270312T140000
-DTSTAMP:20261226T055941Z
-UID:atx-actor-s-school-improv-for-actors-with-kathryn-2027-03-12@randomsto
- rytelling.com
-SEQUENCE:1
-CATEGORIES:class
-DESCRIPTION:$250\, fees included.\nStarts Friday\, March 12\, 11:00 AM to 
- 2:00 PM. 6 weeks\; later dates are on the page.\nSource: ATX Actor's Scho
- ol ticket page\, read 2026-12-26\nhttps://tickets.cre8iveoutlet.org/event
- s/audition-for-the-stage-with-kathryn-fridays-3-12-2027
-LAST-MODIFIED:20261226T055941Z
-LOCATION:The Sanctuary at Central Christian Church\, 1110 Guadalupe St\, A
- ustin\, TX
-URL:https://tickets.cre8iveoutlet.org/events/audition-for-the-stage-with-k
- athryn-fridays-3-12-2027
 END:VEVENT
 BEGIN:VEVENT
 SUMMARY:First class: ATX Actor's School: Voiceover II\, Audiobooks with Cl
