@@ -207,8 +207,17 @@
   /* row 01: one story at a time. Words stay on top of the film for the story that shows. */
   .st .main{grid-column:2/4;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;gap:56px;min-width:0}
   .st .deck{display:grid}
-  .st .tale{grid-area:1/1;visibility:hidden;opacity:0;align-self:start;transition:opacity .35s ease,visibility 0s .35s}
-  .st .tale.is-cur{visibility:visible;opacity:1;transition:opacity .35s ease}
+  .st .tale{grid-area:1/1;visibility:hidden;opacity:0;align-self:start}
+  .st .tale.is-cur{visibility:visible;opacity:1}
+  /* letters on their way in, on a layer over the real words (stories.js); the flip is the top bar's */
+  .st .flu{position:relative;-webkit-text-fill-color:transparent}
+  .st .fls{position:absolute;inset:0;pointer-events:none;-webkit-text-fill-color:currentColor}
+  .st .fls b{position:absolute;display:flex;justify-content:center;font-weight:inherit;white-space:pre;transform-origin:50% 60%}
+  .st .fls b.in,.st .fls b:not([class]){justify-content:flex-start}
+  .st .fls .x{animation:flx .11s ease-out}
+  .st .fls .y{animation:fly .11s ease-out}
+  @keyframes flx{0%{transform:perspective(5.4em) rotateX(-88deg);opacity:.25}100%{transform:perspective(5.4em) rotateX(0);opacity:1}}
+  @keyframes fly{0%{transform:perspective(5.4em) rotateX(-88deg);opacity:.25}100%{transform:perspective(5.4em) rotateX(0);opacity:1}}
   .st .who{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:15px;font-weight:400;letter-spacing:0;margin-bottom:14px}
   .st .who i{font-style:normal;font-weight:400;color:var(--mute)}
   .st .line{display:block;font-weight:300;font-size:clamp(31px,4.6vw,58px);line-height:1.14;letter-spacing:-.015em;text-wrap:balance}
@@ -237,7 +246,6 @@
     .st .main{grid-column:1;gap:64px;padding:0!important}
     .st .pr{margin-top:36px}
   }
-  @media(prefers-reduced-motion:reduce){.st .tale,.st .tale.is-cur{transition:none}}
   /* every project in one closed list, so nobody has to wait for its story */
   .st .all{border-top:1px solid var(--rule);margin-top:14px;font-size:15px}
   .st .all summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;cursor:pointer;list-style:none}

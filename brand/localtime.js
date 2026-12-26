@@ -90,7 +90,16 @@
     return false;
   }
 
+  /* Another script can take over the pace: after RS_PLACES.follow() the list moves only on RS_PLACES.next().
+     stories.js does this on the home page, so the place and the project story change together. Lawrence, 2026-12-25. */
+  var led = -1;
+  window.RS_PLACES = {
+    follow: function () { if (led < 0) led = 0; },
+    next: function () { led = Math.max(led, 0) + 1; tick(); }
+  };
+
   function spot(h, now) {
+    if (led >= 0) return ring[(first + led) % ring.length];
     var every = parseFloat(h.getAttribute("data-localtime-rotate")) || 8;
     return ring[(first + Math.floor((now - born) / (every * 1000))) % ring.length];
   }
