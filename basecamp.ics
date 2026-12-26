@@ -7155,16 +7155,16 @@ END:VEVENT
 BEGIN:VEVENT
 SUMMARY:Cameron Winter at Carnegie Hall (Paul Thomas Anderson)\, AFS Cinema
 DTSTART;VALUE=DATE:20261230
-DTEND;VALUE=DATE:20270102
-DTSTAMP:20260928T151415Z
+DTEND;VALUE=DATE:20270108
+DTSTAMP:20261226T060000Z
 UID:cameron-winter-at-carnegie-hall-paul-thomas-anderson-afs-cinema-2026-12
  -30@randomstorytelling.com
-SEQUENCE:0
+SEQUENCE:1
 CATEGORIES:screening
-DESCRIPTION:$15 evening\, $12 matinee.\nConcert film\, 1h12m. Six showtimes
-  Dec 30 to Jan 1.\nSource: AFS film page\, read 2026-09-28\nhttps://www.au
- stinfilm.org/screening/cameron-winter-at-carnegie-hall/
-LAST-MODIFIED:20260928T151415Z
+DESCRIPTION:$15 evening\, $12 matinee.\nConcert film\, 1h12m. Shows Dec 30 
+ to Jan 7\, none on Jan 4.\nSource: AFS calendar\, read 2026-12-26\nhttps:/
+ /www.austinfilm.org/screening/cameron-winter-at-carnegie-hall/
+LAST-MODIFIED:20261226T060000Z
 LOCATION:AFS Cinema\, 6406 N I-35 Suite 3100\, Austin\, TX
 TRANSP:TRANSPARENT
 URL:https://www.austinfilm.org/screening/cameron-winter-at-carnegie-hall/
@@ -7227,5 +7227,2709 @@ LAST-MODIFIED:20261130T150804Z
 LOCATION:The Canopy\, Austin\, TX
 URL:https://www.motionmediaarts.org/classes/p/intro-to-lighting-for-film-an
  d-video
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Intro to Sony FX Camera Line: Functions and Fundamentals
+DTSTART;TZID=America/Chicago:20270104T180000
+DTEND;TZID=America/Chicago:20270104T213000
+DTSTAMP:20261226T054503Z
+UID:afs-intro-to-sony-fx-camera-line-functions-and-fundamentals-2027-01-04
+ @randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$50 AFS members\, $55 regular.\nCertification class on the Son
+ y FX3\, FX6 and FX9.\nSource: AFS event page\, read 2026-12-26\nhttps://w
+ ww.austinfilm.org/event/intro-to-sony-fx-line-jan4/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Conference Room\, 1143 Northwestern Ave\, Austin\, 
+ TX
+URL:https://www.austinfilm.org/event/intro-to-sony-fx-line-jan4/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Producer Program Info Session
+DTSTART;TZID=America/Chicago:20270105T183000
+DTEND;TZID=America/Chicago:20270105T193000
+DTSTAMP:20261226T054503Z
+UID:afs-producer-program-info-session-2027-01-05@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:Free.\nHow to join\, take classes\, submit projects and find c
+ rew.\nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfilm.or
+ g/event/producer-info-session-jan05/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Online\, Google Meet
+URL:https://www.austinfilm.org/event/producer-info-session-jan05/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Intro to Camera Rigs and Stabilizers
+DTSTART;TZID=America/Chicago:20270106T183000
+DTEND;TZID=America/Chicago:20270106T213000
+DTSTAMP:20261226T054503Z
+UID:afs-intro-to-camera-rigs-and-stabilizers-2027-01-06@randomstorytelling
+ .com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$45 AFS members\, $50 regular.\nDana Dolly\, Ronin gimbal and 
+ Easy Rig certification.\nSource: AFS event page\, read 2026-12-26\nhttps:
+ //www.austinfilm.org/event/gripandrigs_january6/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/gripandrigs_january6/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Media Policy for the Producer Program
+DTSTART;TZID=America/Chicago:20270107T180000
+DTEND;TZID=America/Chicago:20270107T213000
+DTSTAMP:20261226T054503Z
+UID:afs-media-policy-for-the-producer-program-2027-01-07@randomstorytellin
+ g.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$12.\nRequired class for becoming a producer at Austin Public.
+ \nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfilm.org/ev
+ ent/media-policy_jan07/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/media-policy_jan07/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Austin Public Studio Crew Certification
+DTSTART;TZID=America/Chicago:20270108T150000
+DTEND;TZID=America/Chicago:20270108T160000
+DTSTAMP:20261226T054503Z
+UID:afs-austin-public-studio-crew-certification-2027-01-08@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:Free.\nStudio safety\, basic lighting board and camera operati
+ on for new crew.\nSource: AFS event page\, read 2026-12-26\nhttps://www.a
+ ustinfilm.org/event/austin-public-studio-crew-certification-jan8/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Studio 1 & 2\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/austin-public-studio-crew-certificati
+ on-jan8/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Intro to Lighting and Grip
+DTSTART;TZID=America/Chicago:20270110T153000
+DTEND;TZID=America/Chicago:20270110T183000
+DTSTAMP:20261226T054503Z
+UID:afs-intro-to-lighting-and-grip-2027-01-10@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$45 AFS members\, $50 regular.\nLights\, grip gear and safety.
+ \nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfilm.org/ev
+ ent/lighting_jan10/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Studio 1\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/lighting_jan10/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Storytelling Workshop\, Before Page One
+DTSTART;TZID=America/Chicago:20270111T183000
+DTEND;TZID=America/Chicago:20270111T213000
+DTSTAMP:20261226T054503Z
+UID:afs-storytelling-workshop-before-page-one-2027-01-11@randomstorytellin
+ g.com
+SEQUENCE:0
+CATEGORIES:workshop
+DESCRIPTION:$35 AFS members\, $40 regular.\nThe structure under a story\, 
+ with exercises and feedback. Taught by screenwriter Katya Lidsky.\nSource
+ : AFS event page\, read 2026-12-26\nhttps://www.austinfilm.org/event/stor
+ ytelling-workshop-before-page-one-jan11/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Conference Room\, 1143 Northwestern Ave\, Austin\, 
+ TX
+URL:https://www.austinfilm.org/event/storytelling-workshop-before-page-one
+ -jan11/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Podcasting\, From Concept to Distribution
+DTSTART;TZID=America/Chicago:20270113T183000
+DTEND;TZID=America/Chicago:20270113T213000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:afs-podcasting-from-concept-to-distribution-2027-01-13@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$65.\nTwo evenings\, Wednesday and Thursday.\nSource: AFS even
+ t page\, read 2026-12-26\nhttps://www.austinfilm.org/event/podcasting-jan
+ 1314/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/podcasting-jan1314/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Intermediate Hands-On Lighting Workshop
+DTSTART;TZID=America/Chicago:20270113T183000
+DTEND;TZID=America/Chicago:20270113T213000
+DTSTAMP:20261226T054503Z
+UID:afs-intermediate-hands-on-lighting-workshop-2027-01-13@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:workshop
+DESCRIPTION:$40 AFS members\, $45 regular.\nLab practice on a film scene. 
+ Taught by Brian Blake.\nSource: AFS event page\, read 2026-12-26\nhttps:/
+ /www.austinfilm.org/event/lightingworkshop_jan13/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Studio 1\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/lightingworkshop_jan13/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Studio 3 Training
+DTSTART;TZID=America/Chicago:20270114T180000
+DTEND;TZID=America/Chicago:20270114T213000
+DTSTAMP:20261226T054503Z
+UID:afs-studio-3-training-2027-01-14@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$50 AFS members\, $55 general.\nThe small podcasting studio: a
+ udio\, lighting\, multi-camera.\nSource: AFS event page\, read 2026-12-26
+ \nhttps://www.austinfilm.org/event/intro-to-austin-publics-studio-3-podca
+ sting-space_jan14/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/intro-to-austin-publics-studio-3-podc
+ asting-space_jan14/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Intro to Field Audio
+DTSTART;TZID=America/Chicago:20270114T183000
+DTEND;TZID=America/Chicago:20270114T213000
+DTSTAMP:20261226T054503Z
+UID:afs-intro-to-field-audio-2027-01-14@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$45 AFS members\, $50 regular.\nShotgun\, lavalier and handhel
+ d mics.\nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfilm
+ .org/event/intro-to-field-audio-jan14/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Conference Room\, 1143 Northwestern Ave\, Austin\, 
+ TX
+URL:https://www.austinfilm.org/event/intro-to-field-audio-jan14/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Producer Program Info Session
+DTSTART;TZID=America/Chicago:20270119T183000
+DTEND;TZID=America/Chicago:20270119T193000
+DTSTAMP:20261226T054503Z
+UID:afs-producer-program-info-session-2027-01-19@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:Free.\nHow to join\, take classes\, submit projects and find c
+ rew.\nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfilm.or
+ g/event/producer-info-session-jan19/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Online\, Google Meet
+URL:https://www.austinfilm.org/event/producer-info-session-jan19/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Studio 2 Training & Control Room Training
+DTSTART;TZID=America/Chicago:20270120T180000
+DTEND;TZID=America/Chicago:20270120T213000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:afs-studio-2-training-and-control-room-training-2027-01-20@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$55 AFS members\, $60 general.\nTwo evenings\, Wednesday and T
+ hursday.\nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfil
+ m.org/event/austin-public-studio2-jan2021/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Studio 2\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/austin-public-studio2-jan2021/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Intro to Adobe Premiere Editing
+DTSTART;TZID=America/Chicago:20270120T183000
+DTEND;TZID=America/Chicago:20270120T213000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:afs-intro-to-adobe-premiere-editing-2027-01-20@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$85 AFS members\, $95 regular.\nTwo evenings\, Wednesday and T
+ hursday.\nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfil
+ m.org/event/intro-adobe-premiere-jan2021/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Edit Lab\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/intro-adobe-premiere-jan2021/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Intro to Sony FX Camera Line: Functions and Fundamentals
+DTSTART;TZID=America/Chicago:20270125T180000
+DTEND;TZID=America/Chicago:20270125T213000
+DTSTAMP:20261226T054503Z
+UID:afs-intro-to-sony-fx-camera-line-functions-and-fundamentals-2027-01-25
+ @randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$50 AFS members\, $55 regular.\nCertification class on the Son
+ y FX3\, FX6 and FX9.\nSource: AFS event page\, read 2026-12-26\nhttps://w
+ ww.austinfilm.org/event/intro-to-sony-fx-line-jan25/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Conference Room\, 1143 Northwestern Ave\, Austin\, 
+ TX
+URL:https://www.austinfilm.org/event/intro-to-sony-fx-line-jan25/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Media Policy for the Producer Program
+DTSTART;TZID=America/Chicago:20270126T180000
+DTEND;TZID=America/Chicago:20270126T213000
+DTSTAMP:20261226T054503Z
+UID:afs-media-policy-for-the-producer-program-2027-01-26@randomstorytellin
+ g.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$12.\nRequired class for becoming a producer at Austin Public.
+ \nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfilm.org/ev
+ ent/media-policy_jan26/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/media-policy_jan26/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Intro to Adobe After Effects\, Motion Graphics
+DTSTART;TZID=America/Chicago:20270126T183000
+DTEND;TZID=America/Chicago:20270126T213000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:afs-intro-to-adobe-after-effects-motion-graphics-2027-01-26@randomstor
+ ytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$85 AFS members\, $95 regular.\nTwo evenings\, Tuesday and Wed
+ nesday.\nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfilm
+ .org/event/after-effects-motion-graphics-jan2627/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Edit Lab\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/after-effects-motion-graphics-jan2627
+ /
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Austin Public Studio Crew Certification
+DTSTART;TZID=America/Chicago:20270128T150000
+DTEND;TZID=America/Chicago:20270128T160000
+DTSTAMP:20261226T054503Z
+UID:afs-austin-public-studio-crew-certification-2027-01-28@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:Free.\nStudio safety\, basic lighting board and camera operati
+ on for new crew.\nSource: AFS event page\, read 2026-12-26\nhttps://www.a
+ ustinfilm.org/event/austin-public-studio-crew-certification-janu28/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Studio 1 & 2\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/austin-public-studio-crew-certificati
+ on-janu28/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Blackmagic Design Multi-Camera Production
+DTSTART;TZID=America/Chicago:20270128T183000
+DTEND;TZID=America/Chicago:20270128T213000
+DTSTAMP:20261226T054503Z
+UID:afs-blackmagic-design-multi-camera-production-2027-01-28@randomstoryte
+ lling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$55 AFS members\, $60 general public.\nCertification on the mu
+ lti-camera kit.\nSource: AFS event page\, read 2026-12-26\nhttps://www.au
+ stinfilm.org/event/bmd-multicamera-jan28/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public Edit Lab\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/bmd-multicamera-jan28/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:AFS: Media Policy for the Producer Program
+DTSTART;TZID=America/Chicago:20270204T180000
+DTEND;TZID=America/Chicago:20270204T213000
+DTSTAMP:20261226T054503Z
+UID:afs-media-policy-for-the-producer-program-2027-02-04@randomstorytellin
+ g.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$12.\nRequired class for becoming a producer at Austin Public.
+ \nSource: AFS event page\, read 2026-12-26\nhttps://www.austinfilm.org/ev
+ ent/media-policy_feb4/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin Public\, 1143 Northwestern Ave\, Austin\, TX
+URL:https://www.austinfilm.org/event/media-policy_feb4/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Damnation (Béla Tarr)\, with a special conversation
+DTSTART;TZID=America/Chicago:20270124T140000
+DTEND;TZID=America/Chicago:20270124T160000
+DTSTAMP:20261226T054503Z
+UID:damnation-b-la-tarr-with-a-special-conversation-2027-01-24@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:$15 evening\, $12 matinee (M to F before 5 PM)\; $4 off for MA
+ KE & WATCH members\; free for LOVE & Impact Circle members.\nEnd time est
+ imated.\nPaper Cuts series.\nSource: AFS film page and calendar\, read 20
+ 26-12-26\nhttps://www.austinfilm.org/screening/damnation/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:AFS Cinema\, 6406 N I-35 Suite 3100\, Austin\, TX
+URL:https://www.austinfilm.org/screening/damnation/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Mean Streets\, with author Mark Binelli
+DTSTART;TZID=America/Chicago:20270206T190000
+DTEND;TZID=America/Chicago:20270206T210000
+DTSTAMP:20261226T054503Z
+UID:mean-streets-with-author-mark-binelli-2027-02-06@randomstorytelling.co
+ m
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:$15 evening\, $12 matinee (M to F before 5 PM)\; $4 off for MA
+ KE & WATCH members\; free for LOVE & Impact Circle members.\nEnd time est
+ imated.\nBinelli joins the first of two screenings and signs his Scorsese
+  book.\nSource: AFS film page and calendar\, read 2026-12-26\nhttps://www
+ .austinfilm.org/screening/mean-streets/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:AFS Cinema\, 6406 N I-35 Suite 3100\, Austin\, TX
+URL:https://www.austinfilm.org/screening/mean-streets/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Airport Blvd. (Alejandro Hendricks)\, Austin premiere
+DTSTART;VALUE=DATE:20270210
+DTEND;VALUE=DATE:20270213
+DTSTAMP:20261226T054503Z
+UID:airport-blvd-alejandro-hendricks-austin-premiere-2027-02-10@randomstor
+ ytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Time and price not listed.\nLocal\, AFS supported film set in 
+ East Austin. Talent expected at all shows.\nSource: AFS January/February 
+ 2027 program announcement\, read 2026-12-26\nhttps://www.austinfilm.org/p
+ ress/afs-cinema-announces-its-january-february-2027-program-calendar/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:AFS Cinema\, 6406 N I-35 Suite 3100\, Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://www.austinfilm.org/press/afs-cinema-announces-its-january-febr
+ uary-2027-program-calendar/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Black Is... Black Ain't (Marlon Riggs)\, with the Black Auteur Fil
+ m Festival
+DTSTART;VALUE=DATE:20270221
+DTEND;VALUE=DATE:20270222
+DTSTAMP:20261226T054503Z
+UID:black-is-black-ain-t-marlon-riggs-with-the-black-auteur-film-festival-
+ 2027-02-21@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Time and price not listed.\nSource: AFS January/February 2027 
+ program announcement\, read 2026-12-26\nhttps://www.austinfilm.org/press/
+ afs-cinema-announces-its-january-february-2027-program-calendar/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:AFS Cinema\, 6406 N I-35 Suite 3100\, Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://www.austinfilm.org/press/afs-cinema-announces-its-january-febr
+ uary-2027-program-calendar/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Sugar Cane Alley\, with filmmaker Euzhan Palcy
+DTSTART;VALUE=DATE:20270222
+DTEND;VALUE=DATE:20270223
+DTSTAMP:20261226T054503Z
+UID:sugar-cane-alley-with-filmmaker-euzhan-palcy-2027-02-22@randomstorytel
+ ling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Time not listed. Free for AFS members.\nQ&A with the filmmaker
+ .\nSource: AFS January/February 2027 program announcement\, read 2026-12-
+ 26\nhttps://www.austinfilm.org/press/afs-cinema-announces-its-january-feb
+ ruary-2027-program-calendar/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:AFS Cinema\, 6406 N I-35 Suite 3100\, Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://www.austinfilm.org/press/afs-cinema-announces-its-january-febr
+ uary-2027-program-calendar/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Living End (Gregg Araki)\, with a special conversation
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+DTSTAMP:20261226T054503Z
+UID:the-living-end-gregg-araki-with-a-special-conversation-2027-02-28@rand
+ omstorytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Time and price not listed.\nPaper Cuts series.\nSource: AFS Ja
+ nuary/February 2027 program announcement\, read 2026-12-26\nhttps://www.a
+ ustinfilm.org/press/afs-cinema-announces-its-january-february-2027-progra
+ m-calendar/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:AFS Cinema\, 6406 N I-35 Suite 3100\, Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://www.austinfilm.org/press/afs-cinema-announces-its-january-febr
+ uary-2027-program-calendar/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Rotoscope Animation
+DTSTART;TZID=America/Chicago:20270107T183000
+DTEND;TZID=America/Chicago:20270107T213000
+RRULE:FREQ=WEEKLY;UNTIL=20270212T055959Z
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-rotoscope-animation-2027-01-07@randomst
+ orytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$450.00.\nSix Thursdays. Registration closes January 1.\nSourc
+ e: Motion Media Arts Center class page\, read 2026-12-26\nhttps://www.mot
+ ionmediaarts.org/classes/p/animated-filmmaking
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/animated-filmmaking
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Camera\, Filmmaking & Cinematograp
+ hy Basics
+DTSTART;TZID=America/Chicago:20270109T100000
+DTEND;TZID=America/Chicago:20270109T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-camera-filmmaking-and-cinematography-ba
+ sics-2027-01-09@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/camera-basics-for-film-and-video
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/camera-basics-for-film-and-v
+ ideo
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Screenwriting for Films (virtual)
+DTSTART;TZID=America/Chicago:20270112T183000
+DTEND;TZID=America/Chicago:20270112T203000
+RRULE:FREQ=WEEKLY;UNTIL=20270303T055959Z
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-screenwriting-for-films-virtual-2027-01
+ -12@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$475.00.\nEight Tuesdays. Registration closes January 1. The i
+ n person section is full.\nSource: Motion Media Arts Center class page\, 
+ read 2026-12-26\nhttps://www.motionmediaarts.org/classes/p/intro-to-scree
+ nwriting-for-films
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Online
+URL:https://www.motionmediaarts.org/classes/p/intro-to-screenwriting-for-f
+ ilms
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Digital Filmmaking\, Script to Screen (Wedn
+ esdays)
+DTSTART;TZID=America/Chicago:20270113T183000
+DTEND;TZID=America/Chicago:20270113T213000
+RRULE:FREQ=WEEKLY;UNTIL=20270304T055959Z
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-digital-filmmaking-script-to-screen-wednesdays-2
+ 027-01-13@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$750.00.\nEight Wednesdays. Registration closes January 1.\nSo
+ urce: Motion Media Arts Center class page\, read 2026-12-26\nhttps://www.
+ motionmediaarts.org/classes/p/digital-filmmaking
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy and The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/digital-filmmaking
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Sound Recording for Film & Video
+DTSTART;TZID=America/Chicago:20270123T100000
+DTEND;TZID=America/Chicago:20270123T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-sound-recording-for-film-and-video-2027
+ -01-23@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/sound-recording-for-film-and-video
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/sound-recording-for-film-and
+ -video
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Adobe Premiere Pro
+DTSTART;TZID=America/Chicago:20270130T100000
+DTEND;TZID=America/Chicago:20270130T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-adobe-premiere-pro-2027-01-30@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/adobe-premiere-pro-intro
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/adobe-premiere-pro-intro
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Super 8 Filmmaking
+DTSTART;TZID=America/Chicago:20270130T100000
+DTEND;TZID=America/Chicago:20270130T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-super-8-filmmaking-2027-01-30@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore. Eight students at most.\nSource: Motion Media Arts Center class pag
+ e\, read 2026-12-26\nhttps://www.motionmediaarts.org/classes/p/intro-to-s
+ uper-8-filmmaking
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/intro-to-super-8-filmmaking
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Digital Filmmaking\, Script to Screen (Tues
+ days)
+DTSTART;TZID=America/Chicago:20270202T183000
+DTEND;TZID=America/Chicago:20270202T213000
+RRULE:FREQ=WEEKLY;UNTIL=20270331T045959Z
+EXDATE;TZID=America/Chicago:20270316T183000
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-digital-filmmaking-script-to-screen-tuesdays-202
+ 7-02-02@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$750.00.\nTuesdays\, no class March 16. Registration closes Ja
+ nuary 19.\nSource: Motion Media Arts Center class page\, read 2026-12-26\
+ nhttps://www.motionmediaarts.org/classes/p/digital-filmmaking
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy and The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/digital-filmmaking
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to DaVinci Resolve 19 (Certified Cour
+ se)
+DTSTART;TZID=America/Chicago:20270206T100000
+DTEND;TZID=America/Chicago:20270206T170000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-davinci-resolve-19-certified-course-202
+ 7-02-06@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$400.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/intro-to-davinci-resolve
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/intro-to-davinci-resolve
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Editing Theory & Aesthetics
+DTSTART;TZID=America/Chicago:20270218T183000
+DTEND;TZID=America/Chicago:20270218T213000
+RRULE:FREQ=WEEKLY;UNTIL=20270312T055959Z
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-editing-theory-and-aesthetics-2027-02-18@randoms
+ torytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nFour Thursdays. The page showed 2 spots left.\nSourc
+ e: Motion Media Arts Center class page\, read 2026-12-26\nhttps://www.mot
+ ionmediaarts.org/classes/p/aesthetics-of-editing
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/aesthetics-of-editing
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Production Management
+DTSTART;TZID=America/Chicago:20270220T100000
+DTEND;TZID=America/Chicago:20270220T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-production-management-2027-02-20@random
+ storytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/production-management
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/production-management
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Super 8 Filmmaking
+DTSTART;TZID=America/Chicago:20270227T100000
+DTEND;TZID=America/Chicago:20270227T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-super-8-filmmaking-2027-02-27@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore. Eight students at most.\nSource: Motion Media Arts Center class pag
+ e\, read 2026-12-26\nhttps://www.motionmediaarts.org/classes/p/intro-to-s
+ uper-8-filmmaking
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/intro-to-super-8-filmmaking
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Cinema Cameras
+DTSTART;TZID=America/Chicago:20270227T100000
+DTEND;TZID=America/Chicago:20270227T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-cinema-cameras-2027-02-27@randomstoryte
+ lling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore. The page showed 5 spots left.\nSource: Motion Media Arts Center cla
+ ss page\, read 2026-12-26\nhttps://www.motionmediaarts.org/classes/p/intr
+ o-to-cinema-cameras
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/intro-to-cinema-cameras
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Creative Development Lab with Meghan Ross
+DTSTART;TZID=America/Chicago:20270306T100000
+DTEND;TZID=America/Chicago:20270306T130000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-creative-development-lab-with-meghan-ross-2027-0
+ 3-06@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$175.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/creative-development-lab
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/creative-development-lab
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to 2D Digital Animation
+DTSTART;TZID=America/Chicago:20270313T110000
+DTEND;TZID=America/Chicago:20270313T170000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-2d-digital-animation-2027-03-13@randoms
+ torytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/2d-animation-intro
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/2d-animation-intro
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Camera\, Filmmaking & Cinematograp
+ hy Basics
+DTSTART;TZID=America/Chicago:20270327T100000
+DTEND;TZID=America/Chicago:20270327T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-camera-filmmaking-and-cinematography-ba
+ sics-2027-03-27@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/camera-basics-for-film-and-video
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/camera-basics-for-film-and-v
+ ideo
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to DaVinci Resolve 19 (Certified Cour
+ se)
+DTSTART;TZID=America/Chicago:20270410T100000
+DTEND;TZID=America/Chicago:20270410T170000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-davinci-resolve-19-certified-course-202
+ 7-04-10@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$400.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/intro-to-davinci-resolve
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/intro-to-davinci-resolve
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Sound Recording for Film & Video
+DTSTART;TZID=America/Chicago:20270424T100000
+DTEND;TZID=America/Chicago:20270424T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-sound-recording-for-film-and-video-2027
+ -04-24@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/sound-recording-for-film-and-video
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/sound-recording-for-film-and
+ -video
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Intro to Adobe Premiere Pro
+DTSTART;TZID=America/Chicago:20270424T100000
+DTEND;TZID=America/Chicago:20270424T160000
+RRULE:FREQ=DAILY;COUNT=2
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-intro-to-adobe-premiere-pro-2027-04-24@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$355.00.\nSaturday and Sunday. Registration closes 48 hours be
+ fore.\nSource: Motion Media Arts Center class page\, read 2026-12-26\nhtt
+ ps://www.motionmediaarts.org/classes/p/adobe-premiere-pro-intro
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Clayton\, Austin\, TX
+URL:https://www.motionmediaarts.org/classes/p/adobe-premiere-pro-intro
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Artist Access Program virtual info session
+DTSTART;TZID=America/Chicago:20270113T120000
+DTEND;TZID=America/Chicago:20270113T130000
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-artist-access-program-virtual-info-session-2027-
+ 01-13@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:meetup
+DESCRIPTION:Free\, RSVP.\nSource: Motion Media Arts Center class page\, re
+ ad 2026-12-26\nhttps://www.motionmediaarts.org/events-1/p/aap-virtual-inf
+ o-sessions-2027
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Online\, Google Meet
+URL:https://www.motionmediaarts.org/events-1/p/aap-virtual-info-sessions-2
+ 027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: Artist Access Program virtual info session
+DTSTART;TZID=America/Chicago:20270119T180000
+DTEND;TZID=America/Chicago:20270119T193000
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-artist-access-program-virtual-info-session-2027-
+ 01-19@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:meetup
+DESCRIPTION:Free\, RSVP.\nSource: Motion Media Arts Center class page\, re
+ ad 2026-12-26\nhttps://www.motionmediaarts.org/events-1/p/aap-virtual-inf
+ o-sessions-2027
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Online\, Google Meet
+URL:https://www.motionmediaarts.org/events-1/p/aap-virtual-info-sessions-2
+ 027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin School of Film: New Student Hang Out
+DTSTART;TZID=America/Chicago:20270129T180000
+DTEND;TZID=America/Chicago:20270129T200000
+DTSTAMP:20261226T054503Z
+UID:austin-school-of-film-new-student-hang-out-2027-01-29@randomstorytelli
+ ng.com
+SEQUENCE:0
+CATEGORIES:meetup
+DESCRIPTION:Free\, RSVP.\nShow your class registration at check in.\nSourc
+ e: Motion Media Arts Center class page\, read 2026-12-26\nhttps://www.mot
+ ionmediaarts.org/events-1/p/new-student-hang-out-january-2027
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Black Box Studio\, The Canopy\, Austin\, TX
+URL:https://www.motionmediaarts.org/events-1/p/new-student-hang-out-januar
+ y-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Austin School of Film Artist Access Program
+DTSTART;VALUE=DATE:20270129
+DTEND;VALUE=DATE:20270130
+DTSTAMP:20261226T054503Z
+UID:deadline-austin-school-of-film-artist-access-program-2027-01-29@random
+ storytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Price not listed.\nApplications open January 8.\nSource: Motio
+ n Media Arts Center\, What's Coming Up\, read 2026-12-26\nhttps://www.mot
+ ionmediaarts.org/artist-access-program
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://www.motionmediaarts.org/artist-access-program
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Sketch 101 (Monday)
+DTSTART;TZID=America/Chicago:20270104T180000
+DTEND;TZID=America/Chicago:20270104T210000
+RRULE:FREQ=WEEKLY;UNTIL=20270309T055959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-sketch-101-monday-2027-01-04@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$500.00.\nTaught by Dave Buckman.\nSource: coldtownetheater.co
+ m/ucb class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Improv 101 (Saturday)
+DTSTART;TZID=America/Chicago:20270116T110000
+DTEND;TZID=America/Chicago:20270116T140000
+RRULE:FREQ=WEEKLY;UNTIL=20270307T055959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-improv-101-saturday-2027-01-16@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$450.00.\nTaught by Clifton Highfield. The page showed 3 seats
+  left.\nSource: coldtownetheater.com/ucb class list\, read 2026-12-26\nht
+ tps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Improv 201 (Sunday)
+DTSTART;TZID=America/Chicago:20270117T150000
+DTEND;TZID=America/Chicago:20270117T180000
+RRULE:FREQ=WEEKLY;UNTIL=20270308T055959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-improv-201-sunday-2027-01-17@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$450.00.\nTaught by Amy Knop.\nSource: coldtownetheater.com/uc
+ b class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Intermediate Rep Camp
+DTSTART;TZID=America/Chicago:20270117T120000
+DTEND;TZID=America/Chicago:20270117T140000
+RRULE:FREQ=WEEKLY;UNTIL=20270301T055959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-intermediate-rep-camp-2027-01-17@randomstorytelling.c
+ om
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$200.00.\nTaught by Tiana Stuart.\nSource: coldtownetheater.co
+ m/ucb class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Advanced Rep Camp
+DTSTART;TZID=America/Chicago:20270120T180000
+DTEND;TZID=America/Chicago:20270120T200000
+RRULE:FREQ=WEEKLY;UNTIL=20270304T055959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-advanced-rep-camp-2027-01-20@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$200.00.\nTaught by Will Cleveland.\nSource: coldtownetheater.
+ com/ucb class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Improv 301 (Monday)
+DTSTART;TZID=America/Chicago:20270201T183000
+DTEND;TZID=America/Chicago:20270201T213000
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-improv-301-monday-2027-02-01@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$450.00.\nFirst session. Mondays\; the page lists the run as F
+ eb 1 to Mar 27. Taught by Matt Alspaugh.\nSource: coldtownetheater.com/uc
+ b class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Improv 401 (Monday)
+DTSTART;TZID=America/Chicago:20270208T180000
+DTEND;TZID=America/Chicago:20270208T210000
+RRULE:FREQ=WEEKLY;UNTIL=20270330T045959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-improv-401-monday-2027-02-08@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$450.00.\nTaught by Gavin Speiller.\nSource: coldtownetheater.
+ com/ucb class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Improv 101 (Tuesday)
+DTSTART;TZID=America/Chicago:20270209T183000
+DTEND;TZID=America/Chicago:20270209T213000
+RRULE:FREQ=WEEKLY;UNTIL=20270331T045959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-improv-101-tuesday-2027-02-09@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$450.00.\nTaught by Kat Williams.\nSource: coldtownetheater.co
+ m/ucb class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Improv 201 (Thursday)
+DTSTART;TZID=America/Chicago:20270211T180000
+DTEND;TZID=America/Chicago:20270211T210000
+RRULE:FREQ=WEEKLY;UNTIL=20270402T045959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-improv-201-thursday-2027-02-11@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$450.00.\nTaught by Sunny Huang.\nSource: coldtownetheater.com
+ /ucb class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB at ColdTowne: Improv 101 (Sunday)
+DTSTART;TZID=America/Chicago:20270214T150000
+DTEND;TZID=America/Chicago:20270214T180000
+RRULE:FREQ=WEEKLY;UNTIL=20270405T045959Z
+DTSTAMP:20261226T054503Z
+UID:ucb-at-coldtowne-improv-101-sunday-2027-02-14@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$450.00.\nTaught by Kat Williams.\nSource: coldtownetheater.co
+ m/ucb class list\, read 2026-12-26\nhttps://coldtownetheater.com/ucb/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/ucb/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ColdTowne Improv Jam
+DTSTART;TZID=America/Chicago:20270103T160000
+DTEND;TZID=America/Chicago:20270103T180000
+DTSTAMP:20261226T054503Z
+UID:the-coldtowne-improv-jam-2027-01-03@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:Free.\nEnd time estimated.\nSource: coldtownetheater.com live 
+ shows\, read 2026-12-26\nhttps://coldtownetheater.com/show/the-coldtowne-
+ improv-jam-10174669/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/the-coldtowne-improv-jam-10174669/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB Advanced Study Performance\, The Three-Hander
+DTSTART;TZID=America/Chicago:20270103T180000
+DTEND;TZID=America/Chicago:20270103T200000
+DTSTAMP:20261226T054503Z
+UID:ucb-advanced-study-performance-the-three-hander-2027-01-03@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:$5.\nEnd time estimated.\nSource: coldtownetheater.com live sh
+ ows\, read 2026-12-26\nhttps://coldtownetheater.com/show/the-three-hander
+ -a-ucb-advanced-study-performance-10174642/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/the-three-hander-a-ucb-advanced-stud
+ y-performance-10174642/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB Harold Night
+DTSTART;TZID=America/Chicago:20270107T193000
+DTEND;TZID=America/Chicago:20270107T210000
+DTSTAMP:20261226T054503Z
+UID:ucb-harold-night-2027-01-07@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:Price not listed.\nEnd time estimated.\nSource: coldtownetheat
+ er.com live shows\, read 2026-12-26\nhttps://coldtownetheater.com/show/uc
+ b-harold-night-10174766/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/ucb-harold-night-10174766/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB Teacher Harold Night
+DTSTART;TZID=America/Chicago:20270107T210000
+DTEND;TZID=America/Chicago:20270107T223000
+DTSTAMP:20261226T054503Z
+UID:ucb-teacher-harold-night-2027-01-07@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:$5.\nEnd time estimated.\nSource: coldtownetheater.com live sh
+ ows\, read 2026-12-26\nhttps://coldtownetheater.com/show/ucb-teacher-haro
+ ld-night-10174830/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/ucb-teacher-harold-night-10174830/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Outlook of the Poet\, with Ben Rodgers\, Jon Gabrus and Gavin Spei
+ ller
+DTSTART;TZID=America/Chicago:20270108T210000
+DTEND;TZID=America/Chicago:20270108T223000
+DTSTAMP:20261226T054503Z
+UID:outlook-of-the-poet-with-ben-rodgers-jon-gabrus-and-gavin-speiller-202
+ 7-01-08@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:Price not listed.\nEnd time estimated.\nSource: coldtownetheat
+ er.com live shows\, read 2026-12-26\nhttps://coldtownetheater.com/show/ou
+ tlook-of-the-poet-starring-ben-rodgers-jon-gabrus-gavin-speiller-a-specia
+ l-event-10174923/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/outlook-of-the-poet-starring-ben-rod
+ gers-jon-gabrus-gavin-speiller-a-special-event-10174923/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB Class Show\, Improv 401
+DTSTART;TZID=America/Chicago:20270109T170000
+DTEND;TZID=America/Chicago:20270109T190000
+DTSTAMP:20261226T054503Z
+UID:ucb-class-show-improv-401-2027-01-09@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:Price not listed.\nEnd time estimated.\nSource: coldtownetheat
+ er.com live shows\, read 2026-12-26\nhttps://coldtownetheater.com/show/uc
+ b-class-show-improv-401-10174553/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/ucb-class-show-improv-401-10174553/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Off Book: Half-Scripted Comedy
+DTSTART;TZID=America/Chicago:20270109T200000
+DTEND;TZID=America/Chicago:20270109T220000
+DTSTAMP:20261226T054503Z
+UID:off-book-half-scripted-comedy-2027-01-09@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:Price not listed.\nEnd time estimated.\nSource: coldtownetheat
+ er.com live shows\, read 2026-12-26\nhttps://coldtownetheater.com/show/of
+ f-book-half-scripted-comedy-10174729/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/off-book-half-scripted-comedy-101747
+ 29/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The ColdTowne Improv Jam
+DTSTART;TZID=America/Chicago:20270110T160000
+DTEND;TZID=America/Chicago:20270110T180000
+DTSTAMP:20261226T054503Z
+UID:the-coldtowne-improv-jam-2027-01-10@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:Free.\nEnd time estimated.\nSource: coldtownetheater.com live 
+ shows\, read 2026-12-26\nhttps://coldtownetheater.com/show/the-coldtowne-
+ improv-jam-10174677/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/the-coldtowne-improv-jam-10174677/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB Lloyd Night
+DTSTART;TZID=America/Chicago:20270110T180000
+DTEND;TZID=America/Chicago:20270110T200000
+DTSTAMP:20261226T054503Z
+UID:ucb-lloyd-night-2027-01-10@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:Price not listed.\nEnd time estimated.\nSource: coldtownetheat
+ er.com live shows\, read 2026-12-26\nhttps://coldtownetheater.com/show/uc
+ b-lloyd-night-10174651/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/ucb-lloyd-night-10174651/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:UCB Harold Night
+DTSTART;TZID=America/Chicago:20270114T193000
+DTEND;TZID=America/Chicago:20270114T210000
+DTSTAMP:20261226T054503Z
+UID:ucb-harold-night-2027-01-14@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:comedy
+DESCRIPTION:Price not listed.\nEnd time estimated.\nSource: coldtownetheat
+ er.com live shows\, read 2026-12-26\nhttps://coldtownetheater.com/show/uc
+ b-harold-night-10174812/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:ColdTowne Theater\, 1700 E 2nd St\, Austin\, TX
+URL:https://coldtownetheater.com/show/ucb-harold-night-10174812/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Hideout Theatre: Level One improv\, Tuesdays
+DTSTART;TZID=America/Chicago:20270105T190000
+DTEND;TZID=America/Chicago:20270105T213000
+RRULE:FREQ=WEEKLY;UNTIL=20270210T055959Z
+DTSTAMP:20261226T054503Z
+UID:the-hideout-theatre-level-one-improv-tuesdays-2027-01-05@randomstoryte
+ lling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:Price not listed.\nSix weeks. Ages 18 and up\, 16 students at 
+ most.\nSource: Hideout Level One page\, read 2026-12-26\nhttps://hideoutt
+ heatre.com/austin-improv-classes/level-one/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Hideout Theatre\, 7620 Guadalupe St\, Austin\, TX
+URL:https://hideouttheatre.com/austin-improv-classes/level-one/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Hideout Theatre: Level One improv\, Mondays
+DTSTART;TZID=America/Chicago:20270111T190000
+DTEND;TZID=America/Chicago:20270111T213000
+RRULE:FREQ=WEEKLY;UNTIL=20270216T055959Z
+DTSTAMP:20261226T054503Z
+UID:the-hideout-theatre-level-one-improv-mondays-2027-01-11@randomstorytel
+ ling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:Price not listed.\nSix weeks. Ages 18 and up\, 16 students at 
+ most.\nSource: Hideout Level One page\, read 2026-12-26\nhttps://hideoutt
+ heatre.com/austin-improv-classes/level-one/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Hideout Theatre\, 7620 Guadalupe St\, Austin\, TX
+URL:https://hideouttheatre.com/austin-improv-classes/level-one/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Hideout Theatre: Level One improv\, Wednesdays
+DTSTART;TZID=America/Chicago:20270120T190000
+DTEND;TZID=America/Chicago:20270120T213000
+RRULE:FREQ=WEEKLY;UNTIL=20270225T055959Z
+DTSTAMP:20261226T054503Z
+UID:the-hideout-theatre-level-one-improv-wednesdays-2027-01-20@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:Price not listed.\nSix weeks. Ages 18 and up\, 16 students at 
+ most.\nSource: Hideout Level One page\, read 2026-12-26\nhttps://hideoutt
+ heatre.com/austin-improv-classes/level-one/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Hideout Theatre\, 7620 Guadalupe St\, Austin\, TX
+URL:https://hideouttheatre.com/austin-improv-classes/level-one/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:The Hideout Theatre: Level One improv\, Saturdays
+DTSTART;TZID=America/Chicago:20270130T143000
+DTEND;TZID=America/Chicago:20270130T170000
+RRULE:FREQ=WEEKLY;UNTIL=20270307T055959Z
+DTSTAMP:20261226T054503Z
+UID:the-hideout-theatre-level-one-improv-saturdays-2027-01-30@randomstoryt
+ elling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:Price not listed.\nSix weeks. Ages 18 and up\, 16 students at 
+ most.\nSource: Hideout Level One page\, read 2026-12-26\nhttps://hideoutt
+ heatre.com/austin-improv-classes/level-one/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:The Hideout Theatre\, 5555 N Lamar Blvd B103\, Austin\, TX
+URL:https://hideouttheatre.com/austin-improv-classes/level-one/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Precision Camera: From Everyday Camera to Cinema Rig
+DTSTART;TZID=America/Chicago:20270102T120000
+DTEND;TZID=America/Chicago:20270102T140000
+DTSTAMP:20261226T054503Z
+UID:precision-camera-from-everyday-camera-to-cinema-rig-2027-01-02@randoms
+ torytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$99.00.\nSource: Precision Camera class page\, read 2026-12-26
+ \nhttps://www.precision-camera.com/camera_rig/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Precision Camera\, 2438 W Anderson Ln\, Austin\, TX
+URL:https://www.precision-camera.com/camera_rig/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Precision Camera: Cinema Camera Operation and Basic Blocking
+DTSTART;TZID=America/Chicago:20270102T150000
+DTEND;TZID=America/Chicago:20270102T180000
+DTSTAMP:20261226T054503Z
+UID:precision-camera-cinema-camera-operation-and-basic-blocking-2027-01-02
+ @randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$129.00.\nEight students at most.\nSource: Precision Camera cl
+ ass page\, read 2026-12-26\nhttps://www.precision-camera.com/Basic-blocki
+ ng
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Precision Camera\, 2438 W Anderson Ln\, Austin\, TX
+URL:https://www.precision-camera.com/Basic-blocking
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Precision Camera: Mastering Video\, A Beginner's Guide to Better V
+ ideography
+DTSTART;TZID=America/Chicago:20270122T170000
+DTEND;TZID=America/Chicago:20270122T190000
+DTSTAMP:20261226T054503Z
+UID:precision-camera-mastering-video-a-beginner-s-guide-to-better-videogra
+ phy-2027-01-22@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$99.00.\nSource: Precision Camera class page\, read 2026-12-26
+ \nhttps://www.precision-camera.com/getting-started-with-video/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Precision Camera\, 2438 W Anderson Ln\, Austin\, TX
+URL:https://www.precision-camera.com/getting-started-with-video/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Precision Camera: Mastering Video\, A Beginner's Guide to Better V
+ ideography
+DTSTART;TZID=America/Chicago:20270226T170000
+DTEND;TZID=America/Chicago:20270226T190000
+DTSTAMP:20261226T054503Z
+UID:precision-camera-mastering-video-a-beginner-s-guide-to-better-videogra
+ phy-2027-02-26@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$99.00.\nSource: Precision Camera class page\, read 2026-12-26
+ \nhttps://www.precision-camera.com/getting-started-with-video/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Precision Camera\, 2438 W Anderson Ln\, Austin\, TX
+URL:https://www.precision-camera.com/getting-started-with-video/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hyperreal: We Are the Best!
+DTSTART;TZID=America/Chicago:20261228T193000
+DTEND;TZID=America/Chicago:20261228T213000
+DTSTAMP:20261226T054503Z
+UID:hyperreal-we-are-the-best-2026-12-28@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Price not listed.\nEnd time estimated.\nDoors at 7:00 PM.\nSou
+ rce: Hyperreal Film Club event page\, read 2026-12-26\nhttps://hyperrealf
+ ilm.club/events/12-28/we-are-the-best-movie-screening
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Hyperreal Film Club\, 301 Chicon St\, Austin\, TX
+URL:https://hyperrealfilm.club/events/12-28/we-are-the-best-movie-screenin
+ g
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hyperreal: The Triplets of Belleville
+DTSTART;TZID=America/Chicago:20261229T193000
+DTEND;TZID=America/Chicago:20261229T213000
+DTSTAMP:20261226T054503Z
+UID:hyperreal-the-triplets-of-belleville-2026-12-29@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Price not listed.\nEnd time estimated.\nSource: Hyperreal Film
+  Club event page\, read 2026-12-26\nhttps://hyperrealfilm.club/events/12-
+ 29/the-triplets-of-belleville-movie-screening
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Hyperreal Film Club\, 301 Chicon St\, Austin\, TX
+URL:https://hyperrealfilm.club/events/12-29/the-triplets-of-belleville-mov
+ ie-screening
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Hyperreal: Trans Panic!
+DTSTART;TZID=America/Chicago:20261230T193000
+DTEND;TZID=America/Chicago:20261230T213000
+DTSTAMP:20261226T054503Z
+UID:hyperreal-trans-panic-2026-12-30@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Price not listed.\nEnd time estimated.\nSource: Hyperreal Film
+  Club event page\, read 2026-12-26\nhttps://hyperrealfilm.club/events/12-
+ 30/trans-panic-movie-screening
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Hyperreal Film Club\, 301 Chicon St\, Austin\, TX
+URL:https://hyperrealfilm.club/events/12-30/trans-panic-movie-screening
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weeknight Cinema: Silent Nights\, The Gold Rush (1925)
+DTSTART;TZID=America/Chicago:20261230T180000
+DTEND;TZID=America/Chicago:20261230T194500
+DTSTAMP:20261226T054503Z
+UID:weeknight-cinema-silent-nights-the-gold-rush-1925-2026-12-30@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Price not listed.\nSource: Austin Public Library events page\,
+  read 2026-12-26\nhttps://library.austintexas.gov/event/movies/weeknight-
+ cinema-silent-nights-7791154
+LAST-MODIFIED:20261226T054503Z
+LOCATION:John Gillum Branch\, Austin Public Library\, 2505 Steck Ave\, Aus
+ tin\, TX
+URL:https://library.austintexas.gov/event/movies/weeknight-cinema-silent-n
+ ights-7791154
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weeknight Cinema: Silents to Sound\, Sunset Boulevard (1950)
+DTSTART;TZID=America/Chicago:20270106T174500
+DTEND;TZID=America/Chicago:20270106T194500
+DTSTAMP:20261226T054503Z
+UID:weeknight-cinema-silents-to-sound-sunset-boulevard-1950-2027-01-06@ran
+ domstorytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Price not listed.\nSource: Austin Public Library events page\,
+  read 2026-12-26\nhttps://library.austintexas.gov/event/movies/weeknight-
+ cinema-silents-sound-7792366
+LAST-MODIFIED:20261226T054503Z
+LOCATION:John Gillum Branch\, Austin Public Library\, 2505 Steck Ave\, Aus
+ tin\, TX
+URL:https://library.austintexas.gov/event/movies/weeknight-cinema-silents-
+ sound-7792366
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Weeknight Cinema: Silents to Sound\, The Artist (2011)
+DTSTART;TZID=America/Chicago:20270120T180000
+DTEND;TZID=America/Chicago:20270120T194500
+DTSTAMP:20261226T054503Z
+UID:weeknight-cinema-silents-to-sound-the-artist-2011-2027-01-20@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Price not listed.\nSource: Austin Public Library events page\,
+  read 2026-12-26\nhttps://library.austintexas.gov/event/movies/weeknight-
+ cinema-silents-sound-7792369
+LAST-MODIFIED:20261226T054503Z
+LOCATION:John Gillum Branch\, Austin Public Library\, 2505 Steck Ave\, Aus
+ tin\, TX
+URL:https://library.austintexas.gov/event/movies/weeknight-cinema-silents-
+ sound-7792369
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Milwood Movie Night: Cold Turkey (1971)
+DTSTART;TZID=America/Chicago:20270223T180000
+DTEND;TZID=America/Chicago:20270223T194500
+DTSTAMP:20261226T054503Z
+UID:milwood-movie-night-cold-turkey-1971-2027-02-23@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:screening
+DESCRIPTION:Price not listed.\nRegistration required.\nSource: Austin Publ
+ ic Library events page\, read 2026-12-26\nhttps://library.austintexas.gov
+ /event/movies/milwood-movie-night-7791191
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Milwood Branch\, Austin Public Library\, 12500 Amherst Dr\, Austi
+ n\, TX
+URL:https://library.austintexas.gov/event/movies/milwood-movie-night-77911
+ 91
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Short Film Showcase
+DTSTART;TZID=America/Chicago:20270111T200000
+DTEND;TZID=America/Chicago:20270111T220000
+DTSTAMP:20261226T054503Z
+UID:atx-short-film-showcase-2027-01-11@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:showcase
+DESCRIPTION:$12 online in advance\, $15 at the door.\nEnd time estimated.\
+ nDoors 7:30 PM. Seven or eight local shorts\, then a Q&A with the filmmak
+ ers.\nSource: FilmFreeway and Ticket Tailor pages\, read 2026-12-26\nhttp
+ s://www.tickettailor.com/events/atxshortfilmshowcase/819561
+LAST-MODIFIED:20261226T054503Z
+LOCATION:29th Street Ballroom\, 2906 Fruth St\, Austin\, TX
+URL:https://www.tickettailor.com/events/atxshortfilmshowcase/819561
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Short Film Showcase
+DTSTART;TZID=America/Chicago:20270208T200000
+DTEND;TZID=America/Chicago:20270208T220000
+DTSTAMP:20261226T054503Z
+UID:atx-short-film-showcase-2027-02-08@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:showcase
+DESCRIPTION:$12 online in advance\, $15 at the door.\nEnd time estimated.\
+ nDoors 7:30 PM. Seven or eight local shorts\, then a Q&A with the filmmak
+ ers.\nSource: FilmFreeway and Ticket Tailor pages\, read 2026-12-26\nhttp
+ s://www.tickettailor.com/events/atxshortfilmshowcase/819561
+LAST-MODIFIED:20261226T054503Z
+LOCATION:29th Street Ballroom\, 2906 Fruth St\, Austin\, TX
+URL:https://www.tickettailor.com/events/atxshortfilmshowcase/819561
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Short Film Showcase
+DTSTART;TZID=America/Chicago:20270308T200000
+DTEND;TZID=America/Chicago:20270308T220000
+DTSTAMP:20261226T054503Z
+UID:atx-short-film-showcase-2027-03-08@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:showcase
+DESCRIPTION:$12 online in advance\, $15 at the door.\nEnd time estimated.\
+ nDoors 7:30 PM. Seven or eight local shorts\, then a Q&A with the filmmak
+ ers.\nSource: FilmFreeway and Ticket Tailor pages\, read 2026-12-26\nhttp
+ s://www.tickettailor.com/events/atxshortfilmshowcase/819561
+LAST-MODIFIED:20261226T054503Z
+LOCATION:29th Street Ballroom\, 2906 Fruth St\, Austin\, TX
+URL:https://www.tickettailor.com/events/atxshortfilmshowcase/819561
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Short Film Showcase
+DTSTART;TZID=America/Chicago:20270412T200000
+DTEND;TZID=America/Chicago:20270412T220000
+DTSTAMP:20261226T054503Z
+UID:atx-short-film-showcase-2027-04-12@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:showcase
+DESCRIPTION:$12 online in advance\, $15 at the door.\nEnd time estimated.\
+ nDoors 7:30 PM. Seven or eight local shorts\, then a Q&A with the filmmak
+ ers.\nSource: FilmFreeway and Ticket Tailor pages\, read 2026-12-26\nhttp
+ s://www.tickettailor.com/events/atxshortfilmshowcase/819561
+LAST-MODIFIED:20261226T054503Z
+LOCATION:29th Street Ballroom\, 2906 Fruth St\, Austin\, TX
+URL:https://www.tickettailor.com/events/atxshortfilmshowcase/819561
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Short Film Showcase
+DTSTART;TZID=America/Chicago:20270510T200000
+DTEND;TZID=America/Chicago:20270510T220000
+DTSTAMP:20261226T054503Z
+UID:atx-short-film-showcase-2027-05-10@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:showcase
+DESCRIPTION:$12 online in advance\, $15 at the door.\nEnd time estimated.\
+ nDoors 7:30 PM. Seven or eight local shorts\, then a Q&A with the filmmak
+ ers.\nSource: FilmFreeway and Ticket Tailor pages\, read 2026-12-26\nhttp
+ s://www.tickettailor.com/events/atxshortfilmshowcase/819561
+LAST-MODIFIED:20261226T054503Z
+LOCATION:29th Street Ballroom\, 2906 Fruth St\, Austin\, TX
+URL:https://www.tickettailor.com/events/atxshortfilmshowcase/819561
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:KidFilm Family Festival
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270118
+DTSTAMP:20261226T054503Z
+UID:kidfilm-family-festival-2027-01-16@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: North Texas Film Alliance 
+ festival list (checked there Nov 13)\, read 2026-12-26\nhttps://www.north
+ texasfilmalliance.com/film-festivals-dallas
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Angelika Film Center\, Dallas\, TX
+TRANSP:TRANSPARENT
+URL:https://www.northtexasfilmalliance.com/film-festivals-dallas
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Denton Black Film Festival
+DTSTART;VALUE=DATE:20270127
+DTEND;VALUE=DATE:20270201
+DTSTAMP:20261226T054503Z
+UID:denton-black-film-festival-2027-01-27@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nIn person dates. Virtual runs Janu
+ ary 31 to February 7.\nSource: dentonbff.com\, read 2026-12-26\nhttps://d
+ entonbff.com/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Denton\, TX
+TRANSP:TRANSPARENT
+URL:https://dentonbff.com/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin Revolution Film Festival
+DTSTART;VALUE=DATE:20270128
+DTEND;VALUE=DATE:20270131
+DTSTAMP:20261226T054503Z
+UID:austin-revolution-film-festival-2027-01-28@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: Visit Austin festival guid
+ e\, read 2026-12-26\nhttps://www.austintexas.org/austin-insider-blog/blog
+ /post/fall-winter-film-festivals-in-austin/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Holiday Inn Austin Midtown and local venues\, Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://www.austintexas.org/austin-insider-blog/blog/post/fall-winter-
+ film-festivals-in-austin/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Dead Weird Film Fest
+DTSTART;VALUE=DATE:20270227
+DTEND;VALUE=DATE:20270228
+DTSTAMP:20261226T054503Z
+UID:dead-weird-film-fest-2027-02-27@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: Festival page and Visit Au
+ stin festival guide\, read 2026-12-26\nhttps://www.austinfilmseries.com/d
+ ead-weird-film-fest
+LAST-MODIFIED:20261226T054503Z
+LOCATION:AFS Cinema\, 6406 N I-35 Suite 3100\, Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://www.austinfilmseries.com/dead-weird-film-fest
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Thin Line Fest
+DTSTART;VALUE=DATE:20270310
+DTEND;VALUE=DATE:20270315
+DTSTAMP:20261226T054503Z
+UID:thin-line-fest-2027-03-10@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: FilmFreeway page\, read 20
+ 26-12-26\nhttps://filmfreeway.com/ThinLine
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Campus Theatre and Texas Fine Arts Theater\, Denton\, TX
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/ThinLine
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:SXSW Film & TV Festival
+DTSTART;VALUE=DATE:20270315
+DTEND;VALUE=DATE:20270322
+DTSTAMP:20261226T054503Z
+UID:sxsw-film-and-tv-festival-2027-03-15@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: sxsw.com\, read 2026-12-26
+ \nhttps://www.sxsw.com/festivals/film/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://www.sxsw.com/festivals/film/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:USA Film Festival
+DTSTART;VALUE=DATE:20270421
+DTEND;VALUE=DATE:20270426
+DTSTAMP:20261226T054503Z
+UID:usa-film-festival-2027-04-21@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nDates as listed by the North Texas
+  Film Alliance.\nSource: North Texas Film Alliance festival list (checked
+  there Nov 13)\, read 2026-12-26\nhttps://filmfreeway.com/USAFilmFestival
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Dallas\, TX
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/USAFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Dallas International Film Festival
+DTSTART;VALUE=DATE:20270422
+DTEND;VALUE=DATE:20270430
+DTSTAMP:20261226T054503Z
+UID:dallas-international-film-festival-2027-04-22@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nDates as listed by the North Texas
+  Film Alliance.\nSource: North Texas Film Alliance festival list (checked
+  there Nov 13)\, read 2026-12-26\nhttps://filmfreeway.com/DallasInternati
+ onalFilmFestival
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Dallas\, TX
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/DallasInternationalFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Cine Las Americas International Film Festival
+DTSTART;VALUE=DATE:20270520
+DTEND;VALUE=DATE:20270524
+DTSTAMP:20261226T054503Z
+UID:cine-las-americas-international-film-festival-2027-05-20@randomstoryte
+ lling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: Texas Film Commission call
+  for entries\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entrie
+ s/29th-cine-las-americas-international-film-festival-claiff29
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/29th-cine-las-americas-inte
+ rnational-film-festival-claiff29
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX TV Festival
+DTSTART;VALUE=DATE:20270603
+DTEND;VALUE=DATE:20270607
+DTSTAMP:20261226T054503Z
+UID:atx-tv-festival-2027-06-03@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSeason 16.\nSource: atxfestival.co
+ m\, read 2026-12-26\nhttps://atxfestival.com/pitch
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://atxfestival.com/pitch
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Waco Independent Film Festival
+DTSTART;VALUE=DATE:20270715
+DTEND;VALUE=DATE:20270719
+DTSTAMP:20261226T054503Z
+UID:waco-independent-film-festival-2027-07-15@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: Texas Film Commission call
+  for entries\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entrie
+ s/waco-independent-film-festival
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Waco\, TX
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/waco-independent-film-festi
+ val
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Abilene Frontier Film Festival
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271003
+DTSTAMP:20261226T054503Z
+UID:abilene-frontier-film-festival-2027-10-01@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: Texas Film Commission call
+  for entries\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entrie
+ s/abilene-frontier-film-festival-26
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Frontier Texas\, 625 N 1st St\, Abilene\, TX
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/abilene-frontier-film-festi
+ val-26
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Austin Film Festival and Writers Conference
+DTSTART;VALUE=DATE:20271014
+DTEND;VALUE=DATE:20271022
+DTSTAMP:20261226T054503Z
+UID:austin-film-festival-and-writers-conference-2027-10-14@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Badges from $135\, film pass $54\, until prices rise January 1
+ \, 2027.\nSource: austinfilmfestival.com badge page\, read 2026-12-26\nht
+ tps://austinfilmfestival.com/shop/badges-and-film-passes-info/
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Austin\, TX
+TRANSP:TRANSPARENT
+URL:https://austinfilmfestival.com/shop/badges-and-film-passes-info/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Austin Film Festival badges\, before prices rise
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+DTSTAMP:20261226T054503Z
+UID:deadline-austin-film-festival-badges-before-prices-rise-2026-12-31@ran
+ domstorytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Producers $585\, Conference $360\, Weekend $265\, Lone Star $1
+ 35.\nSource: austinfilmfestival.com badge page\, read 2026-12-26\nhttps:/
+ /austinfilmfestival.com/shop/badges-and-film-passes-info/
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://austinfilmfestival.com/shop/badges-and-film-passes-info/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Texas Greenlight Screenwriting Competition\, regular
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+DTSTAMP:20261226T054503Z
+UID:deadline-texas-greenlight-screenwriting-competition-regular-2026-12-31
+ @randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/texas-gre
+ enlight-screenwriting-competition
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/texas-greenlight-screenwrit
+ ing-competition
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Texas Greenlight Screenwriting Competition\, late
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+DTSTAMP:20261226T054503Z
+UID:deadline-texas-greenlight-screenwriting-competition-late-2027-01-31@ra
+ ndomstorytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/texas-gre
+ enlight-screenwriting-competition
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/texas-greenlight-screenwrit
+ ing-competition
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Third Coast Action Fest\, Dallas\, late
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+DTSTAMP:20261226T054503Z
+UID:deadline-third-coast-action-fest-dallas-late-2027-01-01@randomstorytel
+ ling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/third-coa
+ st-action-fest
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/third-coast-action-fest
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Third Coast Action Fest\, Dallas\, extended
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+DTSTAMP:20261226T054503Z
+UID:deadline-third-coast-action-fest-dallas-extended-2027-02-01@randomstor
+ ytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/third-coa
+ st-action-fest
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/third-coast-action-fest
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: USA Film Festival\, Dallas\, late
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270102
+DTSTAMP:20261226T054503Z
+UID:deadline-usa-film-festival-dallas-late-2027-01-01@randomstorytelling.c
+ om
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: North Texas Film Alliance festival li
+ st (checked there Nov 13)\, read 2026-12-26\nhttps://filmfreeway.com/USAF
+ ilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/USAFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: USA Film Festival\, Dallas\, extended
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+DTSTAMP:20261226T054503Z
+UID:deadline-usa-film-festival-dallas-extended-2027-02-01@randomstorytelli
+ ng.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: North Texas Film Alliance festival li
+ st (checked there Nov 13)\, read 2026-12-26\nhttps://filmfreeway.com/USAF
+ ilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/USAFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Dallas International Film Festival\, regular
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+DTSTAMP:20261226T054503Z
+UID:deadline-dallas-international-film-festival-regular-2027-01-15@randoms
+ torytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: North Texas Film Alliance festival li
+ st (checked there Nov 13)\, read 2026-12-26\nhttps://filmfreeway.com/Dall
+ asInternationalFilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/DallasInternationalFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Dallas International Film Festival\, late
+DTSTART;VALUE=DATE:20270205
+DTEND;VALUE=DATE:20270206
+DTSTAMP:20261226T054503Z
+UID:deadline-dallas-international-film-festival-late-2027-02-05@randomstor
+ ytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: North Texas Film Alliance festival li
+ st (checked there Nov 13)\, read 2026-12-26\nhttps://filmfreeway.com/Dall
+ asInternationalFilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/DallasInternationalFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Dallas International Film Festival\, final
+DTSTART;VALUE=DATE:20270217
+DTEND;VALUE=DATE:20270218
+DTSTAMP:20261226T054503Z
+UID:deadline-dallas-international-film-festival-final-2027-02-17@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: North Texas Film Alliance festival li
+ st (checked there Nov 13)\, read 2026-12-26\nhttps://filmfreeway.com/Dall
+ asInternationalFilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/DallasInternationalFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Thin Line Fest\, Denton\, extended
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+DTSTAMP:20261226T054503Z
+UID:deadline-thin-line-fest-denton-extended-2027-01-15@randomstorytelling.
+ com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Doc features $70\, doc shorts $50\, music videos $20. Students
+  half price.\nSource: FilmFreeway page\, read 2026-12-26\nhttps://filmfre
+ eway.com/ThinLine
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/ThinLine
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: WorldFest Houston\, extended
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+DTSTAMP:20261226T054503Z
+UID:deadline-worldfest-houston-extended-2027-01-15@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/worldfest
+ -houston-international-film-festival-2026
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/worldfest-houston-internati
+ onal-film-festival-2026
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Waco Independent Film Festival\, late
+DTSTART;VALUE=DATE:20270124
+DTEND;VALUE=DATE:20270125
+DTSTAMP:20261226T054503Z
+UID:deadline-waco-independent-film-festival-late-2027-01-24@randomstorytel
+ ling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/waco-inde
+ pendent-film-festival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/waco-independent-film-festi
+ val
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Waco Independent Film Festival\, extended
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+DTSTAMP:20261226T054503Z
+UID:deadline-waco-independent-film-festival-extended-2027-03-07@randomstor
+ ytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/waco-inde
+ pendent-film-festival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/waco-independent-film-festi
+ val
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Cine Las Americas\, Austin\, late
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+DTSTAMP:20261226T054503Z
+UID:deadline-cine-las-americas-austin-late-2027-01-31@randomstorytelling.c
+ om
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/29th-cine
+ -las-americas-international-film-festival-claiff29
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/29th-cine-las-americas-inte
+ rnational-film-festival-claiff29
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Texas Documentary Film Festival\, early
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+DTSTAMP:20261226T054503Z
+UID:deadline-texas-documentary-film-festival-early-2027-01-31@randomstoryt
+ elling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Shorts $60\, micro films $35\, features $100.\nFestival Nov 6\
+ , 2027\, Austin.\nSource: FilmFreeway page\, read 2026-12-26\nhttps://fil
+ mfreeway.com/TexasDocumentaryFilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/TexasDocumentaryFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Texas Documentary Film Festival\, regular
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+DTSTAMP:20261226T054503Z
+UID:deadline-texas-documentary-film-festival-regular-2027-02-28@randomstor
+ ytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Shorts $60\, micro films $35\, features $100.\nFestival Nov 6\
+ , 2027\, Austin.\nSource: FilmFreeway page\, read 2026-12-26\nhttps://fil
+ mfreeway.com/TexasDocumentaryFilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/TexasDocumentaryFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Texas Documentary Film Festival\, April
+DTSTART;VALUE=DATE:20270430
+DTEND;VALUE=DATE:20270501
+DTSTAMP:20261226T054503Z
+UID:deadline-texas-documentary-film-festival-april-2027-04-30@randomstoryt
+ elling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Shorts $60\, micro films $35\, features $100.\nFestival Nov 6\
+ , 2027\, Austin.\nSource: FilmFreeway page\, read 2026-12-26\nhttps://fil
+ mfreeway.com/TexasDocumentaryFilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/TexasDocumentaryFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Texas Documentary Film Festival\, final
+DTSTART;VALUE=DATE:20270630
+DTEND;VALUE=DATE:20270701
+DTSTAMP:20261226T054503Z
+UID:deadline-texas-documentary-film-festival-final-2027-06-30@randomstoryt
+ elling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Shorts $60\, micro films $35\, features $100.\nFestival Nov 6\
+ , 2027\, Austin.\nSource: FilmFreeway page\, read 2026-12-26\nhttps://fil
+ mfreeway.com/TexasDocumentaryFilmFestival
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/TexasDocumentaryFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: ATX Short Film Showcase\, spring regular
+DTSTART;VALUE=DATE:20270131
+DTEND;VALUE=DATE:20270201
+DTSTAMP:20261226T054503Z
+UID:deadline-atx-short-film-showcase-spring-regular-2027-01-31@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:$37\, students $25.\nSource: FilmFreeway page\, read 2026-12-2
+ 6\nhttps://filmfreeway.com/ATXShortFilmShowcase
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/ATXShortFilmShowcase
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: ATX Short Film Showcase\, summer early bird
+DTSTART;VALUE=DATE:20270228
+DTEND;VALUE=DATE:20270301
+DTSTAMP:20261226T054503Z
+UID:deadline-atx-short-film-showcase-summer-early-bird-2027-02-28@randomst
+ orytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:$35\, students $24.\nSource: FilmFreeway page\, read 2026-12-2
+ 6\nhttps://filmfreeway.com/ATXShortFilmShowcase
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/ATXShortFilmShowcase
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: ATX Short Film Showcase\, summer regular
+DTSTART;VALUE=DATE:20270403
+DTEND;VALUE=DATE:20270404
+DTSTAMP:20261226T054503Z
+UID:deadline-atx-short-film-showcase-summer-regular-2027-04-03@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:$37\, students $25.\nSource: FilmFreeway page\, read 2026-12-2
+ 6\nhttps://filmfreeway.com/ATXShortFilmShowcase
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/ATXShortFilmShowcase
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: ATX Short Film Showcase\, summer final
+DTSTART;VALUE=DATE:20270508
+DTEND;VALUE=DATE:20270509
+DTSTAMP:20261226T054503Z
+UID:deadline-atx-short-film-showcase-summer-final-2027-05-08@randomstoryte
+ lling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:$38\, students $26.\nSource: FilmFreeway page\, read 2026-12-2
+ 6\nhttps://filmfreeway.com/ATXShortFilmShowcase
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/ATXShortFilmShowcase
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Abilene Frontier Film Festival\, regular
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+DTSTAMP:20261226T054503Z
+UID:deadline-abilene-frontier-film-festival-regular-2027-02-01@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/abilene-f
+ rontier-film-festival-26
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/abilene-frontier-film-festi
+ val-26
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Abilene Frontier Film Festival\, late
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+DTSTAMP:20261226T054503Z
+UID:deadline-abilene-frontier-film-festival-late-2027-04-01@randomstorytel
+ ling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/abilene-f
+ rontier-film-festival-26
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/abilene-frontier-film-festi
+ val-26
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: Abilene Frontier Film Festival\, extended
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+DTSTAMP:20261226T054503Z
+UID:deadline-abilene-frontier-film-festival-extended-2027-06-01@randomstor
+ ytelling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/abilene-f
+ rontier-film-festival-26
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/abilene-frontier-film-festi
+ val-26
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: GTX Film Festival\, Georgetown\, early
+DTSTART;VALUE=DATE:20270307
+DTEND;VALUE=DATE:20270308
+DTSTAMP:20261226T054503Z
+UID:deadline-gtx-film-festival-georgetown-early-2027-03-07@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/gtx-film-
+ festival-2027
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/gtx-film-festival-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: GTX Film Festival\, Georgetown\, regular
+DTSTART;VALUE=DATE:20270509
+DTEND;VALUE=DATE:20270510
+DTSTAMP:20261226T054503Z
+UID:deadline-gtx-film-festival-georgetown-regular-2027-05-09@randomstoryte
+ lling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/gtx-film-
+ festival-2027
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/gtx-film-festival-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Deadline: GTX Film Festival\, Georgetown\, extended
+DTSTART;VALUE=DATE:20270620
+DTEND;VALUE=DATE:20270621
+DTSTAMP:20261226T054503Z
+UID:deadline-gtx-film-festival-georgetown-extended-2027-06-20@randomstoryt
+ elling.com
+SEQUENCE:0
+CATEGORIES:deadline
+DESCRIPTION:Fee not listed.\nSource: Texas Film Commission call for entrie
+ s\, read 2026-12-26\nhttps://gov.texas.gov/film/hotline-entries/gtx-film-
+ festival-2027
+LAST-MODIFIED:20261226T054503Z
+TRANSP:TRANSPARENT
+URL:https://gov.texas.gov/film/hotline-entries/gtx-film-festival-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:Texas Documentary Film Festival
+DTSTART;VALUE=DATE:20271106
+DTEND;VALUE=DATE:20271107
+DTSTAMP:20261226T054503Z
+UID:texas-documentary-film-festival-2027-11-06@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:festival
+DESCRIPTION:Time and price not listed.\nSource: FilmFreeway page\, read 20
+ 26-12-26\nhttps://filmfreeway.com/TexasDocumentaryFilmFestival
+LAST-MODIFIED:20261226T054503Z
+LOCATION:Southwest Theaters Lake Creek 7\, 13729 Research Blvd\, Austin\, 
+ TX
+TRANSP:TRANSPARENT
+URL:https://filmfreeway.com/TexasDocumentaryFilmFestival
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Groundwork with Elena
+DTSTART;TZID=America/Chicago:20270112T183000
+DTEND;TZID=America/Chicago:20270112T213000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-groundwork-with-elena-2027-01-12@randomstorytelling
+ .com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-groundwork-with-elena-1-
+ 12-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-groundwork-with-elena-
+ 1-12-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Accent Modification with Katie
+DTSTART;TZID=America/Chicago:20270113T180000
+DTEND;TZID=America/Chicago:20270113T200000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-accent-modification-with-katie-2027-01-13@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$170\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/accent-modification-with-katie-
+ wednesdays-1-13-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:Online
+URL:https://tickets.cre8iveoutlet.org/events/accent-modification-with-kati
+ e-wednesdays-1-13-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Improv for Actors with Sims
+DTSTART;TZID=America/Chicago:20270113T190000
+DTEND;TZID=America/Chicago:20270113T210000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-improv-for-actors-with-sims-2027-01-13@randomstoryt
+ elling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$170\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/improv-for-actors-with-sims-wed
+ nesdays-1-13-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/improv-for-actors-with-sims-w
+ ednesdays-1-13-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: On Camera I with Jacqui
+DTSTART;TZID=America/Chicago:20270114T183000
+DTEND;TZID=America/Chicago:20270114T213000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-on-camera-i-with-jacqui-2027-01-14@randomstorytelli
+ ng.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\nFirst session. 7 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-on-camera-i-with-indiia-
+ thursdays-1-14-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-on-camera-i-with-indii
+ a-thursdays-1-14-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Voiceover I with Rosanna
+DTSTART;TZID=America/Chicago:20270114T183000
+DTEND;TZID=America/Chicago:20270114T210000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-voiceover-i-with-rosanna-2027-01-14@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$210\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/voiceover-i-with-rosanna-thursd
+ ays-1-14-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:Online
+URL:https://tickets.cre8iveoutlet.org/events/voiceover-i-with-rosanna-thur
+ sdays-1-14-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Explorations II with Kathryn
+DTSTART;TZID=America/Chicago:20270114T183000
+DTEND;TZID=America/Chicago:20270114T213000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-explorations-ii-with-kathryn-2027-01-14@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$330\, fees included.\nFirst session. 8 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-explorations-ii-with-kat
+ hryn-fridays-1-14-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:Grotto 101\, 2605 Jones Rd\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-explorations-ii-with-k
+ athryn-fridays-1-14-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Fundamentals with Kathryn
+DTSTART;TZID=America/Chicago:20270115T093000
+DTEND;TZID=America/Chicago:20270115T123000
+RRULE:FREQ=WEEKLY;UNTIL=20270220T055959Z
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-fundamentals-with-kathryn-2027-01-15@randomstorytel
+ ling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\n6 weeks.\nSource: ATX Actor's School ti
+ cket page\, read 2026-12-26\nhttps://tickets.cre8iveoutlet.org/events/act
+ ing-explorations-i-with-kathryn-fridays-1-15-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:The Sanctuary at Central Christian Church\, 1110 Guadalupe St\, A
+ ustin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-explorations-i-with-ka
+ thryn-fridays-1-15-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: On Camera I with Sims
+DTSTART;TZID=America/Chicago:20270115T100000
+DTEND;TZID=America/Chicago:20270115T130000
+RRULE:FREQ=WEEKLY;UNTIL=20270227T055959Z
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-on-camera-i-with-sims-2027-01-15@randomstorytelling
+ .com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\n7 weeks.\nSource: ATX Actor's School ti
+ cket page\, read 2026-12-26\nhttps://tickets.cre8iveoutlet.org/events/act
+ ing-on-camera-i-with-sims-fridays-1-15-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-on-camera-i-with-sims-
+ fridays-1-15-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Tools of the Trade with Tika
+DTSTART;TZID=America/Chicago:20270116T100000
+DTEND;TZID=America/Chicago:20270116T130000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-tools-of-the-trade-with-tika-2027-01-16@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/tools-of-the-trade-with-tika-sa
+ turdays-1-16-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:The Sanctuary at Central Christian Church\, 1110 Guadalupe St\, A
+ ustin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/tools-of-the-trade-with-tika-
+ saturdays-1-16-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Directing for Actors with Mikala
+DTSTART;TZID=America/Chicago:20270116T140000
+DTEND;TZID=America/Chicago:20270116T170000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-directing-for-actors-with-mikala-2027-01-16@randoms
+ torytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\nFirst session. 7 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/directing-for-actors-with-mikal
+ a-saturdays-1-16-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/directing-for-actors-with-mik
+ ala-saturdays-1-16-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Commercial Audition with Jacqui
+DTSTART;TZID=America/Chicago:20270117T120000
+DTEND;TZID=America/Chicago:20270117T150000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-commercial-audition-with-jacqui-2027-01-17@randomst
+ orytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/commercial-audition-with-jacqui
+ -sundays-1-17-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/commercial-audition-with-jacq
+ ui-sundays-1-17-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Fundamentals with Chris
+DTSTART;TZID=America/Chicago:20270117T160000
+DTEND;TZID=America/Chicago:20270117T190000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-fundamentals-with-chris-2027-01-17@randomstorytelli
+ ng.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-fundamentals-with-chris-
+ 6-weeks-1-17-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-fundamentals-with-chri
+ s-6-weeks-1-17-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Fundamentals with Rick
+DTSTART;TZID=America/Chicago:20270227T100000
+DTEND;TZID=America/Chicago:20270227T130000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-fundamentals-with-rick-2027-02-27@randomstorytellin
+ g.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-fundamentals-with-rick-s
+ aturdays-2-27-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:The Sanctuary at Central Christian Church\, 1110 Guadalupe St\, A
+ ustin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-fundamentals-with-rick
+ -saturdays-2-27-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: On Camera II with Mikala
+DTSTART;TZID=America/Chicago:20270301T183000
+DTEND;TZID=America/Chicago:20270301T213000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-on-camera-ii-with-mikala-2027-03-01@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\nFirst session. 7 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-on-camera-ii-with-mikala
+ -mondays-3-1-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-on-camera-ii-with-mika
+ la-mondays-3-1-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: On Camera I with Elena
+DTSTART;TZID=America/Chicago:20270302T183000
+DTEND;TZID=America/Chicago:20270302T213000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-on-camera-i-with-elena-2027-03-02@randomstorytellin
+ g.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\nFirst session. 7 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-on-camera-i-with-elena-t
+ uesdays-3-2-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-on-camera-i-with-elena
+ -tuesdays-3-2-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Explorations I with Sims
+DTSTART;TZID=America/Chicago:20270303T183000
+DTEND;TZID=America/Chicago:20270303T213000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-explorations-i-with-sims-2027-03-03@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\nFirst session. 7 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-explorations-i-with-sims
+ -wednesdays-3-3-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-explorations-i-with-si
+ ms-wednesdays-3-3-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Voiceover II\, Commercials with Rosanna
+DTSTART;TZID=America/Chicago:20270304T183000
+DTEND;TZID=America/Chicago:20270304T210000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-voiceover-ii-commercials-with-rosanna-2027-03-04@ra
+ ndomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$210\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/voiceover-i-with-rosanna-thursd
+ ays-3-4-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:Online
+URL:https://tickets.cre8iveoutlet.org/events/voiceover-i-with-rosanna-thur
+ sdays-3-4-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Voiceover I with Rosanna
+DTSTART;TZID=America/Chicago:20270305T110000
+DTEND;TZID=America/Chicago:20270305T133000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-voiceover-i-with-rosanna-2027-03-05@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$210\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/voiceover-i-with-rosanna-friday
+ s-3-5-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:Online
+URL:https://tickets.cre8iveoutlet.org/events/voiceover-i-with-rosanna-frid
+ ays-3-5-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Explorations I with Rick
+DTSTART;TZID=America/Chicago:20270307T120000
+DTEND;TZID=America/Chicago:20270307T150000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-explorations-i-with-rick-2027-03-07@randomstorytell
+ ing.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\nFirst session. 7 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-explorations-i-with-rick
+ -sundays-3-7-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-explorations-i-with-ri
+ ck-sundays-3-7-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Screenwriting for Actors with Alex
+DTSTART;TZID=America/Chicago:20270307T120000
+DTEND;TZID=America/Chicago:20270307T150000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-screenwriting-for-actors-with-alex-2027-03-07@rando
+ mstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$290\, fees included.\nFirst session. 7 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/screenwriting-for-actors-with-a
+ lex-sundays-3-7-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:The Sanctuary at Central Christian Church\, 1110 Guadalupe St\, A
+ ustin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/screenwriting-for-actors-with
+ -alex-sundays-3-7-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Teen Acting Fundamentals with Jacqui
+DTSTART;TZID=America/Chicago:20270307T160000
+DTEND;TZID=America/Chicago:20270307T183000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-teen-acting-fundamentals-with-jacqui-2027-03-07@ran
+ domstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$210\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/teen-acting-fundamentals-with-j
+ acqui-6-weeks-3-7-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/teen-acting-fundamentals-with
+ -jacqui-6-weeks-3-7-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Fundamentals with Sims
+DTSTART;TZID=America/Chicago:20270312T100000
+DTEND;TZID=America/Chicago:20270312T130000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-fundamentals-with-sims-2027-03-12@randomstorytellin
+ g.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/acting-fundamentals-with-sims-f
+ ridays-3-12-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/acting-fundamentals-with-sims
+ -fridays-3-12-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Improv for Actors with Kathryn
+DTSTART;TZID=America/Chicago:20270312T110000
+DTEND;TZID=America/Chicago:20270312T140000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-improv-for-actors-with-kathryn-2027-03-12@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/audition-for-the-stage-with-kat
+ hryn-fridays-3-12-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:The Sanctuary at Central Christian Church\, 1110 Guadalupe St\, A
+ ustin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/audition-for-the-stage-with-k
+ athryn-fridays-3-12-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Voiceover II\, Audiobooks with Cliff
+DTSTART;TZID=America/Chicago:20270324T183000
+DTEND;TZID=America/Chicago:20270324T210000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-voiceover-ii-audiobooks-with-cliff-2027-03-24@rando
+ mstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$210\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/voiceover-ii-audiobooks-with-cl
+ iff-wednesdays-3-24-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:Online
+URL:https://tickets.cre8iveoutlet.org/events/voiceover-ii-audiobooks-with-
+ cliff-wednesdays-3-24-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Training the Speaking Voice with Linda
+DTSTART;TZID=America/Chicago:20270325T183000
+DTEND;TZID=America/Chicago:20270325T213000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-training-the-speaking-voice-with-linda-2027-03-25@r
+ andomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$210\, fees included.\nFirst session. 5 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/training-the-speaking-voice-wit
+ h-linda-thursdays-3-25-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:Grotto 101\, 2605 Jones Rd\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/training-the-speaking-voice-w
+ ith-linda-thursdays-3-25-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:ATX Actor's School: Film/TV Audition with Tika
+DTSTART;TZID=America/Chicago:20270327T100000
+DTEND;TZID=America/Chicago:20270327T130000
+DTSTAMP:20261226T054631Z
+UID:atx-actor-s-school-film-tv-audition-with-tika-2027-03-27@randomstoryte
+ lling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250\, fees included.\nFirst session. 6 weeks\; later dates ar
+ e on the page.\nSource: ATX Actor's School ticket page\, read 2026-12-26\
+ nhttps://tickets.cre8iveoutlet.org/events/filmtv-audition-with-tika-satur
+ days-3-27-2027
+LAST-MODIFIED:20261226T054631Z
+LOCATION:ATX Actor's School\, 8711 Burnet Rd\, Studio A11\, Austin\, TX
+URL:https://tickets.cre8iveoutlet.org/events/filmtv-audition-with-tika-sat
+ urdays-3-27-2027
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:DuPuy Acting Studio: Beginning Acting for Adults
+DTSTART;TZID=America/Chicago:20270119T183000
+DTEND;TZID=America/Chicago:20270119T210000
+RRULE:FREQ=WEEKLY;UNTIL=20270224T055959Z
+DTSTAMP:20261226T054631Z
+UID:dupuy-acting-studio-beginning-acting-for-adults-2027-01-19@randomstory
+ telling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$250.\nSix Tuesdays.\nSource: dupuyactingstudio.com\, read 202
+ 6-12-26\nhttps://dupuyactingstudio.com/product/fundamentals/
+LAST-MODIFIED:20261226T054631Z
+LOCATION:South Austin\, Austin\, TX
+URL:https://dupuyactingstudio.com/product/fundamentals/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:DuPuy Acting Studio: Intermediate Acting\, The Texas Screen Actor
+DTSTART;TZID=America/Chicago:20270110T163000
+DTEND;TZID=America/Chicago:20270110T193000
+RRULE:FREQ=WEEKLY;UNTIL=20270208T055959Z
+EXDATE;TZID=America/Chicago:20270117T163000
+DTSTAMP:20261226T054631Z
+UID:dupuy-acting-studio-intermediate-acting-the-texas-screen-actor-2027-01
+ -10@randomstorytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$225.\nFour Sundays\, no class January 17.\nSource: dupuyactin
+ gstudio.com\, read 2026-12-26\nhttps://dupuyactingstudio.com/product/acto
+ rscraft/
+LAST-MODIFIED:20261226T054631Z
+LOCATION:South Austin\, Austin\, TX
+URL:https://dupuyactingstudio.com/product/actorscraft/
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:DuPuy Acting Studio: Professional Acting for Teens
+DTSTART;TZID=America/Chicago:20270110T133000
+DTEND;TZID=America/Chicago:20270110T160000
+RRULE:FREQ=WEEKLY;UNTIL=20270201T055959Z
+DTSTAMP:20261226T054631Z
+UID:dupuy-acting-studio-professional-acting-for-teens-2027-01-10@randomsto
+ rytelling.com
+SEQUENCE:0
+CATEGORIES:class
+DESCRIPTION:$215.\nAges 13 to 17. Four Sundays.\nSource: dupuyactingstudio
+ .com\, read 2026-12-26\nhttps://dupuyactingstudio.com/product/professiona
+ l-acting-for-teens/
+LAST-MODIFIED:20261226T054631Z
+LOCATION:South Austin\, Austin\, TX
+URL:https://dupuyactingstudio.com/product/professional-acting-for-teens/
 END:VEVENT
 END:VCALENDAR
