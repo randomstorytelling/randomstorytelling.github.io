@@ -1,13 +1,13 @@
 // app.js — Swish orchestrator: camera, recording, analysis, review, progress, drills.
-import * as pose from "./pose.js";
-import { LM } from "./pose.js";
-import { analyzeShot } from "./analyze.js";
-import * as store from "./store.js";
-import { drillsByStage, getDrill } from "./drills.js";
-import { coachLine, enhanceCoach, speak } from "./ai.js";
-import { PERSONAS, getPersona, coachCue, PRINCIPLES, LINEAGE } from "./coaches.js";
+import * as pose from "./pose.js?v=11";
+import { LM } from "./pose.js?v=11";
+import { analyzeShot } from "./analyze.js?v=11";
+import * as store from "./store.js?v=11";
+import { drillsByStage, getDrill } from "./drills.js?v=11";
+import { coachLine, speak, primeVoice } from "./ai.js?v=11";
+import { PERSONAS, getPersona, coachCue, PRINCIPLES, LINEAGE } from "./coaches.js?v=11";
 import { PLANS, TRIAL_DAYS, entitlement, keyLooksValid, formatKey, buyHref, SALES_EMAIL, BOOK_A_CALL,
-         redeem as redeemKey, refresh as refreshLicense } from "./billing.js";
+         redeem as redeemKey, refresh as refreshLicense } from "./billing.js?v=11";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -71,6 +71,8 @@ const el = {
   saveSessionBtn: $("#saveSessionBtn"),
   // progress
   statRow: $("#statRow"),
+  oneFix: $("#oneFix"),
+  verdict: $("#verdict"),
   trendChart: $("#trendChart"),
   historyList: $("#historyList"),
   progressSub: $("#progressSub"),
@@ -89,8 +91,19 @@ const el = {
   setSeat: $("#setSeat"),
   coachBlurb: $("#coachBlurb"),
   toast: $("#toast"),
+  drillChip: $("#drillChip"),
+  drillName: $("#drillName"),
+  setCode: $("#setCode"),
+  setCodeField: $("#setCodeField"),
   // seats + roster (v2)
   whoChip: $("#whoChip"),
+  stage: $(".camera-stage"),
+  guideSheet: $("#guideSheet"),
+  autoBtn: $("#autoBtn"),
+  dropShotBtn: $("#dropShotBtn"),
+  guideAgain: $("#guideAgain"),
+  nextShot: $("#nextShot"),
+  nextShotText: $("#nextShotText"),
   whoName: $("#whoName"),
   tabRoster: $("#tabRoster"),
   rosterSub: $("#rosterSub"),
@@ -128,15 +141,21 @@ const el = {
 function switchView(name) {
   el.views.forEach(v => v.hidden = v.dataset.view !== name);
   el.tabs.forEach(t => t.classList.toggle("active", t.dataset.view === name));
-  if (name === "shoot" && state.stream && !state.recording) { el.liveHud.hidden = false; startLiveTracking(); }
-  else if (name !== "shoot") stopLiveTracking();
+  if (name === "shoot") {
+    if (state.stream && !state.recording) { el.liveHud.hidden = state.analyzing; startLiveTracking(); }
+    else if (state.cameraWasOn) relightCamera();      // it was on when the app was left from another tab
+  } else {
+    if (state.recording) { state.dropClip = true; stopRecord(); toast("Recording stopped because you left the Shoot tab."); }
+    stopLiveTracking();
+  }
+  if (name !== "analysis") el.reviewVideo.pause();
   if (name === "progress") renderProgress();
   if (name === "roster") renderRoster();
   if (name === "drills") renderDrills();
   if (name === "analysis" && state.report) drawReviewAt(el.reviewVideo.currentTime || 0);
 }
-el.tabs.forEach(t => t.addEventListener("click", () => switchView(t.dataset.view)));
-$$("[data-goto]").forEach(b => b.addEventListener("click", () => switchView(b.dataset.goto)));
+el.tabs.forEach(t => t.addEventListener("click", () => { stopAuto(); switchView(t.dataset.view); }));
+$$("[data-goto]").forEach(b => b.addEventListener("click", () => { stopAuto(); switchView(b.dataset.goto); }));
 
 /* ----------------- toast ----------------- */
 let toastT;
@@ -162,7 +181,122 @@ async function enableCamera() {
   await warmPose();
   startLiveTracking();
 }
-el.enableCamBtn.addEventListener("click", enableCamera);
+
+/* ----------------- hands free -----------------
+   The phone leans on a wall at floor level, screen out, front camera on, and the
+   player stands about ten feet away. Nobody can tap from there, so Swish talks
+   the player into place, records by itself, says the score, and gets ready again. */
+const SESSION = 10;
+const SAY = {
+  find: "Step into the picture.",
+  back: "Step back until I can see your feet.",
+  head: "Step back so I can see your head.",
+  room: "One more step back, so your hands fit when you shoot.",
+  turn: "Turn sideways, shooting arm toward the phone.",
+  set:  "Got you. Shoot when you're ready.",
+  still: "Still watching. Shoot when you're ready.",
+  lost: "I lost you. Step back into the picture.",
+  load: "Getting ready. The first time takes a little while.",
+  wait: "Still getting ready.",
+  signal: "The signal is weak, so I am still getting ready.",
+  pause: "I will stop here. Tap Hands free on the phone to go again.",
+};
+const auto = { on: false, shots: 0, empty: 0, step: "", since: 0, saidAt: 0, timer: 0, greet: "set", seenAt: 0, jump: 0 };
+
+function openGuide() { el.guideSheet.hidden = false; }
+el.enableCamBtn.addEventListener("click", () => {
+  if (state.settings.guideSeen) { primeVoice(); startHandsFree(); } else openGuide();
+});
+el.guideAgain.addEventListener("click", openGuide);
+el.guideSheet.addEventListener("click", (e) => { if (e.target === el.guideSheet) el.guideSheet.hidden = true; });
+function closeGuide() {
+  el.guideSheet.hidden = true; el.guideAgain.hidden = false;
+  state.settings = store.setSettings({ guideSeen: true });
+}
+$("#guideStart").addEventListener("click", () => { primeVoice(); closeGuide(); startHandsFree(); });
+$("#guideOther").addEventListener("click", () => { closeGuide(); stopAuto(); state.facing = "environment"; enableCamera(); });
+
+async function startHandsFree() {
+  state.facing = "user";
+  clearTimeout(auto.jump);
+  Object.assign(auto, { on: true, shots: 0, empty: 0, step: "", since: 0, saidAt: 0, said: "", greet: "set" });
+  el.stage.classList.add("auto");
+  if (!state.poseWarm) sayLoading();
+  clearInterval(auto.loading);           // on a clock of its own: nothing draws while the coach downloads
+  auto.loading = setInterval(() => {
+    if (!auto.on || state.poseWarm) { clearInterval(auto.loading); return; }
+    if (performance.now() - auto.saidAt > 12000) { auto.saidAt = performance.now(); speak(state.poseError ? SAY.signal : SAY.wait); }
+  }, 1000);
+  await enableCamera();
+  if (!state.stream) stopAuto();
+}
+// nobody can see a small "loading" line from ten feet, so the wait is spoken too
+function sayLoading() {
+  auto.saidAt = performance.now(); auto.said = "load"; speak(SAY.load);
+}
+function pauseAuto() {
+  stopAuto(); speak(SAY.pause); toast("Hands free is paused. Tap Hands free to go again.", 5000);
+}
+el.autoBtn.addEventListener("click", () => {
+  if (state.analyzing) { toast("Still reading your last shot. One second."); return; }
+  if (state.recording) { state.dropClip = true; stopRecord(); }
+  primeVoice(); startHandsFree();
+});
+function stopAuto() {
+  clearInterval(auto.timer);
+  clearTimeout(auto.jump);
+  el.nextShot.hidden = true;
+  if (!auto.on) return;
+  auto.on = false;
+  el.stage.classList.remove("auto");
+  if (state.recording) { state.dropClip = true; stopRecord(); }
+}
+// Each frame: where is the player, and what should they hear next?
+function coach(step) {
+  const now = performance.now();
+  if (step !== auto.step) { auto.step = step; auto.since = now; }
+  const held = now - auto.since;
+  setLiveStatus(step === "set" ? "ok" : step === "find" ? "searching" : "warn", SAY[step].replace(/\.$/, ""));
+  // steady for a beat before speaking, and never repeat faster than a person can move
+  if (step !== "set" && held > 900 && (now - auto.saidAt > 6000 || auto.said !== step) && now - auto.saidAt > 2600) {
+    auto.saidAt = now; auto.said = step; speak(SAY[step]);
+  }
+  if (step === "find" && held > 60000) { pauseAuto(); return; }        // a minute with nobody there
+  if (step === "set" && held > 1200 && !state.recording && !state.analyzing && !state.clipDue) {
+    auto.said = "set"; auto.saidAt = now;
+    if (auto.greet) speak(SAY[auto.greet]);
+    auto.greet = ""; auto.seenAt = now;
+    toggleRecord();
+    if (state.recording) el.poseStatus.textContent = "Shoot when you're ready";
+  }
+}
+// After a score: a few seconds to hear it, then straight back for the next one.
+function queueNextShot() {
+  auto.shots++; auto.empty = 0; auto.step = ""; auto.greet = "set";
+  if (auto.shots >= SESSION) {
+    stopAuto();
+    // only if they are still standing there looking at the score
+    auto.jump = setTimeout(() => {
+      if ($('[data-view="analysis"]').hidden || document.hidden) return;
+      switchView("progress"); speak("That's ten. " + $("h3", el.verdict).textContent + ".");
+    }, 6000);
+    return;
+  }
+  let left = 8;
+  const show = () => { el.nextShotText.textContent = `Shot ${auto.shots} of ${SESSION} done. Next one in ${left}`; };
+  show(); el.nextShot.hidden = false;
+  clearInterval(auto.timer);
+  auto.timer = setInterval(() => {
+    if (--left > 0) { show(); return; }
+    clearInterval(auto.timer); el.nextShot.hidden = true; switchView("shoot");
+  }, 1000);
+}
+el.nextShot.addEventListener("click", stopAuto);
+
+// a propped phone must not fall asleep between shots
+async function keepAwake() {
+  try { state.wake = await navigator.wakeLock?.request("screen"); } catch {}
+}
 
 // Find the back ultrawide lens by label (iOS: "Back Ultra Wide Camera"; some
 // Androids expose "ultra"/"wide" in the label). Labels only exist after a grant.
@@ -201,7 +335,7 @@ async function startStream() {
     try { stream = await tryGet({ facingMode: { ideal: state.facing } }); }   // no size hints at all
     catch (e2) {
       console.warn(e2);
-      toast("Camera needs permission. Enable it for this site in your browser settings.");
+      toast("Swish cannot see your camera. Allow it in your browser settings, or use a video you already have.");
       return false;
     }
   }
@@ -236,6 +370,9 @@ async function startStream() {
   }
 
   state.stream = stream;
+  stream.getVideoTracks()[0]?.addEventListener("ended", () => cameraLost(stream));   // only when something else ends it, not our own stop
+  keepAwake();
+  el.stage.classList.toggle("mirror", state.facing === "user");   // a screen you face should act like a mirror
   el.camFeed.srcObject = state.stream;
   el.camFeed.muted = true; el.camFeed.playsInline = true;
   try { await el.camFeed.play(); } catch {}
@@ -245,9 +382,11 @@ el.zoomBtn?.addEventListener("click", async () => {
   if (state.recording || !state.stream) return;
   state.wide = !state.wide;
   await startStream();
-  toast(state.wide ? "0.5× wide — fits more of you in frame" : "1× lens", 1600);
+  toast(state.wide ? "0.5× wide, fits more of you" : "1× lens", 1600);
 });
 function stopStream() {
+  try { state.wake?.release(); } catch {}
+  state.wake = null;
   if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
 }
 el.flipCamBtn.addEventListener("click", async () => {
@@ -256,19 +395,40 @@ el.flipCamBtn.addEventListener("click", async () => {
   await startStream();
 });
 
+// The first load is about 10 MB. On a bad signal it can stall without failing, so
+// give up waiting after 45 seconds and say so, instead of a bar that never moves.
+function loadCoach() {
+  let timer;
+  return Promise.race([
+    pose.initPose({ runningMode: "VIDEO", model: state.settings.model }),
+    new Promise((_, no) => { timer = setTimeout(() => no(new Error("slow")), 45000); }),
+  ]).finally(() => clearTimeout(timer));
+}
+
 async function warmPose() {
   if (state.poseWarm) return true;
+  clearTimeout(state.warmRetry);
+  state.poseError = false;
   try {
     el.poseStatus.textContent = "loading coach…";
-    await pose.initPose({ runningMode: "VIDEO", model: state.settings.model });
+    await loadCoach();
     state.poseWarm = true;
     el.poseStatus.textContent = "ready";
     return true;
   } catch (e) {
     console.warn("pose warm failed", e);
-    setLiveStatus("warn", "Couldn't load the coach — check your connection, then reopen.");
+    state.poseError = true;
+    setLiveStatus("warn", "Weak signal, so the coach can't load yet. Trying again…");
+    if (state.stream) state.warmRetry = setTimeout(warmPose, 6000);
     return false;
   }
+}
+
+// Start the one-time setup early, while the player reads the guide, so the first
+// shot does not wait on it. Quiet: if it fails here, filming tries again and says so.
+function warmEarly() {
+  if (state.poseWarm) return;
+  loadCoach().then(() => { state.poseWarm = true; }).catch(() => {});
 }
 
 /* ----------------- live tracking + framing assistant ----------------- */
@@ -277,7 +437,7 @@ function setLiveStatus(cls, txt) {
   el.liveHud.className = "live-hud " + cls;
 }
 function startLiveTracking() {
-  if (state.liveRAF || !state.stream) return;
+  if (state.liveRAF || !state.stream || state.analyzing) return;
   const loop = () => {
     state.liveRAF = requestAnimationFrame(loop);
     const now = performance.now();
@@ -285,11 +445,19 @@ function startLiveTracking() {
     if (now - (state._lastDet || 0) < gap) return;
     state._lastDet = now;
     if (!state.stream || el.camFeed.readyState < 2) return;
-    let lm = null;
-    if (state.poseWarm) { try { lm = pose.detectVideo(el.camFeed, now)?.landmarks?.[0] || null; } catch {} }
-    drawSkeleton(el.overlay, el.camFeed, lm, "contain", state.liveHand);
-    if (!state.recording) updateFraming(lm);
-    else if (lm) feedShotDetector(lm);
+    let lm = null, world = null;
+    if (state.poseWarm && !pose.ready()) { state.poseWarm = false; warmPose(); }   // lost its reader: build a new one, or it would look for them forever
+    if (state.poseWarm) { try { const r = pose.detectVideo(el.camFeed, now); lm = r?.landmarks?.[0] || null; world = r?.worldLandmarks?.[0] || null; } catch {} }
+    if (state.recording && !state.settings.liveSkel) clearCanvas(el.overlay);
+    else drawSkeleton(el.overlay, el.camFeed, lm, "contain", state.liveHand);
+    if (!state.recording) updateFraming(lm, world);
+    else {
+      if (lm) { auto.seenAt = now; feedShotDetector(lm); }
+      else if (auto.on && !state.shotCaught && now - auto.seenAt > 2500) {      // walked off: say so, start over
+        state.dropClip = true; stopRecord();
+        auto.step = ""; auto.greet = "set"; auto.said = "find"; auto.saidAt = now; speak(SAY.lost);
+      }
+    }
   };
   state.liveRAF = requestAnimationFrame(loop);
 }
@@ -335,7 +503,7 @@ function feedShotDetector(lm) {
       if (w.y > sh.y || now - sd.peakT > 900) {            // hand back down, or a beat after the peak
         state.shotCaught = true;
         const offset = (sd.peakT - state.recordStartT) / 1000;
-        state.shotWindow = { from: Math.max(0, offset - 1.7), to: offset + 1.1 };  // just the shot
+        state.take.win = { from: Math.max(0, offset - 1.7), to: offset + 1.1 };  // just the shot
         setTimeout(() => { if (state.recording) stopRecord(); }, 350);            // tail for follow-through
       }
     }
@@ -347,9 +515,13 @@ function stopLiveTracking() {
   clearCanvas(el.overlay);
 }
 function visOK(lm, i) { const p = lm[i]; return p && (p.visibility == null || p.visibility >= 0.35); }
-function updateFraming(lm) {
-  if (!state.poseWarm) { setLiveStatus("searching", "loading coach…"); return; }
-  if (!lm) { setLiveStatus("searching", "Looking for you — step into the frame, good light"); return; }
+function updateFraming(lm, world) {
+  if (!state.poseWarm) {
+    if (!state.poseError) setLiveStatus("searching", "Getting ready…");
+    return;
+  }
+  if (auto.on && !lm) { coach("find"); return; }
+  if (!lm) { setLiveStatus("searching", "Looking for you. Step into the picture, in good light"); return; }
   const head = visOK(lm, 0);
   const hips = visOK(lm, 23) || visOK(lm, 24);
   const feet = visOK(lm, 27) || visOK(lm, 28) || visOK(lm, 29) || visOK(lm, 30) || visOK(lm, 31) || visOK(lm, 32);
@@ -357,10 +529,16 @@ function updateFraming(lm) {
   const lw = lm[15], rw = lm[16];
   if (lw && rw && (lw.visibility ?? 1) > .3 && (rw.visibility ?? 1) > .3)
     state.liveHand = (rw.y < lw.y) ? "right" : "left";
+  if (auto.on) {
+    const L = world?.[11], R = world?.[12];
+    const across = L && R ? Math.abs(R.x - L.x) / (Math.hypot(R.x - L.x, R.z - L.z) || 1) : 0;   // 1 = facing us, 0 = side-on
+    coach(!head ? "head" : !(hips && feet) ? "back" : lm[0].y < 0.2 ? "room" : across > 0.72 ? "turn" : "set");
+    return;
+  }
   const hand = state.liveHand ? ` · ${state.liveHand}-handed` : "";
   if (head && hips && feet) setLiveStatus("ok", `Whole body in frame${hand} · record when ready`);
   else if ((arm || hips) && !feet) setLiveStatus("warn", "Back up so I can see your feet");
-  else if (!head) setLiveStatus("warn", "Step back — I need your head in frame too");
+  else if (!head) setLiveStatus("warn", "Step back so I can see your head");
   else setLiveStatus("warn", "Get your whole body in the frame");
 }
 
@@ -380,21 +558,26 @@ function buildRecorder(stream) {
   try { return new MediaRecorder(stream); } catch (e) { lastErr = e; }
   throw lastErr || new Error("MediaRecorder unavailable");
 }
-el.recordBtn.addEventListener("click", toggleRecord);
+el.recordBtn.addEventListener("click", () => { if (auto.on) { stopAuto(); toast("Hands free is off. Tap Hands free to go again.", 3600); } else toggleRecord(); });
 
 async function toggleRecord() {
   if (!state.stream) { toast("Turn on the camera first."); return; }
   if (state.recording) { stopRecord(); return; }
+  if (state.analyzing || state.clipDue) { toast("Still reading your last shot. One second."); return; }
+  if (!state.poseWarm) { toast("The coach is still loading. Give it a second."); return; }
+  primeVoice();
 
   if (el.camFeed.readyState < 2 || !state.stream.getVideoTracks().some(t => t.readyState === "live")) {
-    toast("Camera is still warming up — give it a second and tap again."); return;
+    toast("The camera is still starting. Give it a second and tap again."); return;
   }
   try {
-    state.chunks = [];
-    state.recorder = buildRecorder(state.stream);
-    if (!state.recorder) { toast("Recording isn't supported here — use the upload button to analyze a clip instead."); return; }
-    state.recorder.ondataavailable = (e) => { if (e.data && e.data.size) state.chunks.push(e.data); };
-    state.recorder.onstop = onRecordStop;
+    // Each recording keeps its own pieces, so a clip that comes back late can never be
+    // mixed up with the next one.
+    const take = state.take = { chunks: [], drop: false, done: false, rec: null, win: null };
+    state.recorder = take.rec = buildRecorder(state.stream);
+    if (!state.recorder) { toast("This browser can't record. Use the upload button with a video instead."); return; }
+    state.recorder.ondataavailable = (e) => { if (e.data && e.data.size) take.chunks.push(e.data); };
+    state.recorder.onstop = () => onRecordStop(take);
     state.recorder.onerror = (e) => {
       console.error("[rec] error", e?.error || e);
       toast("Recording hit an error: " + (e?.error?.name || "unknown") + ". Try again or use upload.", 4200);
@@ -410,7 +593,6 @@ async function toggleRecord() {
 
   state.recording = true;
   state.shotCaught = false;
-  state.shotWindow = null;
   state.shotDet = { phase: "watch", side: null, low: { left: false, right: false }, peakT: 0, peakY: 1 };
   el.recordBtn.classList.add("recording");
   el.liveHud.hidden = true;            // recHud takes over while recording
@@ -424,30 +606,58 @@ async function toggleRecord() {
     const s = (performance.now() - t0) / 1000;
     el.recTimer.textContent = s.toFixed(1) + "s";
     if (s >= 30) {                      // hard safety cap if no shot is ever detected
-      if (!state.shotCaught) toast("Didn't catch a shot — make sure I can see you, then try again.", 3800);
+      if (!state.shotCaught && auto.on) {     // nobody shot: wait again, but not forever
+        state.dropClip = true; auto.step = ""; auto.greet = "still";
+        if (++auto.empty >= 4) pauseAuto();
+      }
+      else if (!state.shotCaught) toast("I didn't see a shot. Make sure I can see all of you, then try again.", 3800);
       stopRecord();
     }
   }, 100);
 }
 
-function stopRecord() {
-  if (!state.recording) return;
+function recordingOff() {
   state.recording = false;
   clearInterval(state.recTimer);
   el.recordBtn.classList.remove("recording");
   el.recHud.hidden = true;
-  try { state.recorder.stop(); } catch {}
+}
+function stopRecord() {
+  if (!state.recording) return;
+  recordingOff();
+  // Some browsers now and then never hand the clip back. Do not leave a player waiting.
+  // Nothing new is filmed until this one is back or given up on.
+  const take = state.take;
+  take.drop = !!state.dropClip; state.dropClip = false;
+  state.clipDue = true;
+  take.timer = setTimeout(() => { console.warn("[rec] the clip never came back"); onRecordStop(take); }, 6000);
+  try { take.rec.stop(); } catch {}
 }
 
-async function onRecordStop() {
-  if (!state.chunks.length) { toast("That clip came back empty — try recording again."); el.liveHud.hidden = false; startLiveTracking(); return; }
-  const blob = new Blob(state.chunks, { type: state.recorder.mimeType || "video/mp4" });
-  state.chunks = [];
-  loadClipForReview(blob);
+async function onRecordStop(take) {
+  if (take.done) return;               // given up on already: a very late clip is not a shot
+  take.done = true; clearTimeout(take.timer);
+  if (state.take === take) { if (state.recording) recordingOff(); state.clipDue = false; }
+  if (take.drop) { if (state.stream && !$('[data-view="shoot"]').hidden) backToShootLive(); return; }
+  if (!take.chunks.length) { missedOne(); toast("That clip came back empty. Try again."); el.liveHud.hidden = false; startLiveTracking(); return; }
+  const blob = new Blob(take.chunks, { type: take.rec.mimeType || "video/mp4" });
+  loadClipForReview(blob, take.win);
+}
+
+// hands free: say so out loud and go again
+function missedOne() {
+  if (auto.on) { auto.step = ""; auto.greet = ""; speak("I missed that one. Go again."); }
 }
 
 /* ----------------- upload ----------------- */
-el.uploadBtn.addEventListener("click", () => el.fileInput.click());
+// the same picker from the home screen, so a player who says no to the camera is not stuck
+$("#uploadHome").addEventListener("click", () => el.uploadBtn.click());
+el.uploadBtn.addEventListener("click", () => {
+  stopAuto();
+  if (state.recording) return;
+  if (state.analyzing || (state.clipDue && !state.take.drop)) { toast("Still reading your last shot. One second."); return; }   // a thrown-away clip is nothing to wait for
+  primeVoice(); el.fileInput.click();
+});
 el.fileInput.addEventListener("change", () => {
   const f = el.fileInput.files?.[0];
   if (f) loadClipForReview(f);
@@ -455,11 +665,14 @@ el.fileInput.addEventListener("change", () => {
 });
 
 /* ----------------- analysis pipeline ----------------- */
-async function loadClipForReview(blobOrFile) {
+// win: the part of the clip with the shot in it. Only a recording has one; an upload is read whole.
+async function loadClipForReview(blobOrFile, win = null) {
+  if (state.analyzing) return;
+  state.analyzing = true;
+  clearAnalysis();                     // the old numbers must never sit beside the new clip
   stopLiveTracking();                  // free the landmarker for the clip analysis
   el.liveHud.hidden = true;
-  const win = state.shotWindow; state.shotWindow = null;   // analyze just the detected shot, if any
-  state.reviewWindow = win || null;
+  state.reviewWindow = win;
   if (state.reviewURL) { URL.revokeObjectURL(state.reviewURL); state.reviewURL = null; }
   state.reviewURL = URL.createObjectURL(blobOrFile);
   el.reviewVideo.muted = true; el.reviewVideo.playsInline = true;
@@ -471,21 +684,40 @@ async function loadClipForReview(blobOrFile) {
     setTimeout(res, 4000);
   }).catch(() => {});
 
-  showAnalyzing(true, "Reading your shot…");
-  try {
-    await pose.initPose({ runningMode: "VIDEO", model: state.settings.model });
-    state.poseWarm = true;
-    const frames = await pose.analyzeClip(el.reviewVideo, {
-      fps: 30, from: win?.from ?? 0, to: win?.to ?? null,
-      onProgress: (p) => setAnalyzeProgress(p),
+  if (!(await pose.wakeVideo(el.reviewVideo)) && el.reviewVideo.videoWidth) {
+    showAnalyzing(true, "Tap here to read your shot");     // Low Power Mode: the phone wants a tap first
+    await new Promise(res => {
+      el.analyzingBar.onclick = async () => { if (await pose.wakeVideo(el.reviewVideo)) { el.analyzingBar.onclick = null; res(); } };
+      if (auto.on) { speak("Tap the phone so I can read your shot."); setTimeout(res, 20000); }   // nobody near the phone: do not wait forever
     });
+    el.analyzingBar.onclick = null;
+  }
+  showAnalyzing(true, state.poseWarm ? "Reading your shot…" : "Getting the coach ready, first time only…");
+  try {
+    await loadCoach();
+    state.poseWarm = true;
+    el.analyzingText.textContent = "Reading your shot…";
+    // Every picture read is a heartbeat. 20 seconds without one means the read is stuck.
+    let beat = performance.now(), watch;
+    const frames = await Promise.race([
+      pose.analyzeClip(el.reviewVideo, {
+        fps: 30, from: win?.from ?? 0, to: win?.to ?? null,
+        onProgress: (p) => setAnalyzeProgress(p), onBeat: () => { beat = performance.now(); },
+      }),
+      new Promise((_, no) => { watch = setInterval(() => { if (performance.now() - beat > 20000) { pose.dispose(); no(new Error("stuck")); } }, 1000); }),
+    ]).finally(() => clearInterval(watch));
     el.reviewVideo.currentTime = 0;
-    const report = analyzeShot(frames, { view: state.settings.angle, hand: state.settings.hand });
+    const report = analyzeShot(frames, { view: state.settings.angle, hand: state.settings.hand, ...lastShot() });
     state.frames = frames;
     state.report = report;
     showAnalyzing(false);
 
-    if (!report.ok) { toast(report.reason, 4600); backToShootLive(); return; }
+    state.analyzing = false;
+    if (!report.ok) {
+      clearAnalysis(); toast(report.reason, 4600);
+      missedOne();
+      backToShootLive(); return;
+    }
     // only persist a clip with a solid read, so the trend isn't polluted by junk
     state.currentSessionId = null;
     if (report.metrics.length >= 3 && report.frameCount >= 12) {
@@ -495,9 +727,12 @@ async function loadClipForReview(blobOrFile) {
       else if (store.lastStorageError()) toast(store.lastStorageError(), 4200);
     }
     renderAnalysis(report);
-    switchView("analysis");
+    // if they went to look at something else meanwhile, leave them there
+    if (!$('[data-view="shoot"]').hidden || !$('[data-view="analysis"]').hidden) switchView("analysis");
+    else toast(`Your shot is ready: ${report.overall}. It is in Analysis.`, 4200);
     const line = coachLine(report);
     speak(line);
+    if (auto.on) queueNextShot();
     // Was: enhanceCoach(...).then(txt => scoreSummary.textContent = txt). With no
     // BYO key set (and no UI to set one) ai.js returns report.summary, which
     // carries **markdown bold** that textContent prints literally. It also
@@ -506,16 +741,28 @@ async function loadClipForReview(blobOrFile) {
   } catch (e) {
     console.error(e);
     showAnalyzing(false);
-    toast("Something went wrong reading that clip. Try a shorter clip in good light.");
+    state.analyzing = false;
+    clearAnalysis();
+    missedOne();
+    toast(e?.message === "stuck" ? "That one got stuck. Shoot it again." : e?.message === "interrupted" ? "Swish was closed while reading that shot. Film it again."
+      : e?.message === "slow" ? "The coach is slow to download on this signal. Give it a minute and try again."
+      : !navigator.onLine ? "The coach needs a connection the first time. Get online and try again."
+      : "Something went wrong reading that clip. Try a shorter clip in good light.", 4600);
     backToShootLive();
   }
 }
 
 // return to a live, retryable Shoot screen after a failed/rejected analysis
 function backToShootLive() {
-  if (!state.stream) return;
+  if (!state.stream || $('[data-view="shoot"]').hidden) return;
   el.liveHud.hidden = false;
   startLiveTracking();
+}
+
+// no clip on screen: back to "No shot analyzed yet"
+function clearAnalysis() {
+  state.report = null; state.frames = null; state.currentSessionId = null;
+  el.analysisEmpty.hidden = false; el.analysisContent.hidden = true;
 }
 
 function showAnalyzing(on, text) {
@@ -525,7 +772,7 @@ function showAnalyzing(on, text) {
 function setAnalyzeProgress(p) { el.analyzingFill.style.width = Math.round(p * 100) + "%"; }
 
 /* ----------------- render analysis ----------------- */
-function statusColor(s) { return s >= 80 ? "var(--good)" : s >= 55 ? "var(--warn)" : "var(--bad)"; }
+function statusColor() { return "var(--text)"; }      // the ring fills up; it does not need a color
 const UNIT = { "°": "°", "%": "%", "×": "×", "t": " torso", "sw": " SW" };
 
 function renderAnalysis(report) {
@@ -541,24 +788,35 @@ function renderAnalysis(report) {
   el.scoreGrade.textContent = report.grade;
   const dialed = report.metrics.filter(m => m.status === "good").length;
   const viewLabel = report.view === "45" ? "45°" : `${report.view}-on`;
-  el.scoreSummary.textContent = `${report.hand} hand · ${viewLabel} · ${dialed}/${report.metrics.length} dialed in`;
+  el.scoreSummary.textContent = `${report.hand} hand · ${viewLabel} · ${dialed} of ${report.metrics.length} parts look good`;
 
   // coach card — persona voice + an attributed cue from a world-class coach
   const persona = getPersona(state.settings.coach);
   const avatar = el.coachText.parentElement.querySelector(".coach-avatar");
   if (avatar) avatar.textContent = persona.name.replace(/^The\s+/, "").charAt(0);
   const top = report.topFixes[0];
-  const ec = top ? coachCue(top.key, persona.id) : null;
+  const ec = top ? coachCue(top.key, persona.id, top.dir) : null;
+  el.oneFix.innerHTML = top
+    ? `<span>Fix this one thing</span><b>${escapeHTML(top.label)}</b><p>${escapeHTML(top.cue)}</p>`
+    : `<span>Nothing to fix</span><b>Do it again</b><p>Same shot, ten more times.</p>`;
+  // a wave can sit just above a real shot, so ask instead of guessing
+  if (report.unsure && state.currentSessionId) {
+    const b = document.createElement("button");
+    b.className = "not-shot"; b.textContent = "Not a shot? Take it out";
+    b.addEventListener("click", () => { el.dropShotBtn.click(); });
+    el.oneFix.appendChild(b);
+  }
   let html = `<span class="coach-byline">${persona.name} · ${persona.role}</span>`;
-  if (!report.legsSeen) html += `<span class="legs-note">Only your upper body was in frame — I scored that. Back up next time to add your legs &amp; balance.</span>`;
+  if (!report.legsSeen) html += `<span class="legs-note">I could only see your upper body, so I scored that. Step back next time to add your legs.</span>`;
+  if (report.view === "side") html += `<span class="legs-note">Filmed from the side. From the front I can also read your elbow, balance and feet. Each angle keeps its own progress.</span>`;
   html += mdBold(report.summary);
   if (ec) html += `<span class="metric-attrib"><b>${ec.from}:</b> “${ec.cue}”</span>`;
   el.coachText.innerHTML = html;
 
   // phase chips
   const phases = [
-    ["Dip", report.phaseTimes.dip], ["Set point", report.phaseTimes.set],
-    ["Release", report.phaseTimes.release], ["Follow-through", report.phaseTimes.follow],
+    ["Knees bent", report.phaseTimes.dip], ["Ready", report.phaseTimes.set],
+    ["Release", report.phaseTimes.release], ["Finish", report.phaseTimes.follow],
   ];
   el.phaseChips.innerHTML = "";
   phases.forEach(([name, t]) => {
@@ -573,6 +831,7 @@ function renderAnalysis(report) {
   report.metrics.forEach(m => el.metricsList.appendChild(metricEl(m)));
 
   // save button reflects whether this shot is actually in history
+  el.dropShotBtn.hidden = !state.currentSessionId;
   if (state.currentSessionId) { el.saveSessionBtn.textContent = "Saved to history"; el.saveSessionBtn.disabled = true; }
   else { el.saveSessionBtn.textContent = "Save to history"; el.saveSessionBtn.disabled = false; }
 
@@ -580,21 +839,23 @@ function renderAnalysis(report) {
   seekReview(reviewBounds().from);
 }
 
+// Numbers only where a player can use them: "0.35 torso" helps nobody.
 function metricEl(m) {
   const wrap = document.createElement("div");
   wrap.className = "metric";
   const unit = UNIT[m.unit] ?? m.unit;
-  const idealTxt = `ideal ${m.ideal[0]}–${m.ideal[1]}${unit}`;
-  const conf = m.lowConf ? ` <span class="muted tiny">· read better from a ${m.confidence < 0.5 ? "front-on" : "side-on"} angle</span>` : "";
-  const ec = m.status !== "good" ? coachCue(m.key, state.settings.coach) : null;
+  const plain = m.unit === "t" || m.unit === "sw";
+  const idealTxt = plain ? "" : `good is ${m.ideal[0]} to ${m.ideal[1]}${unit}`;
+  const conf = m.lowConf ? ` <span class="muted tiny">· reads better from a ${m.bestView} angle</span>` : "";
+  const ec = m.status !== "good" ? coachCue(m.key, state.settings.coach, m.dir) : null;
   const attrib = ec ? `<div class="metric-attrib"><b>${ec.from}:</b> “${ec.cue}”</div>` : "";
   wrap.innerHTML = `
     <div class="metric-top">
       <span class="metric-name">${m.label}${conf}</span>
-      <span class="metric-val">${m.value}${unit} <span class="pill ${m.status}">${m.status === "good" ? "dialed" : m.status === "warn" ? "tune" : "fix"}</span></span>
+      <span class="metric-val">${plain ? "" : (m.unit === "×" ? m.value : Math.round(m.value)) + unit} <span class="pill ${m.status}">${m.status === "good" ? "good" : m.status === "warn" ? "close" : "fix"}</span></span>
     </div>
     <div class="metric-bar"><div class="metric-bar-fill bar-${m.status}" style="width:${m.score}%"></div></div>
-    <div class="metric-cue">${mdBold(m.cue)} <span class="muted">(${idealTxt})</span></div>
+    <div class="metric-cue">${mdBold(m.cue)} ${idealTxt ? `<span class="muted">(${idealTxt})</span>` : ""}</div>
     ${attrib}`;
   return wrap;
 }
@@ -617,6 +878,8 @@ function reviewBounds() {
 }
 function seekReview(t) {
   if (!isFinite(t)) t = 0;
+  // a video already sitting on that frame never says it moved, so draw it now
+  if (Math.abs(el.reviewVideo.currentTime - t) < 1e-3) drawReviewAt(t);
   el.reviewVideo.currentTime = t;
 }
 function drawReviewAt(t) {
@@ -646,13 +909,19 @@ function setPlayIcon(playing) {
   el.playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
 }
 el.playBtn.addEventListener("click", () => {
-  if (el.reviewVideo.paused) { el.reviewVideo.play(); setPlayIcon(true); driveReview(); }
-  else { el.reviewVideo.pause(); setPlayIcon(false); }
+  if (!el.reviewVideo.paused) { el.reviewVideo.pause(); return; }
+  const { from, to } = reviewBounds(), t = el.reviewVideo.currentTime;
+  if (t < from - 0.05 || t >= to - 0.05) el.reviewVideo.currentTime = from;
+  el.reviewVideo.play().catch(() => {});
 });
-el.reviewVideo.addEventListener("ended", () => { setPlayIcon(false); });
+// the button follows the video, whoever started or stopped it
+el.reviewVideo.addEventListener("play", () => { setPlayIcon(true); driveReview(); });
+el.reviewVideo.addEventListener("pause", () => setPlayIcon(false));
+el.reviewVideo.addEventListener("ended", () => setPlayIcon(false));
 function driveReview() {
   const loop = () => {
     if (el.reviewVideo.paused) return;
+    if (state.reviewWindow && el.reviewVideo.currentTime >= reviewBounds().to) el.reviewVideo.pause();   // just the shot
     drawReviewAt(el.reviewVideo.currentTime);
     state.reviewRAF = requestAnimationFrame(loop);
   };
@@ -661,7 +930,7 @@ function driveReview() {
 let slow = false;
 el.slowBtn.addEventListener("click", () => {
   slow = !slow;
-  el.reviewVideo.playbackRate = slow ? 0.25 : 1;
+  el.reviewVideo.defaultPlaybackRate = el.reviewVideo.playbackRate = slow ? 0.25 : 1;   // default too, or the next clip resets it
   el.slowBtn.classList.toggle("on", slow);
   el.slowBtn.textContent = slow ? "0.25x" : "1x";
 });
@@ -671,8 +940,18 @@ el.saveSessionBtn.addEventListener("click", () => {
   const rec = store.saveSession(state.report, { drill: state.activeDrill?.id || null });
   if (!rec) { toast(store.lastStorageError() || "Could not save that rep.", 4200); return; }
   state.currentSessionId = rec.id;
+  el.dropShotBtn.hidden = false;
   el.saveSessionBtn.textContent = "Saved to history";
   el.saveSessionBtn.disabled = true;
+});
+
+el.dropShotBtn.addEventListener("click", () => {
+  if (!state.currentSessionId || !store.deleteSession(state.currentSessionId)) return;
+  state.currentSessionId = null;
+  $(".not-shot", el.oneFix)?.remove();
+  el.dropShotBtn.hidden = true;
+  el.saveSessionBtn.textContent = "Save to history"; el.saveSessionBtn.disabled = false;
+  toast("Taken out of your progress. Tap Save to history to put it back.", 4200);
 });
 
 /* ----------------- skeleton drawing ----------------- */
@@ -713,14 +992,13 @@ function drawSkeleton(canvas, video, lm, fit, hand) {
   for (const [a, b] of CONN) {
     const pa = P(a), pb = P(b); if (!pa || !pb) continue;
     const hot = shoot.has(a) && shoot.has(b);
-    ctx.strokeStyle = hot ? "#C4571F" : "rgba(255,255,255,.55)";
+    ctx.strokeStyle = hot ? "#000000" : "rgba(255,255,255,.75)";
     ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
   }
   for (let i = 0; i < lm.length; i++) {
     const p = P(i); if (!p) continue;
     if (![0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].includes(i)) continue;
-    ctx.fillStyle = shoot.has(i) ? "var(--accent)" : "#fff";
-    ctx.fillStyle = shoot.has(i) ? "#C4571F" : "#ffffff";
+    ctx.fillStyle = shoot.has(i) ? "#000000" : "#ffffff";
     ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth * 1.3, 0, 7); ctx.fill();
   }
 }
@@ -734,7 +1012,8 @@ function renderProgress() {
     ? `${lead}${s.count} shot${s.count > 1 ? "s" : ""} logged · keep stacking reps.`
     : `${lead}Film the first shot to start tracking.`;
   mountSendWeek();
-  const consistency = s.count > 1 ? Math.max(0, 100 - s.std * 4) : null;
+  renderVerdict();
+  const consistency = s.scored > 1 ? Math.max(0, 100 - s.std * 4) : null;
   const stats = [
     ["Best", s.best || "—"],
     ["Average", s.avg || "—"],
@@ -744,24 +1023,68 @@ function renderProgress() {
   el.statRow.innerHTML = stats.map(([l, n]) =>
     `<div class="stat"><div class="num">${n}</div><div class="lbl">${l}</div></div>`).join("");
 
-  drawTrend(el.trendChart, s.trend);
+  // same rule as the answer above it: one camera angle per line
+  const v = store.improvement(), mine = store.getSessions().filter(r => (r.ruler || 0) === v.ruler && (!v.view || r.view === v.view)).slice(-20);
+  $("h3", el.trendChart.parentElement).textContent = !mine.length ? "Your score"
+    : `Your score, last ${mine.length}${v.mixed && v.view ? " " + viewName(v.view) : ""} shot${mine.length > 1 ? "s" : ""}`;
+  drawTrend(el.trendChart, mine.map(r => r.overall));
 
   const sessions = store.getSessions().slice().reverse();
   el.historyList.innerHTML = sessions.length ? "" : `<p class="muted" style="padding:0 4px">No shots yet.</p>`;
   sessions.forEach(rec => {
     const item = document.createElement("div");
     item.className = "history-item";
-    const pal = rec.overall >= 80 ? ["#2F7D5B", "rgba(47,125,91,.12)"]
-      : rec.overall >= 55 ? ["#9A7212", "rgba(154,114,18,.12)"]
-      : ["#A32430", "rgba(0,0,0,.1)"];
     item.innerHTML = `
-      <div class="history-score" style="background:${pal[1]};color:${pal[0]}">${rec.overall}</div>
+      <div class="history-score">${Number(rec.overall) || 0}</div>
       <div class="history-meta">
-        <div class="h-date">${fmtDate(rec.ts)} · ${rec.grade}</div>
-        <div class="h-note">${rec.topFix ? "Work on: " + rec.topFix : "Clean stroke"}${rec.drill ? " · " + (getDrill(rec.drill)?.name || "") : ""}</div>
-      </div>`;
+        <div class="h-date">${fmtDate(rec.ts)} · ${escapeHTML(rec.grade || "")}</div>
+        <div class="h-note">${rec.topFix ? "Work on: " + escapeHTML(rec.topFix) : "Clean stroke"}${rec.drill ? " · " + (getDrill(rec.drill)?.name || "") : ""}</div>
+      </div>
+      <button class="history-x" aria-label="Remove the shot from ${fmtDate(rec.ts)}">Remove</button>`;
+    // two taps, so a thumb scrolling past cannot lose a shot
+    const x = item.querySelector(".history-x");
+    x.addEventListener("click", () => {
+      if (x.dataset.sure) {
+        if (store.deleteSession(rec.id)) { if (state.currentSessionId === rec.id) { state.currentSessionId = null; $(".not-shot", el.oneFix)?.remove(); if (state.report) { el.dropShotBtn.hidden = true; el.saveSessionBtn.textContent = "Save to history"; el.saveSessionBtn.disabled = false; } } renderProgress(); toast("Shot removed."); }
+        return;
+      }
+      x.dataset.sure = "1"; x.textContent = "Tap again";
+      setTimeout(() => { delete x.dataset.sure; x.textContent = "Remove"; }, 3000);
+    });
     el.historyList.appendChild(item);
   });
+}
+const VERDICT = {
+  better: ["Your shot is getting better", "up"],
+  steady: ["Your shot is holding steady", ""],
+  worse:  ["Your shot has slipped a little", "down"],
+};
+// What the shot before this one said, so one phone spot stays one angle and one fix stays
+// the fix. `not` skips the shot being read again.
+function lastShot(not) {
+  const s = store.getSessions().filter(x => x.id !== not).at(-1);
+  return { lastView: s?.view, lastFix: s?.topFix };
+}
+const olderNote = (v) => v.older ? `<p>Swish now measures more closely, so your line starts fresh. Your ${v.older} older shot${v.older === 1 ? " is" : "s are"} still in the list below.</p>` : "";
+const viewName = (v) => v === "45" ? "angled" : v === "side" ? "side" : "front";
+function renderVerdict() {
+  const v = store.improvement();
+  if (!v.ready) {
+    const left = v.need - v.have;
+    el.verdict.className = "verdict";
+    const side = v.mixed && v.view ? ` ${viewName(v.view)}` : "";
+    el.verdict.innerHTML = `<h3>${v.have ? `${left} more${side} shot${left === 1 ? "" : "s"} to go` : "Film 10 shots to find out"}</h3>
+      <p>${v.mixed ? `You have ${v.total} shots, from different camera angles. Ten from one angle tells you if your shot is getting better, so keep the phone in the same spot.` : "At 10 shots, this tells you if your shot is getting better."}</p>
+      ${olderNote(v)}<div class="verdict-bar"><i style="width:${v.have / v.need * 100}%"></i></div>`;
+    return;
+  }
+  const [title, cls] = VERDICT[v.verdict], d = v.now - v.then;
+  const from = v.view ? ` ${viewName(v.view)}` : "";
+  el.verdict.className = "verdict " + cls;
+  el.verdict.innerHTML = `<div class="verdict-top"><h3>${title}</h3><b>${d > 0 ? "+" : ""}${d}</b></div>
+    <p>Your last ${v.n}${from} shots average <b>${v.now}</b>. The ${v.n} before averaged <b>${v.then}</b>.</p>
+    ${v.up ? `<p class="verdict-row"><span>Most improved</span><b>${escapeHTML(v.up.label)}, ${v.up.then} to ${v.up.now}</b></p>` : ""}
+    ${v.next ? `<p class="verdict-row"><span>Work on next</span><b>${escapeHTML(v.next.label)}, at ${v.next.now}</b></p>` : ""}`;
 }
 function drawTrend(canvas, scores) {
   const ctx = canvas.getContext("2d");
@@ -773,8 +1096,13 @@ function drawTrend(canvas, scores) {
   if (canvas.height !== h) canvas.height = h;
   ctx.clearRect(0, 0, w, h);
   if (!scores || scores.length < 2) {
-    ctx.fillStyle = "#6E6E6E"; ctx.font = `${13 * dpr}px Elza,-apple-system,sans-serif`;
-    ctx.fillText("Need a couple more shots to chart a trend.", 10 * dpr, h / 2);
+    const msg = scores?.length === 1 ? "One more shot and your line starts here." : "Two more shots and your line starts here.";
+    const font = (px) => `${px * dpr}px Elza,-apple-system,sans-serif`;
+    ctx.fillStyle = "#6E6E6E"; ctx.font = font(13);
+    // a small phone is narrower than this line, so shrink it to fit
+    const fit = (w - 20 * dpr) / ctx.measureText(msg).width;
+    if (fit < 1) ctx.font = font(13 * fit);
+    ctx.fillText(msg, 10 * dpr, h / 2);
     return;
   }
   const pad = 14 * dpr;
@@ -797,6 +1125,13 @@ function drawTrend(canvas, scores) {
 }
 
 /* ----------------- drills ----------------- */
+// A picked drill tags every rep until it is taken off, so it has to be visible.
+function setDrill(d) {
+  state.activeDrill = d;
+  el.drillChip.hidden = !d;
+  if (d) el.drillName.textContent = d.name;
+}
+el.drillChip.addEventListener("click", () => { setDrill(null); toast("Drill off. Reps are just reps."); });
 function renderDrills() {
   if (el.drillList.dataset.built) return;
   el.drillList.dataset.built = "1";
@@ -835,8 +1170,8 @@ function renderDrills() {
         </div>`;
       card.addEventListener("click", (e) => {
         if (e.target.closest(".drill-watch")) return;   // watching the demo is not picking the drill
-        state.activeDrill = d;
-        toast(`Drill set: ${d.name}. Film a rep — I'll watch ${d.watch.toLowerCase()}`, 3600);
+        setDrill(d);
+        toast(`Drill set: ${d.name}. Look for: ${d.watch}`, 4200);
         switchView("shoot");
       });
       el.drillList.appendChild(card);
@@ -847,13 +1182,16 @@ function renderDrills() {
 /* ----------------- settings ----------------- */
 function populateCoachSelect() {
   if (el.setCoach.options.length) return;
-  el.setCoach.innerHTML = PERSONAS.map(p => `<option value="${p.id}">${p.name} — ${p.role}</option>`).join("");
+  el.setCoach.innerHTML = PERSONAS.map(p => `<option value="${p.id}">${p.name}, ${p.role}</option>`).join("");
 }
 function syncSettingsUI() {
   const s = state.settings;
   populateCoachSelect();
   el.planVal.textContent = planLabel();
   el.setSeat.value = s.seat || "trainer";
+  el.planRow.hidden = s.seat === "player";          // players never pay, so never show them a price
+  el.setCodeField.hidden = s.seat !== "player";
+  el.setCode.value = s.joinedCode || "";
   el.setCoach.value = s.coach;
   el.coachBlurb.textContent = getPersona(s.coach).style;
   el.setHand.value = s.hand; el.setAngle.value = s.angle;
@@ -870,12 +1208,12 @@ function bindSetting(elm, key, isCheck) {
     if (key === "model") { state.poseWarm = false; toast("New model quality applies on your next shot."); }
     // hand/angle feed the engine directly — re-run analysis on the current shot
     if ((key === "hand" || key === "angle") && state.frames && state.report) {
-      const report = analyzeShot(state.frames, { view: state.settings.angle, hand: state.settings.hand });
+      const report = analyzeShot(state.frames, { view: state.settings.angle, hand: state.settings.hand, ...lastShot(state.currentSessionId) });
       if (!report.ok) { toast(report.reason, 4200); return; }
       state.report = report;
-      if (state.currentSessionId) store.updateSession(state.currentSessionId, report, { drill: state.activeDrill?.id ?? null });
+      if (state.currentSessionId) store.updateSession(state.currentSessionId, report);
       renderAnalysis(report);
-      toast(`Re-analyzed: ${report.hand} hand · ${state.settings.angle}-on`);
+      toast(`Read again: ${report.hand} hand, ${report.view === "45" ? "45° angle" : report.view + "-on"}.`);
     }
   });
 }
@@ -888,21 +1226,31 @@ bindSetting(el.setCoach, "coach");
 el.setSeat.addEventListener("change", () => {
   state.settings = store.setSettings({ seat: el.setSeat.value });
   if (el.setSeat.value === "trainer") store.trainerCode();
-  applySeat();
-  toast(el.setSeat.value === "trainer" ? "Trainer seat on — your roster is in the Roster tab." : "Player seat on.");
+  applySeat(); syncSettingsUI();
+  toast(el.setSeat.value === "trainer" ? "Trainer seat on. Your roster is in the Roster tab." : "Player seat on.");
 });
 el.setCoach.addEventListener("change", () => {
   el.coachBlurb.textContent = getPersona(el.setCoach.value).style;
   if (state.report) renderAnalysis(state.report);   // re-voice the open analysis
 });
 
+el.setCode.addEventListener("change", () => {
+  const raw = el.setCode.value.trim(), code = store.normalizeCode(raw);
+  if (raw && !code) { toast("A coach code has six letters and numbers, like ABC-234."); return; }
+  state.settings = store.setSettings({ joinedCode: code });
+  el.setCode.value = code;
+  toast(code ? "Coach code saved." : "Coach code removed.");
+});
+
 /* ----------------- lifecycle ----------------- */
 function teardownForBackground() {
-  if (state.recording) stopRecord();
+  stopAuto();
+  if (state.recording) { state.dropClip = true; stopRecord(); }
   stopLiveTracking();
+  clearTimeout(state.warmRetry);
   el.liveHud.hidden = true;
   try { window.speechSynthesis?.cancel(); } catch {}
-  state.cameraWasOn = !!state.stream;     // remember to relight on return
+  state.cameraWasOn ||= !!state.stream;   // leaving can fire twice, and the second time it is already off
   stopStream();
   document.querySelector(".camera-stage")?.classList.remove("live");
   if (el.camFeed) el.camFeed.srcObject = null;
@@ -911,10 +1259,42 @@ function teardownForBackground() {
 }
 function resumeFromForeground() {
   const onShoot = !$('[data-view="shoot"]').hidden;
-  if (state.cameraWasOn && onShoot) startStream().then(async ok => {
-    if (ok) { el.liveHud.hidden = false; setLiveStatus("searching", "loading coach…"); await warmPose(); startLiveTracking(); }
-  });
+  if (state.cameraWasOn && onShoot) relightCamera();   // otherwise it waits for the Shoot tab
+}
+async function relightCamera() {
   state.cameraWasOn = false;
+  if (!(await startStream())) {                        // refused: give the button back, never a black box
+    cameraOff();
+    return;
+  }
+  document.querySelector(".camera-stage")?.classList.add("live");
+  el.liveHud.hidden = state.analyzing;
+  setLiveStatus("searching", "loading coach…");
+  await warmPose();
+  if (!$('[data-view="shoot"]').hidden) startLiveTracking();
+}
+// A call or another app can take the camera away. Get it back once. If it goes again right
+// away, or is refused, say so: never leave a player shooting at a camera that is off.
+let lostAt = -Infinity;
+async function cameraLost(stream) {
+  if (state.stream !== stream) return;
+  const caught = state.recording && (state.shotDet.phase === "up" || !auto.on);   // a shot was on its way up or caught, or they pressed record themselves
+  if (state.recording) { state.dropClip = true; stopRecord(); }
+  stopLiveTracking(); stopStream();
+  const again = performance.now() - lostAt < 10000; lostAt = performance.now();
+  if (document.hidden || $('[data-view="shoot"]').hidden) { state.cameraWasOn = true; return; }   // it comes back with the Shoot tab
+  if (!again) { auto.step = ""; await relightCamera(); }
+  if (again) cameraOff();
+  else if (state.stream && caught) { missedOne(); toast("The camera stopped, so I missed that one. Go again.", 4600); }
+}
+// The camera is off and will not come back by itself: button back on screen, and said out loud if they are across the court.
+function cameraOff() {
+  const far = auto.on;
+  stopAuto();
+  document.querySelector(".camera-stage")?.classList.remove("live");
+  el.camPlaceholder.hidden = false; el.shootControls.hidden = true; el.frameGuide.hidden = true; el.liveHud.hidden = true;
+  if (far) speak("The camera stopped. Come back to the phone and turn it on again.");
+  toast("The camera stopped. Turn it on again.", 5000);
 }
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) teardownForBackground();
@@ -965,9 +1345,9 @@ function renderProgressSubtitle() {
 el.whoChip?.addEventListener("click", () => switchView("roster"));
 
 /* ---------------- onboarding ---------------- */
-let pendingSeat = "trainer";
+let pendingSeat = "player";      // trainers switch over in Settings
 function openOnboarding() {
-  el.onboardStep2.hidden = true;
+  el.onboardStep2.hidden = false;
   $$(".seat-card").forEach(c => c.classList.remove("sel"));
   el.onboardSheet.hidden = false;
 }
@@ -976,11 +1356,18 @@ $$(".seat-card").forEach(card => card.addEventListener("click", () => {
   $$(".seat-card").forEach(c => c.classList.toggle("sel", c === card));
   el.onboardStep2.hidden = false;
   el.onboardCodeField.hidden = pendingSeat !== "player";
-  el.onboardNameLbl.textContent = pendingSeat === "trainer" ? "Your name" : "Your name";
   el.onboardName.focus();
 }));
 el.onboardDone?.addEventListener("click", () => {
-  const name = (el.onboardName.value || "").trim() || (pendingSeat === "trainer" ? "Me" : "Me");
+  const typed = (el.onboardName.value || "").trim();
+  if (pendingSeat === "player" && !typed) {
+    toast("Add your first name to start."); el.onboardName.focus(); return;
+  }
+  const rawCode = pendingSeat === "player" ? el.onboardCode.value.trim() : "";
+  if (rawCode && !store.normalizeCode(rawCode)) {
+    toast("A coach code has six letters and numbers, like ABC-234. Fix it, or clear it for now."); el.onboardCode.focus(); return;
+  }
+  const name = typed || "Me";
   const first = store.getPlayers()[0];
   if (first) store.renamePlayer(first.id, name);
   const patch = { seat: pendingSeat, onboarded: true, activePlayer: first?.id || "" };
@@ -993,7 +1380,8 @@ el.onboardDone?.addEventListener("click", () => {
   state.settings = store.setSettings(patch);
   el.onboardSheet.hidden = true;
   applySeat();
-  toast(pendingSeat === "trainer" ? "Roster ready. Add your players from the Roster tab." : "You are set. Film a rep.", 3600);
+  warmEarly();
+  if (pendingSeat === "trainer") toast("Roster ready. Add your players from the Roster tab.", 3600);
 });
 
 /* ---------------- roster ---------------- */
@@ -1015,6 +1403,7 @@ function renderRoster() {
   rows.forEach(r => {
     const card = document.createElement("div");
     card.className = "roster-card";
+    card.dataset.id = r.id;
     const deltaChip = r.delta == null ? ""
       : `<span class="rchip ${r.delta > 0 ? "up" : r.delta < 0 ? "down" : ""}">${r.delta > 0 ? "+" : ""}${r.delta} vs last week</span>`;
     const quiet = r.shots === 0
@@ -1035,7 +1424,7 @@ function renderRoster() {
       <div class="roster-btns">
         <button class="btn ghost" data-act="shoot">Film them</button>
         <button class="btn ghost" data-act="progress">Their trend</button>
-        <button class="btn ghost subtle" data-act="remove">Remove</button>
+        ${r.id === store.OWN_ROW ? "" : '<button class="btn ghost subtle" data-act="remove">Remove</button>'}
       </div>`;
     card.querySelector('[data-act="shoot"]').addEventListener("click", () => {
       store.setActivePlayer(r.id); state.settings = store.getSettings();
@@ -1045,7 +1434,7 @@ function renderRoster() {
       store.setActivePlayer(r.id); state.settings = store.getSettings();
       applySeat(); switchView("progress");
     });
-    card.querySelector('[data-act="remove"]').addEventListener("click", () => {
+    card.querySelector('[data-act="remove"]')?.addEventListener("click", () => {
       if (!confirm(`Remove ${r.name} and their ${r.total} saved rep${r.total === 1 ? "" : "s"}? This cannot be undone.`)) return;
       store.removePlayer(r.id); state.settings = store.getSettings(); applySeat(); renderRoster();
     });
@@ -1056,12 +1445,9 @@ function escapeHTML(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp
 
 el.addPlayerBtn?.addEventListener("click", () => {
   const e = ent();
-  if (!e.licensed && e.plan === "free" && store.getPlayers().length >= PLANS.free.players) {
-    renderPaywall(); openPlan(); return;
-  }
-  if (store.getPlayers().length >= e.players) { openPlan(); return; }
+  if (store.rosterCount() >= e.players) { renderPaywall(); openPlan(); return; }
   const name = prompt("Player's name");
-  if (name == null) return;
+  if (name == null || !name.trim()) return;
   const p = store.addPlayer(name);
   store.setActivePlayer(p.id);
   state.settings = store.getSettings();
@@ -1072,7 +1458,7 @@ el.addPlayerBtn?.addEventListener("click", () => {
 el.copyCodeBtn?.addEventListener("click", async () => {
   const code = store.trainerCode();
   const ok = await copyText(`My Swish coach code is ${code}. Install Swish at ${location.origin}${location.pathname}, pick "I am the one shooting", and put my code in.`);
-  toast(ok ? "Code copied — send it to a player." : `Your code is ${code}`, 3600);
+  toast(ok ? "Code copied. Send it to a player." : `Your code is ${code}`, 3600);
 });
 
 /* ---------------- hand-off ---------------- */
@@ -1091,9 +1477,10 @@ async function copyText(text) {
 let handoffMode = "send";
 function openHandoffSend() {
   handoffMode = "send";
-  const rep = store.weekReport(7);
+  const trainer = seatIsTrainer();
+  const rep = store.weekReport(7, { toCoach: !trainer });
   if (!rep.count) { toast("No saved reps in the last 7 days yet."); return; }
-  el.handoffTitle.textContent = "Send your week to your coach";
+  el.handoffTitle.textContent = trainer ? `Share ${store.activePlayer()?.name || "this player"}'s week` : "Share your week";
   el.handoffSub.textContent = `${rep.count} rep${rep.count === 1 ? "" : "s"} · ${rep.avg} average. Numbers only, no video.`;
   el.handoffText.value = rep.text;
   el.handoffText.readOnly = true;
@@ -1116,19 +1503,25 @@ function openHandoffImport() {
 }
 el.importWeekBtn?.addEventListener("click", openHandoffImport);
 el.handoffCopy?.addEventListener("click", async () => {
-  toast(await copyText(el.handoffText.value) ? "Copied. Send it to your coach." : "Select the text and copy it.", 3200);
+  toast(await copyText(el.handoffText.value) ? seatIsTrainer() ? "Copied. Paste it to a parent or the player." : "Copied. Send it to your coach." : "Select the text and copy it.", 3200);
 });
 el.handoffShare?.addEventListener("click", async () => {
   try { await navigator.share({ title: "My Swish week", text: el.handoffText.value }); } catch {}
 });
 el.handoffGo?.addEventListener("click", () => {
   if (handoffMode === "send") { el.handoffSheet.hidden = true; return; }
-  const res = store.importHandoff(el.handoffText.value);
+  const res = store.importHandoff(el.handoffText.value, { limit: ent().players });
+  if (res.full) { el.handoffSheet.hidden = true; renderPaywall(); openPlan(); }
   if (!res.ok) { toast(res.reason, 4200); return; }
   el.handoffSheet.hidden = true;
   state.settings = store.getSettings();
   renderRoster(); applySeat();
-  toast(res.added
+  // straight to the week that just landed, however long the roster is
+  const card = $(`.roster-card[data-id="${res.player.id}"]`, el.rosterList);
+  if (card) { card.scrollIntoView({ block: "center" }); card.classList.add("landed"); }
+  toast(res.renamed
+    ? `You already had a player with that name, so this one is ${res.player.name}. ${res.added} rep${res.added === 1 ? "" : "s"} loaded.`
+    : res.added
     ? `${res.player.name}: ${res.added} rep${res.added === 1 ? "" : "s"} loaded${res.skipped ? `, ${res.skipped} already here` : ""}.`
     : `${res.player.name}: nothing new in that one.`, 4200);
 });
@@ -1139,18 +1532,18 @@ el.onboardSheet?.addEventListener("click", (e) => { /* modal on purpose: no dism
    Numbers only: a readable week plus a paste-able payload. A player sends it to
    their coach; a trainer sends a parent the month their kid actually had. */
 function mountSendWeek() {
-  const host = el.progressSub.parentElement;
+  const host = $("#shareSlot");
   let btn = host.querySelector("#sendWeekBtn");
   if (!btn) {
     btn = document.createElement("button");
     btn.id = "sendWeekBtn";
     btn.className = "btn ghost";
-    btn.style.cssText = "margin-top:12px;width:100%";
+    btn.style.cssText = "margin:12px 18px 0;width:calc(100% - 36px)";
     btn.addEventListener("click", openHandoffSend);
     host.appendChild(btn);
   }
   const who = seatIsTrainer() ? (store.activePlayer()?.name || "this player") : null;
-  btn.textContent = who ? `Share ${who}'s week` : "Send my week to my coach";
+  btn.textContent = who ? `Share ${who}'s week` : "Share my week";
   btn.hidden = store.stats().count === 0;
 }
 
@@ -1254,7 +1647,7 @@ window.addEventListener("online", refreshLicenseQuietly);
 
 function renderPaywall() {
   const e = ent();
-  const count = store.getPlayers().length;
+  const count = store.rosterCount();
   const host = el.rosterList.parentElement;
   let card = host.querySelector("#paywallCard");
   const needed = !e.licensed && e.plan !== "trial" && count >= PLANS.free.players;
@@ -1278,7 +1671,7 @@ function renderPaywall() {
 /* ---------------- a failure should say so, not go black ---------------- */
 function reportFatal(err) {
   console.error("[Swish]", err);
-  try { toast("Something broke on that step. Nothing was lost — try again.", 5000); } catch {}
+  try { toast("Something broke on that step. Nothing was lost. Try again.", 5000); } catch {}
 }
 window.addEventListener("error", (e) => reportFatal(e.error || e.message));
 window.addEventListener("unhandledrejection", (e) => reportFatal(e.reason));
@@ -1291,6 +1684,8 @@ state.settings = store.getSettings();
 syncSettingsUI();
 applySeat();
 switchView("shoot");
+el.guideAgain.hidden = !state.settings.guideSeen;
+if (state.settings.onboarded) setTimeout(warmEarly, 600);
 if (!state.settings.onboarded) openOnboarding();
 console.log("[Swish] ready · seat:", state.settings.seat || "unset");
 

@@ -153,3 +153,24 @@ export function buyHref(plan = "pro") {
   const body = encodeURIComponent("How many players do you train a week?");
   return `mailto:${SALES_EMAIL}?subject=${subject}&body=${body}`;
 }
+
+/* ---- the player plan, decided by Lawrence 2026-12-22 ----
+   10 free shots with no card, then a 7-day trial, then $9.99 a month or $69.99 a
+   year. Someone who stops paying keeps their history and gets 1 scored shot a day.
+
+   OFF until two things exist on the server: a purchase that unlocks by itself, and
+   a shot and trial count that clearing the phone cannot reset. While it is off,
+   every shot is free and no screen mentions a price. */
+export const PLAYER_PLAN = { on: false, freeShots: 10, trialDays: 7, monthly: 9.99, yearly: 69.99, dailyAfter: 1 };
+
+// What may this player do right now? Pure, so the server can use the same rule.
+export function playerAccess({ shots = 0, shotsToday = 0, trialStart = null, paid = false, now = Date.now() }, plan = PLAYER_PLAN) {
+  if (!plan.on) return { allowed: true, why: "off" };
+  if (paid) return { allowed: true, why: "paid" };
+  if (trialStart != null) {
+    const left = Math.ceil((trialStart + plan.trialDays * 86400000 - now) / 86400000);
+    if (left > 0) return { allowed: true, why: "trial", daysLeft: left };
+    return { allowed: shotsToday < plan.dailyAfter, why: "daily", shotsLeft: Math.max(0, plan.dailyAfter - shotsToday) };
+  }
+  return { allowed: shots < plan.freeShots, why: "free", shotsLeft: Math.max(0, plan.freeShots - shots) };
+}

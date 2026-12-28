@@ -1,19 +1,24 @@
 // sw.js — app-shell cache. Numbers-only privacy; never caches video.
 // NETWORK-FIRST for the same-origin shell so a deploy always reaches the
 // installed PWA (cache is only the offline fallback) — the Gata stale-SW lesson.
-const CACHE = "swish-v9";
+const CACHE = "swish-v11";
+// The body-reading model lives on two outside hosts and is pinned by version. Keep
+// one copy, so a gym with no signal can still read a shot after the first time.
+const BRAIN = "swish-brain-1";
+const isBrain = (u) => (u.hostname === "cdn.jsdelivr.net" && u.pathname.includes("/@mediapipe/"))
+  || (u.hostname === "storage.googleapis.com" && u.pathname.startsWith("/mediapipe-models/"));
 const SHELL = [
   "./",
   "./index.html",
-  "./css/app.css?v=9",
-  "./js/app.js?v=8",
-  "./js/pose.js",
-  "./js/analyze.js",
-  "./js/store.js",
-  "./js/drills.js",
-  "./js/ai.js",
-  "./js/coaches.js",
-  "./js/billing.js",
+  "./css/app.css?v=11",
+  "./js/app.js?v=11",
+  "./js/pose.js?v=11",
+  "./js/analyze.js?v=11",
+  "./js/store.js?v=11",
+  "./js/drills.js?v=11",
+  "./js/ai.js?v=11",
+  "./js/coaches.js?v=11",
+  "./js/billing.js?v=11",
   "./manifest.webmanifest",
   "./icons/icon.svg?v=7",
 ];
@@ -24,7 +29,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== BRAIN).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -33,7 +38,17 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // let the CDN (MediaPipe) hit the network
+  if (isBrain(url)) {
+    e.respondWith(caches.open(BRAIN).then(async c => {
+      const hit = await c.match(req.url);
+      if (hit && !(hit.type === "opaque" && req.mode === "cors")) return hit;
+      const res = await fetch(req);
+      if (res.ok || res.type === "opaque") c.put(req.url, res.clone()).catch(() => {});
+      return res;
+    }));
+    return;
+  }
+  if (url.origin !== self.location.origin) return;
 
   // network-first: fresh code wins, cache is the offline fallback.
   e.respondWith(
