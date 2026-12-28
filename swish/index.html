@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Swish" />
-<title>Swish &middot; the week your players actually had</title>
+<title>Swish &middot; see your shot get better</title>
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icons/icon.svg?v=7" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=7" />
-<link rel="stylesheet" href="css/app.css?v=9" />
+<link rel="stylesheet" href="css/app.css?v=12" />
 </head>
 <body>
 
@@ -38,6 +38,7 @@
 
   <!-- ===================== SHOOT TAB ===================== -->
   <section class="view" id="view-shoot" data-view="shoot">
+    <button class="drill-chip" id="drillChip" hidden><span>Drill: <b id="drillName"></b></span><span class="drill-off">Turn off</span></button>
     <div class="camera-stage">
       <video id="camFeed" playsinline muted autoplay></video>
       <canvas id="overlay"></canvas>
@@ -46,9 +47,12 @@
       <div class="cam-placeholder" id="camPlaceholder">
         <svg class="ball" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g transform="rotate(45 12 12)"><circle cx="12" cy="12" r="9"/><path d="M5.65 5.65 18.35 18.35"/><path d="M5.65 18.35 18.35 5.65"/><path d="M12 3a9 9 0 0 0 9 9"/><path d="M3 12a9 9 0 0 1 9 9"/></g></svg>
         <h2>Film 10 shots</h2>
-        <p class="muted"><strong>Trainers:</strong> you cannot watch every rep between sessions, so you walk in guessing. <strong>Players:</strong> you put in the hours and still cannot tell if you are getting better. <strong>Ten reps on film give you both the same number to work from.</strong></p>
-        <p class="tiny muted">Prop the phone back far enough to see the whole body, head to feet. I will tell you live when I have you. Film one shot at a time. Ten is a session.</p>
+        <p class="muted">You put in the hours and still cannot tell if your shot is getting better. <strong>Film one shot and get a score and the one thing to fix. Film ten and see if it is working.</strong></p>
+        <p class="tiny muted">Lean your phone on a wall. Swish talks you into place and films by itself.</p>
         <button class="btn primary big" id="enableCamBtn">Turn on camera</button>
+        <p class="muted free-left" id="freeLeft" hidden></p>
+        <button class="link-btn" id="uploadHome">Use a video I already have</button>
+        <button class="link-btn" id="guideAgain" hidden>How to set up</button>
         <p class="tiny muted">Everything is processed on your phone. Nothing is uploaded.</p>
       </div>
 
@@ -72,6 +76,7 @@
     </div>
 
     <div class="shoot-controls" id="shootControls" hidden>
+      <button class="auto-btn" id="autoBtn">Hands free</button>
       <button class="flip-btn" id="flipCamBtn" aria-label="Flip camera">
         <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M20 5h-3.17l-1.24-1.35A2 2 0 0 0 14.12 3H9.88a2 2 0 0 0-1.47.65L7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2m-8 3a5 5 0 0 1 4.9 4H15l2.5 3L20 12h-1.07A7 7 0 0 0 7.4 8.6l1.45 1.45A5 5 0 0 1 12 8m0 8a5 5 0 0 1-4.9-4H9l-2.5-3L4 12h1.07A7 7 0 0 0 16.6 15.4l-1.45-1.45A5 5 0 0 1 12 16"/></svg>
       </button>
@@ -106,6 +111,7 @@
       <button class="btn primary" data-goto="shoot">Go shoot</button>
     </div>
 
+    <button class="drill-chip" id="nextShot" hidden><span id="nextShotText"></span><span class="drill-off">Stay here</span></button>
     <div id="analysisContent" hidden>
       <!-- score header -->
       <div class="score-hero">
@@ -122,6 +128,9 @@
         </div>
       </div>
 
+      <!-- the one fix, right under the score: nobody should have to scroll for it -->
+      <div class="one-fix" id="oneFix"></div>
+
       <!-- video scrubber with skeleton -->
       <div class="player-wrap">
         <div class="player-stage">
@@ -132,7 +141,7 @@
         <div class="scrub-row">
           <button class="mini-btn" id="playBtn" aria-label="Play"><svg class="ic-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M8 5.5 18 12 8 18.5Z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9.5 6v12M14.5 6v12"/></svg></button>
           <input type="range" id="scrubber" min="0" max="1000" value="0" />
-          <button class="mini-btn" id="slowBtn" aria-label="Slow motion">0.25x</button>
+          <button class="mini-btn" id="slowBtn" aria-label="Slow motion">1x</button>
         </div>
       </div>
 
@@ -149,6 +158,7 @@
 
       <div class="analysis-actions">
         <button class="btn ghost" id="saveSessionBtn">Save to history</button>
+        <button class="btn ghost" id="dropShotBtn" hidden>Do not count this one</button>
         <button class="btn primary" data-goto="shoot">Shoot again</button>
       </div>
     </div>
@@ -169,11 +179,13 @@
       <h2>Progress</h2>
       <p class="muted" id="progressSub">Your shot, tracked over time.</p>
     </div>
-    <div class="stat-row" id="statRow"></div>
+    <div class="verdict" id="verdict"></div>
     <div class="chart-card">
-      <h3>Form score</h3>
+      <h3>Form score, last 20 shots</h3>
       <canvas id="trendChart" height="160"></canvas>
     </div>
+    <div class="stat-row" id="statRow"></div>
+    <div id="shareSlot"></div>
     <div class="section-head"><h3>History</h3></div>
     <div class="history-list" id="historyList"></div>
   </section>
@@ -247,6 +259,11 @@
         </select>
       </label>
 
+      <label class="field column" id="setCodeField" hidden>
+        <span>Coach code</span>
+        <input class="txt" type="text" id="setCode" placeholder="ABC-234" autocomplete="off" autocapitalize="characters" />
+      </label>
+
       <label class="field column">
         <span>Coaching voice</span>
         <select id="setCoach"></select>
@@ -303,10 +320,17 @@
   <div class="sheet-backdrop" id="onboardSheet" hidden>
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <h2>Who is holding the phone?</h2>
-      <p class="muted tiny" style="margin:-6px 0 14px">You can change this later in Settings.</p>
+      <h2>See your shot get better</h2>
+      <!-- the two things Swish promises, before it asks for anything -->
+      <ul class="promise">
+        <li><svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="16" cy="18" r="10"/><path d="M16 18v-5M13 4h6M16 4v4"/></svg>
+          <div><b>Your score and one fix, in under 30 seconds</b><span>Film one shot. That is all it takes.</span></div></li>
+        <li><svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M5 25l7-8 5 4 10-13M20 8h7v7"/></svg>
+          <div><b>See if your shot is getting better, on one screen</b><span>It tells you after 10 shots.</span></div></li>
+      </ul>
 
-      <div class="seat-pick">
+      <!-- the trainer choice is parked: it lives in Settings, under "I am using Swish as" -->
+      <div class="seat-pick" hidden>
         <button class="seat-card" data-seat="trainer">
           <svg class="seat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g transform="rotate(45 12 12)"><circle cx="12" cy="12" r="9"/><path d="M5.65 5.65 18.35 18.35"/><path d="M5.65 18.35 18.35 5.65"/><path d="M12 3a9 9 0 0 0 9 9"/><path d="M3 12a9 9 0 0 1 9 9"/></g></svg>
           <span class="seat-name">I train players</span>
@@ -327,19 +351,38 @@
 
       <div id="onboardStep2" hidden>
         <label class="field column">
-          <span id="onboardNameLbl">Your name</span>
+          <span id="onboardNameLbl">Your first name</span>
           <input class="txt" type="text" id="onboardName" placeholder="First name" autocomplete="off" />
         </label>
         <label class="field column" id="onboardCodeField" hidden>
           <span>Coach code (optional)</span>
-          <input class="txt" type="text" id="onboardCode" placeholder="ABC-123" autocomplete="off" />
-          <small class="muted tiny">Ask your trainer for theirs. You can add it later.</small>
+          <input class="txt" type="text" id="onboardCode" placeholder="ABC-234" autocomplete="off" />
+          <small class="muted tiny">Ask your trainer for theirs. You can add it later in Settings.</small>
         </label>
         <div class="settings-foot">
           <p class="tiny muted">Swish runs entirely on your device. Your video never leaves your phone.</p>
           <button class="btn primary" id="onboardDone">Start shooting</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ===================== SETUP GUIDE ===================== -->
+  <div class="sheet-backdrop" id="guideSheet" hidden>
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h2>Set up in three steps</h2>
+      <ol class="guide">
+        <li><svg viewBox="0 0 64 64" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M52 6v52M6 58h52"/><path d="M38 57 44 27l7 1.4"/><path d="M38 57l8 .2 5-28"/></svg>
+          <div><b>Lean your phone on a wall</b><span>On the floor, standing up tall, screen facing you.</span></div></li>
+        <li><svg viewBox="0 0 64 64" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M58 40v18M6 58h52"/><circle cx="17" cy="16" r="5"/><path d="M17 21v18M17 39l-5 19M17 39l5 19M17 27l-7 9M17 27l7 9"/><path d="M31 46h18M35 42l-4 4 4 4M45 42l4 4-4 4"/></svg>
+          <div><b>Step back about 10 feet</b><span>Until your feet and your raised hands both fit.</span></div></li>
+        <li><svg viewBox="0 0 64 64" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M6 58h52"/><circle cx="28" cy="16" r="5"/><path d="M28 21v18l5 9-3 10M28 39l-4 10v9M28 26l9 3 1-12"/><circle cx="41" cy="11" r="5"/><path d="M52 34a10 10 0 0 1-9 13M46 43l-3 4 4 3"/></svg>
+          <div><b>Turn sideways</b><span>Shooting arm toward the phone. Then just shoot.</span></div></li>
+      </ol>
+      <p class="muted tiny guide-note">Turn your sound up. Swish tells you when you are in place, catches the shot, and says your score.</p>
+      <button class="btn primary" id="guideStart">Start, hands free</button>
+      <button class="link-btn" id="guideOther">Someone else is filming me</button>
     </div>
   </div>
 
@@ -365,6 +408,7 @@
       <h2 id="planTitle">Your plan</h2>
       <p class="muted tiny" id="planSub" style="margin:-6px 0 16px"></p>
       <div class="plan-list" id="planList"></div>
+      <p class="muted tiny plan-note" id="planNote" hidden></p>
       <label class="field column" style="border:none">
         <span>Already bought? Enter your key</span>
         <input class="txt" type="text" id="licenseInput" placeholder="SW-XXXXXX-XXXX" autocomplete="off" spellcheck="false" />
@@ -380,7 +424,7 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 
-<script type="module" src="js/app.js?v=8"></script>
+<script type="module" src="js/app.js?v=12"></script>
 <script>
   // Register the offline service worker in production only — skip on localhost so
   // dev edits to CSS/JS aren't served from a stale cache.

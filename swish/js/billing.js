@@ -38,7 +38,7 @@ export const TRIAL_DAYS = 14;
 const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 function checksum(body, plan) {
-  let h = plan === "team" ? 7 : 3;
+  let h = plan === "team" ? 7 : plan === "player" ? 5 : 3;
   for (const ch of body) h = (h * 31 + ALPHA.indexOf(ch) + 1) % 1048576;
   let out = "";
   for (let i = 0; i < 4; i++) { out = ALPHA[h % ALPHA.length] + out; h = Math.floor(h / ALPHA.length); }
@@ -60,7 +60,7 @@ export function keyLooksValid(raw) {
   if (!key.startsWith("SW") || key.length !== 12) return null;
   const body = key.slice(2, 8);        // tag + 5
   const sum  = key.slice(8);
-  const plan = body[0] === "T" ? "team" : body[0] === "R" ? "pro" : null;
+  const plan = { T: "team", R: "pro", P: "player" }[body[0]] || null;
   if (!plan) return null;
   return checksum(body, plan) === sum ? plan : null;
 }
@@ -98,7 +98,7 @@ async function call(path, payload) {
 
 // Redeem a key. Returns {ok:true, license} to store, or {ok:false, message}
 // in plain English that the UI can show as-is.
-export async function redeem(rawKey, deviceName = "") {
+export async function redeem(rawKey, deviceName = "", code = "") {
   const key = (rawKey || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!keyLooksValid(key)) {
     return { ok: false, message: "That does not look like a Swish key. It reads SW-XXXXXX-XXXX." };
@@ -107,7 +107,7 @@ export async function redeem(rawKey, deviceName = "") {
     return { ok: true, license: { key, plan: keyLooksValid(key), token: "", exp: 0, offline: true } };
   }
   try {
-    const { status, data } = await call("/redeem", { key, device: deviceId(), name: deviceName });
+    const { status, data } = await call("/redeem", { key, device: deviceId(), name: deviceName, code });
     if (status === 200 && data.ok) {
       return { ok: true, license: { key, plan: data.plan, token: data.token, exp: data.exp } };
     }
@@ -117,16 +117,41 @@ export async function redeem(rawKey, deviceName = "") {
   }
 }
 
+// Back from checkout: trade the finished purchase for a license on this phone.
+// `retry` means nothing was decided yet, and `why` says what we are waiting for.
+export async function claim(session, code = "") {
+  try {
+    const { status, data } = await call("/claim", { session, device: deviceId(), code });
+    if (status === 200 && data.ok) {
+      return { ok: true, key: data.key, license: { key: data.key.replace(/[^A-Z0-9]/g, ""), plan: data.plan, token: data.token, exp: data.exp } };
+    }
+    if (data.error === "processing") return { ok: false, retry: true, why: "bank" };
+    if (status >= 500) return { ok: false, retry: true, why: "server" };
+    return { ok: false, message: data.message || "That purchase did not go through. Write to " + SALES_EMAIL + " and we will sort it out." };
+  } catch { return { ok: false, retry: true, why: "signal" }; }
+}
+
 // Quiet background refresh. Extends the offline window and picks up a
 // revocation. Never throws, never blocks the UI, never logs anyone out just
 // because the network was down.
-export async function refresh(license) {
-  if (!LICENSE_API || !license?.token) return null;
+export async function refresh(license, code = "") {      // code: a trainer's own roster code, so their players are covered
+  if (!LICENSE_API || !license?.key || license.offline) return null;
   try {
-    const { status, data } = await call("/verify", { token: license.token });
+    let { status, data } = license.token ? await call("/verify", { token: license.token, code }) : { status: 401, data: {} };
+    // Away for more than 30 days: the token has run out, but the key still stands.
+    if (status === 401 && license.key) ({ status, data } = await call("/redeem", { key: license.key, device: deviceId(), code }));
     if (status === 200 && data.ok) return { ...license, plan: data.plan, token: data.token, exp: data.exp };
-    if (status === 403) return { revoked: true };   // the one case worth acting on
+    if (status === 403) return { revoked: true, ended: data.error === "ended" };   // the one case worth acting on
     return null;
+  } catch { return null; }
+}
+
+// Is this player's coach paying for them? {exp} when yes, false when no, null when nobody could say.
+export async function askCover(code) {
+  try {
+    const { status, data } = await call("/cover", { code, device: deviceId() });
+    if (status === 200 && data.ok) return { code, exp: data.exp };
+    return data.error === "not_covered" || data.error === "roster_full" ? false : null;
   } catch { return null; }
 }
 
@@ -135,7 +160,7 @@ export function entitlement(settings) {
   // A server-issued token is the only thing that unlocks a paid plan. The old
   // offline checksum stays a typo check; on its own anyone could forge a key.
   const lic = settings.license;
-  if (lic && lic.plan && PLANS[lic.plan] && (lic.offline || (lic.exp || 0) > Date.now())) {
+  if (lic && PLANS[lic.plan] && (lic.offline || (lic.exp || 0) > Date.now())) {
     return { plan: lic.plan, ...PLANS[lic.plan], licensed: true, trialDaysLeft: 0 };
   }
 
@@ -152,4 +177,56 @@ export function buyHref(plan = "pro") {
   const subject = encodeURIComponent(`Swish ${PLANS[plan].name} plan`);
   const body = encodeURIComponent("How many players do you train a week?");
   return `mailto:${SALES_EMAIL}?subject=${subject}&body=${body}`;
+}
+
+/* ---- the player plan ----
+   10 free shots with no card, then a 7-day trial, then $9.99 a month or $69.99 a
+   year. Someone who stops paying keeps their history and gets 1 scored shot a day.
+
+   OFF until both links are filled in. While it is off, every shot is free and no
+   screen mentions a price. Stripe takes the card, runs the 7 days and does the
+   charging; each link must send the buyer back to /swish/?paid={CHECKOUT_SESSION_ID}.
+   The free-shot count is on this phone only, like the shots themselves: clearing
+   the browser starts both again. */
+export const PLAYER_PLAN = {
+  name: "Player", freeShots: 10, trialDays: 7, dailyAfter: 1,
+  monthly: { price: "$9.99 / mo",  blurb: "Every shot scored. Cancel any time.", url: "" },
+  yearly:  { price: "$69.99 / yr", blurb: "About $5.83 a month.", url: "" },
+};
+export const playerPlanOn = (plan = PLAYER_PLAN) => !!(plan.monthly.url && plan.yearly.url);
+export const MANAGE_URL = "";             // Stripe's page to cancel or change card. Empty: they write to us
+
+export const planName = (id) => id === "player" ? PLAYER_PLAN.name : PLANS[id]?.name || "Swish";
+
+// Any plan bought with this app covers the person's own shots.
+export function hasPlan(settings) {
+  const lic = settings.license;
+  return !!(lic && lic.plan && (lic.offline || (lic.exp || 0) > Date.now()));
+}
+
+const dayOf = (now) => { const d = new Date(now); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+
+// May this player film another shot right now?
+export function playerAccess(settings, plan = PLAYER_PLAN, now = Date.now()) {
+  if (!playerPlanOn(plan)) return { allowed: true, why: "off" };
+  if (hasPlan(settings)) return { allowed: true, why: "paid" };
+  // Trainers film without a count. The one exception is someone who used up a player's free
+  // shots: once the trainer trial is over, changing seats does not open more.
+  if (settings.seat === "trainer" && ((settings.freeUsed || 0) < plan.freeShots || entitlement(settings).plan === "trial")) return { allowed: true, why: "off" };
+  if (settings.cover && settings.cover.code === settings.joinedCode && settings.cover.exp > now) return { allowed: true, why: "coach" };
+  const left = Math.max(0, plan.freeShots - (settings.freeUsed || 0));
+  if (left > 0) return { allowed: true, why: "free", shotsLeft: left };
+  if (settings.hadPlan) {
+    const today = settings.dailyOn === dayOf(now) ? settings.dailyUsed || 0 : 0;
+    return { allowed: today < plan.dailyAfter, why: "daily", shotsLeft: Math.max(0, plan.dailyAfter - today) };
+  }
+  return { allowed: false, why: "free", shotsLeft: 0 };
+}
+
+// What to write down after one scored shot. Null when the shot costs nothing.
+export function countShot(settings, plan = PLAYER_PLAN, now = Date.now()) {
+  const a = playerAccess(settings, plan, now);
+  if (a.why === "free") return { freeUsed: (settings.freeUsed || 0) + 1 };
+  if (a.why === "daily") return { dailyOn: dayOf(now), dailyUsed: (settings.dailyOn === dayOf(now) ? settings.dailyUsed || 0 : 0) + 1 };
+  return null;
 }

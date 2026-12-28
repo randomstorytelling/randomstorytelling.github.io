@@ -8,7 +8,7 @@ export const PERSONAS = [
   {
     id: "shot_doctor",
     name: "The Shot Doctor",
-    role: "Diagnostician",
+    role: "Finds the cause",
     blurb: "Quiet and precise. One small change at a time.",
     style: "Quiet, precise, deferential. Lowers the stakes, never a full teardown, reads the follow-through like an X-ray, asks before changing anything.",
     lines: [
@@ -71,9 +71,9 @@ export const PERSONAS = [
 // Each entry is written for this app; none is a quotation of any person.
 export const METRIC_CUES = {
   kneeLoad: [
-    { from: "fundamentalist", cue: "Down and up. Start with the knees flexed, then extend legs and arm as one motion." },
-    { from: "the_professor", cue: "Push the floor away. The power is a leg event, the arm just steers it." },
-    { from: "skills_trainer", cue: "Off the catch, keep the bend short and quick so the release stays on time." },
+    { when: "above", from: "fundamentalist", cue: "Down and up. Start with the knees flexed, then extend legs and arm as one motion." },
+    { when: "above", from: "the_professor", cue: "Push the floor away. The power is a leg event, the arm just steers it." },
+    { when: "below", from: "skills_trainer", cue: "Off the catch, keep the bend short and quick so the release stays on time." },
   ],
   elbowSet: [
     { from: "the_professor", cue: "Put the elbow on the goal. It is an aiming device, not a hinge to overthink." },
@@ -86,17 +86,17 @@ export const METRIC_CUES = {
     { from: "fundamentalist", cue: "Elbow tucked so the whole arm lines up straight at the rim." },
   ],
   setHeight: [
-    { from: "shot_doctor", cue: "Set point out in front, not behind your head. Over the head leaves the elbow nowhere to go." },
+    { when: "above", from: "shot_doctor", cue: "Set point out in front, not behind your head. Over the head leaves the elbow nowhere to go." },
     { from: "skills_trainer", cue: "Same set point every single time. Above the forehead, arms extending." },
     { from: "hype", cue: "Let it go on the way up, not at the top. Quick is a skill too." },
   ],
   releaseArc: [
-    { from: "the_professor", cue: "Aim for the ball dropping into the rim from above, striking deep and dead center." },
-    { from: "skills_trainer", cue: "Up and over. Most misses are short, so shoot it over the front rim, never flat." },
-    { from: "shot_doctor", cue: "Rein a sky-high arc back in. Too much arc multiplies your depth error." },
+    { when: "below", from: "the_professor", cue: "Aim for the ball dropping into the rim from above, striking deep and dead center." },
+    { when: "below", from: "skills_trainer", cue: "Up and over. Most misses are short, so shoot it over the front rim, never flat." },
+    { when: "above", from: "shot_doctor", cue: "Bring a sky-high arc back down a little. Too high and it is hard to judge the distance." },
   ],
   followThru: [
-    { from: "shot_doctor", cue: "The follow-through is the evidence trail of the shot. Leave some evidence." },
+    { from: "shot_doctor", cue: "Hold your finish. It shows you what the shot did." },
     { from: "fundamentalist", cue: "Index finger straight at the target. Hold it until the ball reaches the rim." },
     { from: "skills_trainer", cue: "Finish with the pointer at the rim and the elbow at eyebrow level." },
   ],
@@ -108,7 +108,7 @@ export const METRIC_CUES = {
   base: [
     { from: "fundamentalist", cue: "Feet about shoulder width, toes straight, shooting-side foot slightly forward." },
     { from: "shot_doctor", cue: "Equal feet for an even push. A stagger can cost you your line." },
-    { from: "skills_trainer", cue: "Wide enough on takeoff that a bump cannot push you off the straight line." },
+    { when: "below", from: "skills_trainer", cue: "Wide enough on takeoff that a bump cannot push you off the straight line." },
   ],
   drift: [
     { from: "shot_doctor", cue: "Land where you left. Lean off line and the body fights itself." },
@@ -157,8 +157,10 @@ export const LINEAGE =
 export function getPersona(id) { return PERSONAS.find(p => p.id === id) || PERSONAS[0]; }
 
 // Best cue for a metric, preferring the selected archetype's own voice.
-export function coachCue(metricKey, personaId) {
-  const list = METRIC_CUES[metricKey] || [];
+export function coachCue(metricKey, personaId, dir = "") {
+  // dir: which side of good the shot is on. A cue for the other side would tell the
+  // player to do the opposite of the fix on screen, so it is never a candidate.
+  const list = (METRIC_CUES[metricKey] || []).filter(c => !c.when || c.when === dir);
   if (!list.length) return null;
   const p = getPersona(personaId);
   const pick = list.find(c => c.from === p.id) || list[0];
