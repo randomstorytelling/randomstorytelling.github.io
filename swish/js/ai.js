@@ -1,22 +1,21 @@
 // ai.js — the coach voice. Local-first (zero setup), with optional BYO Gemini.
 // Feedback science: external/outcome cues, ONE highest-leverage cue at a time,
 // silent when in-band, summarize at the end — never beep at every rep.
-import { getSettings } from "./store.js";
-import { getPersona, coachCue, PRINCIPLES } from "./coaches.js";
+import { getSettings } from "./store.js?v=12";
+import { getPersona, PRINCIPLES } from "./coaches.js?v=12";
 
 /* The single most important thing to say right now (bandwidth feedback). */
 export function primaryCue(report) {
   if (!report?.ok) return null;
-  return report.topFixes[0]?.cue || "Clean rep — keep reloading exactly that.";
+  return report.topFixes[0]?.cue || "Nothing to fix. Do it again.";
 }
 
-/* A short spoken line: score, then ONE fix in the chosen coach's words. */
+/* The spoken line: the score, then the same fix the screen shows, word for word.
+   A hands-free player only hears this, so it must never come from anywhere else. */
 export function coachLine(report) {
   if (!report?.ok) return report?.reason || "";
   const fix = report.topFixes[0];
-  if (!fix) return `${report.overall}. ${report.grade}. That stroke is money — keep it identical.`;
-  const ec = coachCue(fix.key, getSettings().coach);
-  return `${report.overall} out of 100. ${ec ? ec.cue : fix.cue}`;
+  return fix ? `${report.overall}. ${fix.cue}` : `${report.overall}. Nothing to fix. Do it again.`;
 }
 
 /* Optional: enrich with a conversational LLM line using a BYO Gemini key
@@ -52,7 +51,13 @@ JSON: ${JSON.stringify(payload)}`;
 }
 
 /* Voice via Web Speech (no network). */
-let voiceReady = false;
+// iPhones only let a page talk after it has spoken once inside a tap, and the
+// score arrives long after the tap. So the tap says nothing, quietly, first.
+let primed = false;
+export function primeVoice() {
+  if (primed || !getSettings().voice || !("speechSynthesis" in window)) return;
+  try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; window.speechSynthesis.speak(u); primed = true; } catch {}
+}
 export function speak(text) {
   if (!getSettings().voice) return;
   if (!("speechSynthesis" in window) || !text) return;
@@ -61,6 +66,5 @@ export function speak(text) {
     const u = new SpeechSynthesisUtterance(text);
     u.rate = 1.0; u.pitch = 1.0; u.volume = 1.0;
     window.speechSynthesis.speak(u);
-    voiceReady = true;
   } catch {}
 }
