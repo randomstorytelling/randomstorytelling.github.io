@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="icon" href="icons/icon.svg?v=7" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icons/icon-180.png?v=7" />
-<link rel="stylesheet" href="css/app.css?v=11" />
+<link rel="stylesheet" href="css/app.css?v=12" />
 </head>
 <body>
 
@@ -50,6 +50,7 @@
         <p class="muted">You put in the hours and still cannot tell if your shot is getting better. <strong>Film one shot and get a score and the one thing to fix. Film ten and see if it is working.</strong></p>
         <p class="tiny muted">Lean your phone on a wall. Swish talks you into place and films by itself.</p>
         <button class="btn primary big" id="enableCamBtn">Turn on camera</button>
+        <p class="muted free-left" id="freeLeft" hidden></p>
         <button class="link-btn" id="uploadHome">Use a video I already have</button>
         <button class="link-btn" id="guideAgain" hidden>How to set up</button>
         <p class="tiny muted">Everything is processed on your phone. Nothing is uploaded.</p>
@@ -407,6 +408,7 @@
       <h2 id="planTitle">Your plan</h2>
       <p class="muted tiny" id="planSub" style="margin:-6px 0 16px"></p>
       <div class="plan-list" id="planList"></div>
+      <p class="muted tiny plan-note" id="planNote" hidden></p>
       <label class="field column" style="border:none">
         <span>Already bought? Enter your key</span>
         <input class="txt" type="text" id="licenseInput" placeholder="SW-XXXXXX-XXXX" autocomplete="off" spellcheck="false" />
@@ -422,7 +424,7 @@
   <div id="toast" class="toast" hidden></div>
 </div>
 
-<script type="module" src="js/app.js?v=11"></script>
+<script type="module" src="js/app.js?v=12"></script>
 <script>
   // Register the offline service worker in production only — skip on localhost so
   // dev edits to CSS/JS aren't served from a stale cache.

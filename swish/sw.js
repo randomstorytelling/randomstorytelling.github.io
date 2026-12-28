@@ -1,7 +1,7 @@
 // sw.js — app-shell cache. Numbers-only privacy; never caches video.
 // NETWORK-FIRST for the same-origin shell so a deploy always reaches the
 // installed PWA (cache is only the offline fallback) — the Gata stale-SW lesson.
-const CACHE = "swish-v11";
+const CACHE = "swish-v12";
 // The body-reading model lives on two outside hosts and is pinned by version. Keep
 // one copy, so a gym with no signal can still read a shot after the first time.
 const BRAIN = "swish-brain-1";
@@ -10,15 +10,15 @@ const isBrain = (u) => (u.hostname === "cdn.jsdelivr.net" && u.pathname.includes
 const SHELL = [
   "./",
   "./index.html",
-  "./css/app.css?v=11",
-  "./js/app.js?v=11",
-  "./js/pose.js?v=11",
-  "./js/analyze.js?v=11",
-  "./js/store.js?v=11",
-  "./js/drills.js?v=11",
-  "./js/ai.js?v=11",
-  "./js/coaches.js?v=11",
-  "./js/billing.js?v=11",
+  "./css/app.css?v=12",
+  "./js/app.js?v=12",
+  "./js/pose.js?v=12",
+  "./js/analyze.js?v=12",
+  "./js/store.js?v=12",
+  "./js/drills.js?v=12",
+  "./js/ai.js?v=12",
+  "./js/coaches.js?v=12",
+  "./js/billing.js?v=12",
   "./manifest.webmanifest",
   "./icons/icon.svg?v=7",
 ];

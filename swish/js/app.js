@@ -1,13 +1,14 @@
 // app.js — Swish orchestrator: camera, recording, analysis, review, progress, drills.
-import * as pose from "./pose.js?v=11";
-import { LM } from "./pose.js?v=11";
-import { analyzeShot } from "./analyze.js?v=11";
-import * as store from "./store.js?v=11";
-import { drillsByStage, getDrill } from "./drills.js?v=11";
-import { coachLine, speak, primeVoice } from "./ai.js?v=11";
-import { PERSONAS, getPersona, coachCue, PRINCIPLES, LINEAGE } from "./coaches.js?v=11";
+import * as pose from "./pose.js?v=12";
+import { LM } from "./pose.js?v=12";
+import { analyzeShot } from "./analyze.js?v=12";
+import * as store from "./store.js?v=12";
+import { drillsByStage, getDrill } from "./drills.js?v=12";
+import { coachLine, speak, primeVoice } from "./ai.js?v=12";
+import { PERSONAS, getPersona, coachCue, PRINCIPLES, LINEAGE } from "./coaches.js?v=12";
 import { PLANS, TRIAL_DAYS, entitlement, keyLooksValid, formatKey, buyHref, SALES_EMAIL, BOOK_A_CALL,
-         redeem as redeemKey, refresh as refreshLicense } from "./billing.js?v=11";
+         redeem as redeemKey, refresh as refreshLicense, claim, PLAYER_PLAN, playerPlanOn,
+         MANAGE_URL, planName, hasPlan, playerAccess, countShot, askCover } from "./billing.js?v=12";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -127,6 +128,8 @@ const el = {
   handoffShare: $("#handoffShare"),
   handoffGo: $("#handoffGo"),
   planRow: $("#planRow"),
+  planNote: $("#planNote"),
+  freeLeft: $("#freeLeft"),
   planVal: $("#planVal"),
   planSheet: $("#planSheet"),
   planTitle: $("#planTitle"),
@@ -166,6 +169,7 @@ function toast(msg, ms = 2600) {
 
 /* ----------------- camera ----------------- */
 async function enableCamera() {
+  if (outOfShots()) return;
   el.enableCamBtn.disabled = true;
   el.enableCamBtn.textContent = "Starting…";
   const ok = await startStream();
@@ -217,6 +221,7 @@ $("#guideStart").addEventListener("click", () => { primeVoice(); closeGuide(); s
 $("#guideOther").addEventListener("click", () => { closeGuide(); stopAuto(); state.facing = "environment"; enableCamera(); });
 
 async function startHandsFree() {
+  if (outOfShots()) return;
   state.facing = "user";
   clearTimeout(auto.jump);
   Object.assign(auto, { on: true, shots: 0, empty: 0, step: "", since: 0, saidAt: 0, said: "", greet: "set" });
@@ -280,6 +285,11 @@ function queueNextShot() {
       if ($('[data-view="analysis"]').hidden || document.hidden) return;
       switchView("progress"); speak("That's ten. " + $("h3", el.verdict).textContent + ".");
     }, 6000);
+    return;
+  }
+  if (!mayShoot().allowed) {
+    stopAuto();
+    auto.jump = setTimeout(() => { if (!$('[data-view="analysis"]').hidden && !document.hidden) { speak("That was your last free shot."); openPlan(true); } }, 6000);
     return;
   }
   let left = 8;
@@ -564,6 +574,7 @@ async function toggleRecord() {
   if (!state.stream) { toast("Turn on the camera first."); return; }
   if (state.recording) { stopRecord(); return; }
   if (state.analyzing || state.clipDue) { toast("Still reading your last shot. One second."); return; }
+  if (outOfShots()) { stopAuto(); return; }
   if (!state.poseWarm) { toast("The coach is still loading. Give it a second."); return; }
   primeVoice();
 
@@ -656,6 +667,7 @@ el.uploadBtn.addEventListener("click", () => {
   stopAuto();
   if (state.recording) return;
   if (state.analyzing || (state.clipDue && !state.take.drop)) { toast("Still reading your last shot. One second."); return; }   // a thrown-away clip is nothing to wait for
+  if (outOfShots()) return;
   primeVoice(); el.fileInput.click();
 });
 el.fileInput.addEventListener("change", () => {
@@ -723,6 +735,7 @@ async function loadClipForReview(blobOrFile, win = null) {
     if (report.metrics.length >= 3 && report.frameCount >= 12) {
       const rec = store.saveSession(report, { drill: state.activeDrill?.id || null });
       state.currentSessionId = rec?.id || null;
+      if (rec) countThisShot();
       if (!rec) toast(store.lastStorageError() || "Could not save that rep.", 4200);
       else if (store.lastStorageError()) toast(store.lastStorageError(), 4200);
     }
@@ -1189,7 +1202,7 @@ function syncSettingsUI() {
   populateCoachSelect();
   el.planVal.textContent = planLabel();
   el.setSeat.value = s.seat || "trainer";
-  el.planRow.hidden = s.seat === "player";          // players never pay, so never show them a price
+  el.planRow.hidden = s.seat === "player" && !playerPlanOn() && !hasPlan(s);   // no player price to show until there is one
   el.setCodeField.hidden = s.seat !== "player";
   el.setCode.value = s.joinedCode || "";
   el.setCoach.value = s.coach;
@@ -1227,6 +1240,7 @@ el.setSeat.addEventListener("change", () => {
   state.settings = store.setSettings({ seat: el.setSeat.value });
   if (el.setSeat.value === "trainer") store.trainerCode();
   applySeat(); syncSettingsUI();
+  syncFreeLeft(); checkCover();
   toast(el.setSeat.value === "trainer" ? "Trainer seat on. Your roster is in the Roster tab." : "Player seat on.");
 });
 el.setCoach.addEventListener("change", () => {
@@ -1240,6 +1254,7 @@ el.setCode.addEventListener("change", () => {
   state.settings = store.setSettings({ joinedCode: code });
   el.setCode.value = code;
   toast(code ? "Coach code saved." : "Coach code removed.");
+  syncFreeLeft(); syncSettingsUI(); checkCover();
 });
 
 /* ----------------- lifecycle ----------------- */
@@ -1328,6 +1343,7 @@ function seatIsTrainer() { return state.settings.seat === "trainer"; }
 
 function applySeat() {
   const trainer = seatIsTrainer();
+  syncFreeLeft();
   el.tabRoster.hidden = !trainer;
   el.whoChip.hidden = !trainer;
   if (trainer) el.whoName.textContent = store.activePlayer()?.name || "Me";
@@ -1381,6 +1397,7 @@ el.onboardDone?.addEventListener("click", () => {
   el.onboardSheet.hidden = true;
   applySeat();
   warmEarly();
+  checkCover();
   if (pendingSeat === "trainer") toast("Roster ready. Add your players from the Roster tab.", 3600);
 });
 
@@ -1553,15 +1570,76 @@ function mountSendWeek() {
    the roster offline. Nothing here pretends a purchase happened. */
 function ent() { return entitlement(state.settings); }
 
+// Players pay for scoring their own shots; trainers pay for the roster.
+// Someone who already pays keeps seeing their key, even if the plan is no longer sold.
+const playerSheet = () => hasPlan(state.settings) && state.settings.license.plan === "player" || !seatIsTrainer() && (playerPlanOn() || hasPlan(state.settings));
+const mayShoot = () => playerAccess(state.settings);
+// Stops a new shot when there are none left, and says how to go on.
+function outOfShots() {
+  if (mayShoot().allowed) return false;
+  if (state.settings.paidSession) {    // paid already, still waiting to unlock: never sell it twice
+    toast(WAITING[claimWhy], 6000);
+    finishPurchase();
+    return true;
+  }
+  if (state.settings.license) {        // a plan we could not check for 30 days: never sell it twice
+    toast("I need a signal for a moment to check your plan. Then every shot is open again.", 6000);
+    refreshLicenseQuietly();
+    return true;
+  }
+  openPlan(true);
+  return true;
+}
+function countThisShot() {
+  const used = countShot(state.settings);
+  if (used) state.settings = store.setSettings(used);
+  syncFreeLeft();
+}
+function syncFreeLeft() {
+  const a = mayShoot();
+  el.freeLeft.hidden = a.why !== "free" && a.why !== "daily";
+  el.freeLeft.textContent = a.why === "daily" ? (a.allowed ? "1 free shot today." : "You have used today's free shot.")
+    : a.shotsLeft === PLAYER_PLAN.freeShots ? `${a.shotsLeft} free shots, no card needed.`
+    : `${a.shotsLeft} free shot${a.shotsLeft === 1 ? "" : "s"} left.`;
+}
+
 function planLabel() {
+  if (playerSheet()) return mayShoot().why === "coach" ? "Your coach's" : hasPlan(state.settings) ? planName(state.settings.license.plan) : mayShoot().why === "daily" ? "1 shot a day" : `${mayShoot().shotsLeft} free left`;
   const e = ent();
   if (e.licensed) return e.name;
   if (e.plan === "trial") return `Trial · ${e.trialDaysLeft}d left`;
   return "Solo (free)";
 }
 
-function renderPlanSheet() {
+function renderPlayerSheet() {
+  const paid = hasPlan(state.settings), a = mayShoot(), P = PLAYER_PLAN;
+  if (a.why === "coach") {
+    el.planTitle.textContent = "Your coach has you covered";
+    el.planSub.textContent = "Every shot is open. You pay nothing while your coach is on a plan.";
+    el.planList.innerHTML = ""; el.planNote.hidden = true;
+    return;
+  }
+  el.planTitle.textContent = paid ? "Every shot is open" : a.allowed ? "Your free shots" : state.settings.hadPlan ? "That is today's free shot" : "Keep going, free for 7 days";
+  el.planSub.textContent = paid ? "Thank you. Film as many as you like."
+    : `${a.why === "daily" ? "You get one a day." : a.shotsLeft ? `${a.shotsLeft} of ${P.freeShots} left.` : `That was all ${P.freeShots} free shots.`} The first ${P.trialDays} days of a plan are free, and your card is charged after that unless you cancel. Your history stays either way.`;
+  el.planList.innerHTML = "";
+  if (!paid && !state.settings.paidSession) for (const [title, offer] of [["Monthly", P.monthly], ["Yearly", P.yearly]]) {
+    const card = document.createElement("div");
+    card.className = "plan-card";
+    card.innerHTML = `<div class="plan-info"><div class="plan-name">${title}</div><div class="plan-blurb">${offer.blurb}</div></div>
+      <div class="plan-price">${offer.price}</div>
+      <a class="plan-buy" href="${offer.url}">Try free</a>`;      // same window, so the phone comes back to this very app
+    el.planList.appendChild(card);
+  }
+  el.planNote.hidden = false;
+  el.planNote.innerHTML = state.settings.paidSession ? WAITING[claimWhy] : paid ? `Your key is <b>${formatKey(state.settings.licenseKey)}</b>. It opens Swish on your other devices, up to three. ${MANAGE_URL ? `<a href="${MANAGE_URL}" target="_blank" rel="noopener">Cancel or change card</a>` : `To cancel, write to ${SALES_EMAIL}.`}` : "Is your coach on a Swish plan? Put their code in Settings and you play free.";
+}
+
+function renderPlanSheet(forShots = false) {
+  if (playerSheet() || forShots) { renderPlayerSheet(); return; }
   const e = ent();
+  el.planNote.hidden = !e.licensed && !state.settings.paidSession;
+  el.planNote.innerHTML = state.settings.paidSession ? WAITING[claimWhy] : e.licensed ? `Your key is <b>${formatKey(state.settings.licenseKey)}</b>. Keep it for your other devices, up to three.` : "";
   el.planTitle.textContent = e.licensed ? `${e.name} plan` : e.plan === "trial" ? "You are on the trial" : "Choose your plan";
   el.planSub.textContent = e.licensed
     ? `Up to ${e.players === Infinity ? "unlimited" : e.players} players. Thank you.`
@@ -1580,7 +1658,7 @@ function renderPlanSheet() {
         <div class="plan-blurb">${plan.blurb}</div>
       </div>
       <div class="plan-price">${plan.price}</div>`;
-    if (id !== "free" && !(e.licensed && e.plan === id)) {
+    if (id !== "free" && !state.settings.paidSession && !(e.licensed && e.plan === id)) {
       const buy = document.createElement("a");
       buy.className = "plan-buy";
       buy.href = buyHref(id);
@@ -1591,9 +1669,9 @@ function renderPlanSheet() {
     el.planList.appendChild(card);
   });
 }
-function openPlan() {
-  renderPlanSheet();
-  if (BOOK_A_CALL && !el.planList.querySelector(".plan-call")) {
+function openPlan(forShots = false) {
+  renderPlanSheet(forShots);
+  if (BOOK_A_CALL && !playerSheet() && !forShots && !el.planList.querySelector(".plan-call")) {
     const call = document.createElement("a");
     call.className = "plan-call";
     call.href = BOOK_A_CALL; call.target = "_blank"; call.rel = "noopener";
@@ -1603,7 +1681,7 @@ function openPlan() {
   el.licenseInput.value = formatKey(state.settings.licenseKey);
   el.planSheet.hidden = false;
 }
-el.planRow?.addEventListener("click", openPlan);
+el.planRow?.addEventListener("click", () => openPlan());
 el.planClose?.addEventListener("click", () => { el.planSheet.hidden = true; syncSettingsUI(); });
 el.planSheet?.addEventListener("click", (e) => { if (e.target === el.planSheet) { el.planSheet.hidden = true; syncSettingsUI(); } });
 el.licenseApply?.addEventListener("click", async () => {
@@ -1615,35 +1693,107 @@ el.licenseApply?.addEventListener("click", async () => {
   const btn = el.licenseApply;
   const was = btn.textContent;
   btn.disabled = true; btn.textContent = "Checking\u2026";
-  const res = await redeemKey(raw, state.settings.coachName || "");
+  const res = await redeemKey(raw, state.settings.coachName || "", store.trainerCode());
   btn.disabled = false; btn.textContent = was;
 
   if (!res.ok) { toast(res.message, 6000); return; }
   state.settings = store.setSettings({
     licenseKey: raw.toUpperCase().replace(/[^A-Z0-9]/g, ""),
-    license: res.license,
+    license: res.license, hadPlan: true, ended: false, ...seatFor(res.license.plan),
   });
-  renderPlanSheet(); syncSettingsUI(); renderRoster();
-  toast(`${PLANS[res.license.plan].name} unlocked. Full roster is open.`, 4200);
+  renderPlanSheet(); applySeat(); syncSettingsUI(); renderRoster();
+  toast(unlockedLine(res.license.plan), 4200);
 });
+
+const unlockedLine = (plan) => plan === "player" ? "Unlocked. Every shot is open." : `${planName(plan)} unlocked. Full roster is open.`;
+
+// Stripe sends a buyer back to ?paid=<checkout>. Keep it until it has been traded for
+// a license, so a dropped signal in between loses nothing.
+function noticePurchase() {
+  const url = new URL(location.href), session = url.searchParams.get("paid");
+  if (!session) return;
+  url.searchParams.delete("paid");
+  history.replaceState(null, "", url.pathname + url.search + url.hash);
+  state.settings = store.setSettings({ paidSession: session });
+}
+const WAITING = {
+  signal: "You are paid up. I need a signal to unlock it, and I will keep trying.",
+  server: "You are paid up. Unlocking is taking a moment, and I will keep trying.",
+  bank: "Your bank is still sending the payment. Swish unlocks by itself when it arrives.",
+};
+// Someone with a trainer plan is a trainer, whatever this phone was set to. Setup may still
+// be open behind this, so it learns that too.
+function seatFor(plan) {
+  if (plan === "player") return {};
+  store.trainerCode(); pendingSeat = "trainer";
+  return { seat: "trainer" };
+}
+let claimWhy = "server", claiming = false, claimTries = 0, claimTimer = 0;
+async function finishPurchase() {
+  const session = state.settings.paidSession;
+  if (!session || claiming) return;
+  claiming = true;
+  clearTimeout(claimTimer);
+  if (!claimTries) toast("Unlocking your plan…", 8000);
+  const res = await claim(session, store.trainerCode());     // with the roster code, so a trainer's players are covered at once
+  claiming = false;
+  if (res.retry) {
+    claimWhy = res.why;
+    if (!claimTries++) toast(WAITING[res.why], 6000);
+    claimTimer = setTimeout(finishPurchase, res.why === "bank" ? 3600000 : Math.min(300000, 4000 * 2 ** claimTries));
+    return;
+  }
+  claimTries = 0;
+  if (!res.ok) { state.settings = store.setSettings({ paidSession: "" }); toast(res.message, 8000); return; }
+  const plan = res.license.plan;
+  state.settings = store.setSettings({ paidSession: "", licenseKey: res.license.key, license: res.license, hadPlan: true, ended: false, ...seatFor(plan) });
+  applySeat(); syncSettingsUI(); renderRoster();
+  toast(unlockedLine(plan), 4200);
+  openPlan();
+}
+
+// Players on a paying coach's roster are covered. Asked again at each start, and kept for
+// 30 days without a signal, the same as a plan.
+async function checkCover() {
+  const code = state.settings.joinedCode;
+  if (!playerSheet() || !code || hasPlan(state.settings)) return;
+  const was = mayShoot().why, cover = await askCover(code);
+  if (cover === null || state.settings.joinedCode !== code) return;
+  state.settings = store.setSettings({ cover: cover || null });
+  syncFreeLeft(); syncSettingsUI();
+  if (cover && was !== "coach") toast("Your coach has you covered. Every shot is open.", 4200);
+}
 
 // Quiet license refresh: extends the offline window, and is the only way a
 // revoked key ever stops working. Never blocks anything, never nags.
 async function refreshLicenseQuietly() {
-  const lic = state.settings.license;
-  if (!lic?.token) return;
-  const next = await refreshLicense(lic);
+  // an ended plan is asked about too: a card that failed may have been fixed since
+  const s = state.settings, lic = s.license || (s.ended && s.licenseKey ? { key: s.licenseKey } : null);
+  if (!lic) return;
+  const next = await refreshLicense(lic, seatIsTrainer() ? store.trainerCode() : "");
   if (!next) return;                                  // offline or a blip: leave it alone
+  if (state.settings.license?.token !== lic.token) return;     // a newer plan arrived while we asked
   if (next.revoked) {
-    state.settings = store.setSettings({ license: null });
-    syncSettingsUI(); renderRoster();
-    toast("This license is no longer active. Write to " + SALES_EMAIL + " and we will sort it out.", 6000);
+    if (s.ended) return;                              // already known
+    state.settings = store.setSettings({ license: null, hadPlan: true, ended: !!next.ended });
+    syncFreeLeft(); syncSettingsUI(); renderRoster();
+    checkCover();                                     // their coach may be paying for them
+    toast(next.ended ? "Your plan has ended. Everything you saved is still here." : "This license is no longer active. Write to " + SALES_EMAIL + " and we will sort it out.", 6000);
     return;
   }
-  state.settings = store.setSettings({ license: next });
+  state.settings = store.setSettings({ license: next, hadPlan: true, ended: false });
+  syncFreeLeft(); syncSettingsUI(); renderRoster();
 }
+// Checkout can finish in another tab: show what it saved, so nobody pays twice.
+window.addEventListener("storage", (e) => {
+  if (e.key !== store.K_SETTINGS) return;
+  state.settings = store.getSettings();
+  applySeat(); syncSettingsUI(); renderRoster();
+  if (!el.planSheet.hidden) renderPlanSheet();
+});
 refreshLicenseQuietly();
-window.addEventListener("online", refreshLicenseQuietly);
+window.addEventListener("online", () => { refreshLicenseQuietly(); finishPurchase(); checkCover(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) finishPurchase(); });
 
 function renderPaywall() {
   const e = ent();
@@ -1664,7 +1814,7 @@ function renderPaywall() {
        <p>The free seat holds you plus ${PLANS.free.players} players. ${PLANS.pro.name} opens ${PLANS.pro.players} of them and the full week log for ${PLANS.pro.price}.</p>
        <a class="btn primary" href="${buyHref("pro")}" target="_blank" rel="noopener">Get ${PLANS.pro.name} · ${PLANS.pro.price}</a>`
     : `<h3>${e.trialDaysLeft} day${e.trialDaysLeft === 1 ? "" : "s"} left on the trial</h3>
-       <p>Keep the full roster and the week log for ${PLANS.pro.price}. Your players never pay anything.</p>
+       <p>Keep the full roster and the week log for ${PLANS.pro.price}. Your players stay free.</p>
        <a class="btn primary" href="${buyHref("pro")}" target="_blank" rel="noopener">Keep the roster</a>`;
 }
 
@@ -1678,6 +1828,7 @@ window.addEventListener("unhandledrejection", (e) => reportFatal(e.reason));
 
 /* boot */
 store.stampInstall();
+noticePurchase();
 const migration = store.migrate();
 if (migration.moved) console.log(`[Swish] migrated ${migration.moved} shots into the roster`);
 state.settings = store.getSettings();
@@ -1687,6 +1838,8 @@ switchView("shoot");
 el.guideAgain.hidden = !state.settings.guideSeen;
 if (state.settings.onboarded) setTimeout(warmEarly, 600);
 if (!state.settings.onboarded) openOnboarding();
+finishPurchase();
+checkCover();
 console.log("[Swish] ready · seat:", state.settings.seat || "unset");
 
 /* dev-only hook for headless verification (no-op in normal use) */

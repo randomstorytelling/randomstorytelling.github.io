@@ -1,8 +1,8 @@
 // ai.js — the coach voice. Local-first (zero setup), with optional BYO Gemini.
 // Feedback science: external/outcome cues, ONE highest-leverage cue at a time,
 // silent when in-band, summarize at the end — never beep at every rep.
-import { getSettings } from "./store.js?v=11";
-import { getPersona, PRINCIPLES } from "./coaches.js?v=11";
+import { getSettings } from "./store.js?v=12";
+import { getPersona, PRINCIPLES } from "./coaches.js?v=12";
 
 /* The single most important thing to say right now (bandwidth feedback). */
 export function primaryCue(report) {

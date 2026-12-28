@@ -13,7 +13,7 @@
 const K_SCHEMA   = "swish.schema";
 const K_SESSIONS = "swish.sessions.v2";
 const K_PLAYERS  = "swish.players.v2";
-const K_SETTINGS = "swish.settings.v1";
+export const K_SETTINGS = "swish.settings.v1";
 const K_LEGACY_SESSIONS = "swish.sessions.v1";
 
 export const SCHEMA_VERSION = 2;
@@ -29,6 +29,12 @@ const DEFAULT_SETTINGS = {
   playerKey: "",          // random id a coach's phone uses to tell two players with one name apart
   licenseKey: "",         // the key as typed, kept so we can show it back
   license: null,          // {key, plan, token, exp} issued by the license server
+  paidSession: "",        // a finished checkout still waiting to be turned into a license
+  cover: null,            // {code, exp} while this player's coach is paying for them
+  ended: false,           // the plan stopped being paid for; it may start again
+  hadPlan: false,         // has paid before, so a shot a day stays free
+  freeUsed: 0,            // free shots used, counted only while the player plan is on
+  dailyOn: "", dailyUsed: 0,
   hand: "auto",
   angle: "auto",
   voice: true,

@@ -344,6 +344,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .paywall h3{font-size:15.5px;font-weight:700}
 .paywall p{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.45}
 .paywall .btn{margin-top:12px;width:100%}
+@media(max-width:350px){.plan-card{flex-wrap:wrap;justify-content:space-between}.plan-info{flex:1 0 100%}}
+.plan-note{line-height:1.5;padding:2px 2px 12px;overflow-wrap:anywhere}
+.plan-note a{color:inherit}
+.cam-placeholder p.free-left{margin:12px 0 0;font-size:12.5px;text-align:center;display:block;font-weight:700}
+.cam-placeholder p.free-left[hidden]{display:none}
 .plan-call{display:block;text-align:center;padding:14px 8px 4px;font-size:13.5px;font-weight:700;color:var(--accent)}
 
 /* demo link on every drill — house rule: the form is one tap away */

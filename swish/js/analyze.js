@@ -2,7 +2,7 @@
 // Input: frames from pose.analyzeClip(). Output: a structured coaching report.
 // Joint (interior) angles use 3D worldLandmarks for off-axis robustness;
 // view-dependent geometry (arc, flare, balance, drift) uses 2D image landmarks.
-import { LM } from "./pose.js?v=11";
+import { LM } from "./pose.js?v=12";
 
 const VIS = 0.5; // landmark visibility threshold before we trust a point
 
@@ -297,7 +297,7 @@ export function analyzeShot(rawFrames, opts = {}) {
   if (!ph.plausible && hands < 0.5)
     return { ok: false, reason: "I could see you, but not your hands. Film from the side, with your shooting arm toward the phone." };
   if (!ph.plausible)
-    return { ok: false, reason: "I tracked your body but couldn't read a clean shooting motion. Go side-on with your whole body in frame and take one shot per clip." };
+    return { ok: false, reason: "I tracked your body but couldn't read a clean shooting motion. Go side-on with your whole body in frame, nobody else in the picture, and take one shot per clip." };
   const { S, dipIdx, setIdx, releaseIdx, followIdx } = ph;
   const F = (i) => frames[i] || {};
   const dip = F(dipIdx), set = F(setIdx), rel = F(releaseIdx), fol = F(followIdx);
@@ -346,7 +346,15 @@ export function analyzeShot(rawFrames, opts = {}) {
     const t1 = frames[up].t, near = [];
     // the held finish is left out of the bends too, or its straight arm waters them down
     while (up < top && frames[top].t - t1 > 0.1) top--;
-    for (let i = releaseIdx; i >= 0 && frames[first].t - frames[i].t <= 1; i--) if (elbows[i] != null) near.push(elbows[i]);
+    // Slow motion stretches that second, so the look back goes on for as long as the hand
+    // is still up above the shoulder.
+    const raised = (i) => { const w = ipt(flat[i], S.WRI), s = ipt(flat[i], S.SHO); return !!(w && s && w.y < s.y); };
+    for (let i = releaseIdx, rising = true; i >= 0; i--) {
+      const soon = frames[first].t - frames[i].t <= 1;
+      rising = rising && (soon || raised(i));
+      if (!soon && !rising) break;
+      if (elbows[i] != null) near.push(elbows[i]);
+    }
     if (near.length >= 18) fold = Math.min(...near);
     if (fold > 125)
       return { ok: false, reason: "That looked like a reach, not a shot. Take a shot and I will score it." };
