@@ -373,7 +373,7 @@
     .menu-btn{display:inline-flex}
     .bar .w{position:relative}
     .bar nav{position:absolute;top:52px;left:0;right:0;margin:0;display:flex;flex-direction:column;gap:0;background:var(--paper);border-bottom:1px solid var(--hair);max-height:0;overflow:hidden;transition:max-height .45s ease;font-size:13px;letter-spacing:.14em}
-    .bar.open nav{max-height:260px}
+    .bar.open nav{max-height:340px}
     .bar nav a{display:block;padding:16px 24px;border-top:1px solid var(--hair);color:var(--ink)}
     .bar nav .long{display:block}
   }
@@ -447,6 +447,7 @@
     <nav class="cap" id="site-nav">
       <a href="/hire/" aria-current="page" style="color:var(--ink)">Worlds</a>
       <a href="#hire">Hire</a>
+      <a href="/hire/ai/">AI help</a>
       <a href="https://calendly.com/randomstorytelling/free-intro-call?a2=Hire" target="_blank" rel="noopener">Talk</a>
       <a href="/">Index</a>
     </nav>
@@ -662,6 +663,20 @@
     <a class="opener lk-play rise" href="https://calendly.com/randomstorytelling/free-intro-call?a2=Hire" target="_blank" rel="noopener" style="margin-top:28px"><span>Hire me: free 15 minute call</span> <i>↗</i></a>
   </section>
 
+  <section class="w" id="ai" style="padding-top:24px;padding-bottom:96px;scroll-margin-top:52px">
+    <div class="chapter cap"><span class="mute">Or, AI help</span><span class="mute">for any small business</span></div>
+    <h2 class="wname rise" style="margin:18px 0 10px">One job off your plate. Every month.</h2>
+    <p class="mute rise">AI set up inside your business, by a founder who uses it.</p>
+    <div class="ps rise" style="margin-top:36px">
+      <div class="ps-c"><span class="cap">Pick a job</span><p>Your inbox, your call notes, your weekly numbers. Or bring your own.</p></div>
+      <div class="ps-c"><span class="cap">$2,900 a month</span><p>Stop any month. Keep what's built.</p></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:28px">
+      <a class="opener lk-play" style="margin-top:0" href="https://calendly.com/randomstorytelling/free-intro-call?a2=One%20job%20off%20your%20plate" target="_blank" rel="noopener"><span>Book a free 15 minute call</span> <i>↗</i></a>
+      <a class="opener lk-play" style="margin-top:0" href="/hire/ai/"><span>See how it works</span> <i>→</i></a>
+    </div>
+  </section>
+
 </main>
 
 <footer class="foot cap mute">
@@ -718,7 +733,7 @@
   });
 
   // reveal the rest of a world, and one IRL series at a time
-  document.querySelectorAll('.opener').forEach(function(b){
+  document.querySelectorAll('.opener[aria-controls]').forEach(function(b){
     b.addEventListener('click',function(){
       var m=document.getElementById(b.getAttribute('aria-controls')),on=b.getAttribute('aria-expanded')!=='true';
       b.setAttribute('aria-expanded',on);m.classList.toggle('open',on);
